@@ -57,12 +57,13 @@ const VIDEOS = [
   { cat: "educational", file: "ed_31", title: "Future Design", client: "Humain Rapide", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/62541cb0-0d66-43ef-8c47-00515a768d7b", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/62541cb0-0d66-43ef-8c47-00515a768d7b/thumbnail.jpg", autoplay: true },
   { cat: "corporate", file: "showreel_v1", title: "Showreel", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/af5f5dab-9fd8-4252-9f0b-ee669342edba", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/af5f5dab-9fd8-4252-9f0b-ee669342edba/thumbnail.jpg" },
   { cat: "educational", file: "ed_32", title: "First principles", client: "Humain Rapide", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/585fa581-5b88-4caf-b0c1-0ada155b3e00", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/585fa581-5b88-4caf-b0c1-0ada155b3e00/thumbnail.jpg", autoplay: true },
+  { cat: "educational", file: "ed_33", title: "Fiona - Educational", client: "Fiona", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/cf53d764-5d00-4292-a958-407b7ed1f853", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/cf53d764-5d00-4292-a958-407b7ed1f853/thumbnail_ee816b93.jpg" },
 ];
 
 /* HIGHLIGHTED WORK — bento: Row 1 (big 16:9 + 2 verticals), Row 2 (3 verticals), Row 3 (2 verticals + big 16:9). */
 const FEATURED_LAYOUT = {
   bigCard: "showreel_v1",
-  verticalCards: ["ed_27", "edu_1", "ent_9", "ed_30", "ed_32", "ed_31", "edu_6"],
+  verticalCards: ["ed_27", "edu_1", "ent_9", "ed_30", "ed_33", "ed_32", "edu_6"],
   bottomBigCard: "cor_4",
 };
 
