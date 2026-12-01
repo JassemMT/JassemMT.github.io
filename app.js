@@ -249,7 +249,7 @@
     if (!track) return;
 
     // 5 vertical videos — target niche first (educational / authority content)
-    const carouselIds = ["ed_27", "ed_30", "edu_27", "ent_20", "ent_24"];
+    const carouselIds = ["ed_34", "ed_30", "ed_33", "ed_32"];
     const videos = carouselIds.map(id => byFile[id]).filter(Boolean);
     if (!videos.length) return;
 
@@ -380,6 +380,123 @@
         const v = byFile[id];
         if (v) root.appendChild(makeCard(v, variant === "h" ? "h" : "v"));
       });
+    });
+  }
+
+  /* ========================================================================
+     CASE CAROUSEL (horizontal scrollable gallery with arrows, progress & drag)
+     ======================================================================== */
+  function wireCaseCarousels() {
+    document.querySelectorAll(".case-carousel").forEach(wrapper => {
+      const key = wrapper.dataset.carousel;
+      const track = wrapper.querySelector(".case__videos--gallery");
+      if (!track) return;
+
+      const controls = key ? document.querySelector(`[data-carousel-controls="${key}"]`) : null;
+      const prevBtn = controls && controls.querySelector('[data-dir="-1"]');
+      const nextBtn = controls && controls.querySelector('[data-dir="1"]');
+      const countEl = controls && controls.querySelector(".case-carousel__count");
+      const progressWrap = wrapper.querySelector(".case-carousel__progress");
+      const progressBar = wrapper.querySelector(".case-carousel__bar");
+
+      const update = () => {
+        const cards = track.querySelectorAll(".vcard");
+        const total = cards.length;
+        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+        const scrollLeft = track.scrollLeft;
+        const atStart = scrollLeft <= 2;
+        const atEnd = maxScroll <= 2 || scrollLeft >= maxScroll - 2;
+
+        if (prevBtn) prevBtn.disabled = atStart;
+        if (nextBtn) nextBtn.disabled = atEnd;
+        wrapper.classList.toggle("has-left", !atStart);
+        wrapper.classList.toggle("has-right", !atEnd);
+
+        if (progressWrap && progressBar) {
+          if (maxScroll <= 2) {
+            progressWrap.style.display = "none";
+          } else {
+            progressWrap.style.display = "";
+            const visibleRatio = Math.min(1, track.clientWidth / track.scrollWidth);
+            const barWidthPct = Math.max(14, visibleRatio * 100);
+            const progress = scrollLeft / maxScroll;
+            const travelPct = (100 - barWidthPct) * progress;
+            progressBar.style.width = `${barWidthPct}%`;
+            progressBar.style.transform = `translateX(${(travelPct / barWidthPct) * 100}%)`;
+          }
+        }
+
+        if (countEl && total > 0) {
+          const card = cards[0];
+          const gap = parseFloat(getComputedStyle(track).gap) || 14;
+          const step = card.getBoundingClientRect().width + gap;
+          const firstIdx = Math.min(total, Math.floor((scrollLeft + step * 0.35) / step) + 1);
+          const visibleCount = Math.max(1, Math.round((track.clientWidth + gap) / step));
+          const lastIdx = Math.min(total, firstIdx + visibleCount - 1);
+          countEl.textContent = `${firstIdx}–${lastIdx} / ${total}`;
+        }
+      };
+
+      const stepBy = (dir) => {
+        const card = track.querySelector(".vcard");
+        const gap = parseFloat(getComputedStyle(track).gap) || 14;
+        const cardStep = card ? card.getBoundingClientRect().width + gap : track.clientWidth * 0.75;
+        const visible = Math.max(1, Math.floor(track.clientWidth / cardStep));
+        const delta = Math.max(cardStep, visible * cardStep * 0.75);
+        track.scrollBy({ left: dir * delta, behavior: "smooth" });
+      };
+
+      if (prevBtn) prevBtn.addEventListener("click", () => stepBy(-1));
+      if (nextBtn) nextBtn.addEventListener("click", () => stepBy(1));
+
+      // Mouse drag-to-scroll on desktop (keeps normal card clicks working)
+      let isDown = false;
+      let startX = 0;
+      let startScroll = 0;
+      let dragged = false;
+
+      track.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        isDown = true;
+        dragged = false;
+        startX = e.clientX;
+        startScroll = track.scrollLeft;
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!isDown) return;
+        const dx = e.clientX - startX;
+        if (!dragged && Math.abs(dx) > 6) {
+          dragged = true;
+          track.classList.add("is-dragging");
+        }
+        if (dragged) {
+          track.scrollLeft = startScroll - dx;
+        }
+      });
+
+      const endDrag = () => {
+        if (!isDown) return;
+        isDown = false;
+        if (dragged) {
+          track.classList.remove("is-dragging");
+          // Suppress the synthetic click right after a drag
+          const blockClick = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+          track.addEventListener("click", blockClick, { capture: true, once: true });
+          setTimeout(() => track.removeEventListener("click", blockClick, { capture: true }), 0);
+        }
+      };
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
+
+      let raf = 0;
+      const onScroll = () => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => { update(); raf = 0; });
+      };
+      track.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      requestAnimationFrame(update);
     });
   }
 
@@ -799,6 +916,7 @@
     renderBento();
     renderGallery();
     renderCaseVideos();
+    wireCaseCarousels();
     renderReviews();
     wireReels();
     wireNav();

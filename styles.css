@@ -980,14 +980,147 @@ button {
   grid-column: 1 / -1;
 }
 
-/* Alex — small gallery of vertical clips, sits full-width under the intro */
+/* Alex — scrollable horizontal carousel, sits full-width under the intro */
 .case__grid--stack {
   grid-template-columns: 1fr;
   gap: clamp(26px, 4vw, 44px);
 }
 
+.case__intro--row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.case-carousel__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.case-carousel__count {
+  font-family: var(--mono);
+  font-size: .78rem;
+  letter-spacing: .06em;
+  color: var(--muted);
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.case-carousel__btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  transition: transform .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease), color .2s var(--ease), opacity .2s var(--ease);
+}
+
+.case-carousel__btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.case-carousel__btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.case-carousel__btn:disabled {
+  opacity: .32;
+  cursor: default;
+}
+
+.case-carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.case-carousel::before,
+.case-carousel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 18px;
+  width: 48px;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .25s var(--ease);
+}
+
+.case-carousel::before {
+  left: 0;
+  background: linear-gradient(to right, var(--bg), transparent);
+}
+
+.case-carousel::after {
+  right: 0;
+  background: linear-gradient(to left, var(--bg), transparent);
+}
+
+.case-carousel.has-left::before {
+  opacity: 1;
+}
+
+.case-carousel.has-right::after {
+  opacity: 1;
+}
+
 .case__videos--gallery {
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-direction: row;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 6px 0 10px;
+  cursor: grab;
+}
+
+.case__videos--gallery::-webkit-scrollbar {
+  display: none;
+}
+
+.case__videos--gallery.is-dragging {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.case__videos--gallery .vcard {
+  flex: 0 0 calc((100% - 3 * 14px) / 4.2);
+  scroll-snap-align: start;
+}
+
+.case-carousel__progress {
+  margin-top: 10px;
+  height: 2px;
+  width: 100%;
+  background: var(--line);
+  border-radius: var(--pill);
+  overflow: hidden;
+  position: relative;
+}
+
+.case-carousel__bar {
+  height: 100%;
+  width: 30%;
+  background: var(--accent);
+  border-radius: var(--pill);
+  transform-origin: left center;
+  transition: transform .15s linear, width .2s var(--ease);
 }
 
 /* Humain Rapide — 3 vertical educational clips */
@@ -1750,48 +1883,8 @@ button {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .case__videos--gallery {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .hero__grid,
-  .band__grid,
-  .case__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hero__media {
-    order: -1;
-  }
-
-  .statchip {
-    left: auto;
-    right: 12px;
-    bottom: 12px;
-  }
-
-  .bento__top {
-    grid-template-columns: 1fr;
-  }
-
-  .bento__bottom {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .t-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .case__videos {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .case__videos--gallery {
-    grid-template-columns: repeat(3, 1fr);
+  .case__videos--gallery .vcard {
+    flex: 0 0 calc((100% - 2 * 14px) / 3.15);
   }
 
   .hero-carousel {
@@ -1838,8 +1931,19 @@ button {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .case-carousel::before,
+  .case-carousel::after {
+    display: none;
+  }
+
   .case__videos--gallery {
-    grid-template-columns: repeat(2, 1fr);
+    padding: 6px var(--gut) 12px;
+    margin: 0 calc(-1 * var(--gut));
+    scroll-padding-inline: var(--gut);
+  }
+
+  .case__videos--gallery .vcard {
+    flex: 0 0 clamp(175px, 52vw, 220px);
   }
 
   .case__videos--humain {

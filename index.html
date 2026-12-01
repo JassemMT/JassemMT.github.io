@@ -364,14 +364,36 @@
         </div>
 
         <div class="case__grid case__grid--stack">
-          <div class="case__intro reveal">
-            <h2 class="case__title">Alex</h2>
-            <!-- EDIT: replace with Alex's real story & numbers -->
-            <p class="case__body">creative editing - fast paced ...</p>
+          <div class="case__intro case__intro--row reveal">
+            <div>
+              <h2 class="case__title">Alex</h2>
+              <!-- EDIT: replace with Alex's real story & numbers -->
+              <p class="case__body">creative editing - fast paced ...</p>
+            </div>
+            <div class="case-carousel__controls" data-carousel-controls="alex" aria-label="Alex gallery navigation">
+              <span class="case-carousel__count" aria-live="polite"></span>
+              <button class="case-carousel__btn" type="button" data-dir="-1" aria-label="Previous videos" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button class="case-carousel__btn" type="button" data-dir="1" aria-label="Next videos">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
           </div>
 
-          <!-- Small gallery — add up to ~8 video ids (from videos.js) to data-files -->
-          <div class="case__videos case__videos--gallery" data-case="alex"></div>
+          <!-- Horizontal scrollable gallery / carousel — video ids come from CASE_STUDIES.alex in videos.js -->
+          <div class="case-carousel" data-carousel="alex">
+            <div class="case__videos case__videos--gallery" data-case="alex"></div>
+            <div class="case-carousel__progress" aria-hidden="true">
+              <div class="case-carousel__bar"></div>
+            </div>
+          </div>
         </div>
 
         <figure class="case__quote reveal">
