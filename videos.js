@@ -58,6 +58,7 @@ const VIDEOS = [
   { cat: "corporate", file: "showreel_v1", title: "Showreel", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/af5f5dab-9fd8-4252-9f0b-ee669342edba", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/af5f5dab-9fd8-4252-9f0b-ee669342edba/thumbnail.jpg" },
   { cat: "educational", file: "ed_32", title: "First principles", client: "Humain Rapide", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/585fa581-5b88-4caf-b0c1-0ada155b3e00", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/585fa581-5b88-4caf-b0c1-0ada155b3e00/thumbnail.jpg", autoplay: true },
   { cat: "educational", file: "ed_33", title: "Fiona - Educational", client: "Fiona", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/cf53d764-5d00-4292-a958-407b7ed1f853", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/cf53d764-5d00-4292-a958-407b7ed1f853/thumbnail_ee816b93.jpg" },
+  { cat: "educational", file: "ed_34", title: "The Southpaw Problem", client: "VRSS", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/008d3ecc-c808-43a8-8830-ae171dee91cb" },
 ];
 
 /* HIGHLIGHTED WORK — bento: Row 1 (big 16:9 + 2 verticals), Row 2 (3 verticals), Row 3 (2 verticals + big 16:9). */
@@ -70,7 +71,7 @@ const FEATURED_LAYOUT = {
 /* CASE STUDIES — ordered file ids per section (data-case="<key>" in index.html).
    Tokens may force orientation: "id:h" (horizontal) or "id:v". */
 const CASE_STUDIES = {
-  vrss: ["ed_27", "edu_2", "edu_1", "edu_27", "edu_3"],
+  vrss: ["ed_34", "edu_1", "edu_27", "edu_3"],
   alex: ["ent_11", "ent_9", "ent_6", "ent_1", "ent_2", "ent_4", "ent_5", "ent_8", "ent_10", "ent_3", "ent_7", "ent_12"],
   scm: ["cor_1:h", "cor_2", "cor_3"],
   humain: ["ed_30", "ed_32", "ed_31"],
