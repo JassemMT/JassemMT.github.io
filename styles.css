@@ -16,7 +16,7 @@
   /* very light panels */
   --ink: #15171a;
   /* near-black text */
-  --muted: #6b7177;
+  --muted: #555b62;
   /* secondary text */
   --line: #e6e8eb;
   /* hairline borders */
@@ -363,7 +363,7 @@ button {
   font-weight: 500;
 }
 
-@media (max-width: 920px) {
+@media (max-width: 1440px) {
   .railnav {
     display: none;
   }
@@ -432,6 +432,13 @@ button {
 .ph__tag--light {
   color: rgba(255, 255, 255, .82);
   background: rgba(255, 255, 255, .1);
+}
+
+.vcard .ph__tag {
+  max-width: calc(100% - 64px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Real poster (when present) sits over the placeholder */
@@ -1271,6 +1278,8 @@ button {
   color: var(--ink);
   padding: 4px 9px;
   border-radius: var(--pill);
+  border: 1px solid rgba(21, 23, 26, .08);
+  box-shadow: 0 2px 10px -2px rgba(0, 0, 0, .18);
 }
 
 .vcard__corner {
@@ -1285,6 +1294,8 @@ button {
   color: var(--ink);
   display: grid;
   place-items: center;
+  border: 1px solid rgba(21, 23, 26, .08);
+  box-shadow: 0 2px 10px -2px rgba(0, 0, 0, .18);
   transition: .25s var(--ease);
 }
 
@@ -1666,6 +1677,7 @@ button {
 .modal__close svg {
   width: 20px;
   height: 20px;
+  pointer-events: none;
 }
 
 .modal__close:hover {
@@ -1746,8 +1758,75 @@ button {
 }
 
 /* ============================================================
-   DARK MODE & THEME TOGGLE
+   LIGHT & DARK MODE & THEME TOGGLE
    ============================================================ */
+[data-theme="light"] {
+  --muted: #555b62;
+}
+
+[data-theme="light"] .nav {
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+}
+
+[data-theme="light"] .nav.is-stuck {
+  border-color: #dde1e6;
+}
+
+[data-theme="light"] .nav__links a {
+  color: #3b4046;
+}
+
+[data-theme="light"] .nav__links a:hover {
+  color: var(--ink);
+}
+
+[data-theme="light"] .btn--solid {
+  background: var(--ink);
+  color: #fff;
+}
+
+[data-theme="light"] .btn--solid:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+[data-theme="light"] .btn--outline {
+  border-color: #c8cfd7;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+[data-theme="light"] .btn--outline:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+}
+
+[data-theme="light"] .filter:not(.is-active) {
+  border-color: #cfd5dc;
+  color: #3b4046;
+}
+
+[data-theme="light"] .filter:not(.is-active):hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+[data-theme="light"] .filter.is-active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+[data-theme="light"] .case-carousel__btn {
+  border-color: #cfd5dc;
+}
+
+[data-theme="light"] .ph__tag:not(.ph__tag--light) {
+  color: #3b4046;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  border: 1px solid rgba(21, 23, 26, .08);
+}
+
 [data-theme="dark"] {
   --bg: #0f1115;
   --surface: #171a1f;
@@ -1762,7 +1841,8 @@ button {
   --ph-dark-b: #1b1e22;
 }
 
-[data-theme="dark"] .btn--solid {
+[data-theme="dark"] .btn--solid,
+[data-theme="dark"] .filter.is-active {
   color: var(--bg);
 }
 
@@ -1973,6 +2053,44 @@ button {
     -webkit-overflow-scrolling: touch;
     flex-wrap: nowrap;
     padding-bottom: 4px;
+  }
+}
+
+@media (max-width: 600px) {
+  .vcard__badge {
+    left: 8px;
+    top: 8px;
+    font-size: .62rem;
+    padding: 3px 8px;
+  }
+
+  .vcard__live {
+    right: 8px;
+    top: 8px;
+    font-size: .56rem;
+    padding: 3px 7px;
+  }
+
+  .vcard__corner {
+    right: 8px;
+    bottom: 8px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .vcard__corner svg {
+    width: 13px;
+    height: 13px;
+    margin-left: 1px;
+  }
+
+  .vcard .ph__tag {
+    left: 8px;
+    bottom: 10px;
+    font-size: .52rem;
+    letter-spacing: .02em;
+    padding: 2px 5px;
+    max-width: calc(100% - 52px);
   }
 }
 

@@ -15,7 +15,7 @@
 
   /* ---- path conventions ---- */
   const videoPath = v => `videos/${v.cat}/${v.file}.mp4`;
-  const posterPath = v => v.customThumb ? v.customThumb : `videos/${v.cat}/${v.file}.jpg`;
+  const posterPath = v => v.customThumb ? v.customThumb : (v.bunny ? bunnyThumb(v) : `videos/${v.cat}/${v.file}.jpg`);
   const isImagePath = p => /\.(jpe?g|png|webp|gif|avif|svg)$/i.test(p || "");
 
   const BUNNY_CDN = "vz-0cb7ad4b-add.b-cdn.net";
@@ -608,7 +608,7 @@
     if (lastFocus) lastFocus.focus();
   }
 
-  modal.addEventListener("click", e => { if (e.target.hasAttribute("data-close")) closeModal(); });
+  modal.addEventListener("click", e => { if (e.target.closest("[data-close]")) closeModal(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal(); });
 
   /* ========================================================================
