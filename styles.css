@@ -1075,11 +1075,14 @@ button {
 }
 
 /* ============================================================================
-   SHORTSCUT CIRCULAR-WHEEL 9:16 REEL ARC (Matches Buldak reference!)
-   - Pure borderless 16:9 canvas, zero captions, zero white footer bar
-   - 5–7 cards arranged along a true wide circular arc with clean gaps & edge bleed
-   - Interactive wheel arrows to spin through every VRSS / Alex reel
+   INTERACTIVE ROTATING FAN CAROUSEL (Alex — rotate via arrows, drag/slide, or swipe)
    ============================================================================ */
+.wheel-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .wheel-stage {
   position: relative;
   width: 100%;
@@ -1088,9 +1091,14 @@ button {
   background: linear-gradient(180deg, #E5E5E2 0%, #DCDCD8 68%, #C4C4BF 100%);
   overflow: hidden;
   user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
 }
 
-/* Soft semicircular stage plinth at the bottom like Buldak/Stan Store */
+.wheel-stage.is-dragging {
+  cursor: grabbing;
+}
+
 .wheel-stage::before {
   content: "";
   position: absolute;
@@ -1124,10 +1132,15 @@ button {
   border: none;
   cursor: pointer;
   transform-origin: 50% 240%;
-  transform: rotate(calc(var(--slot, 0) * 14.2deg)) translateY(calc(var(--abs, 0) * 5px));
-  z-index: calc(10 - var(--abs, 0));
-  transition: transform 0.62s var(--ease), opacity 0.45s var(--ease);
+  transform: rotate(calc(var(--slot, 0) * 14.4deg)) translateY(calc(var(--abs, 0) * 5px)) scale(calc(1.03 - var(--abs, 0) * 0.025));
+  z-index: calc(12 - var(--zabs, 0));
+  transition: transform 0.58s var(--ease), opacity 0.4s var(--ease);
   will-change: transform;
+}
+
+.wheel-stage.is-dragging .wheel-card,
+.wheel-card.no-anim {
+  transition: none !important;
 }
 
 .wheel-card[data-far="true"] {
@@ -1135,8 +1148,8 @@ button {
   pointer-events: none;
 }
 
-.wheel-card:hover {
-  transform: rotate(calc(var(--slot, 0) * 14.2deg)) translateY(-10px) scale(1.045);
+.wheel-stage:not(.is-dragging) .wheel-card:hover {
+  transform: rotate(calc(var(--slot, 0) * 14.4deg)) translateY(-10px) scale(1.06);
   z-index: 25;
 }
 
@@ -1148,6 +1161,7 @@ button {
   height: 100%;
   object-fit: cover;
   border: none;
+  pointer-events: none;
 }
 
 .wheel-card__play {
@@ -1174,45 +1188,77 @@ button {
   margin-left: 2px;
 }
 
-.wheel-card:hover .wheel-card__play {
+.wheel-stage:not(.is-dragging) .wheel-card:hover .wheel-card__play {
   opacity: 1;
   transform: scale(1);
   background: var(--accent);
   color: #FFFFFF;
 }
 
-/* Minimal floating corner controls to rotate through all reels without cluttering the arc */
-.wheel-controls {
+/* Tactile left & right carousel arrow buttons mounted cleanly on the fan sides */
+.wheel-side-btn {
   position: absolute;
-  right: 14px;
-  bottom: 14px;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 30;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.wheel-btn {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px);
   color: var(--ink);
   display: grid;
   place-items: center;
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.28);
   transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
-.wheel-btn:hover {
+.wheel-side-btn--prev { left: 14px; }
+.wheel-side-btn--next { right: 14px; }
+
+.wheel-side-btn:hover {
   background: var(--accent);
   color: #FFFFFF;
-  transform: scale(1.06);
+  transform: translateY(-50%) scale(1.08);
 }
 
-.wheel-btn svg {
-  width: 15px;
-  height: 15px;
+.wheel-side-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Clean bar below the wheel: arrows + active clip title + 01 / 12 counter + progress */
+.wheel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.wheel-bar__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wheel-bar__title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wheel-bar__count {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  flex: none;
 }
 
 /* Stage Type B: Full-Bleed Borderless 16:9 Cinema Frame (Tadwin) */
@@ -2190,16 +2236,6 @@ button {
   min-height: 220px;
 }
 
-.mag-card .mixed-stage {
-  grid-template-columns: 1fr;
-}
-
-.mag-card .mixed-stage .vcard--h .vcard__media {
-  aspect-ratio: 16 / 9;
-  height: auto;
-  min-height: 0;
-}
-
 /* ============================================================================
    SECTION 4: CONTACT / ABOUT & FREE 3-MIN AUDIT (Cool stone band below Services)
    ============================================================================ */
@@ -2984,107 +3020,8 @@ button {
 }
 
 /* ============================================================================
-   VARIANT B OVERRIDES (Borderless Split Hero + 2-Col Magazine Grid)
-   ============================================================================ */
-body.variant-b .hero--split {
-  min-height: auto;
-  padding-top: calc(var(--nav-h) + clamp(36px, 5vw, 72px));
-}
-
-.split-hero__grid {
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: clamp(32px, 5vw, 72px);
-  align-items: center;
-  padding-bottom: clamp(44px, 6vw, 84px);
-}
-
-.split-hero__title {
-  margin-top: 18px;
-  font-size: var(--type-h1);
-  font-weight: 700;
-  letter-spacing: -0.042em;
-  line-height: 0.92;
-  color: var(--ink);
-}
-
-.split-hero__sub {
-  margin-top: 22px;
-  font-size: var(--type-main);
-  color: var(--muted);
-  max-width: 44ch;
-  line-height: 1.45;
-}
-
-.split-hero__kpis {
-  margin-top: 32px;
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.split-hero__fan {
-  border-radius: var(--r-md);
-  overflow: hidden;
-  border: none;
-}
-
-.mag-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(20px, 2.6vw, 32px);
-}
-
-.mag-card {
-  background: var(--surface);
-  border-radius: var(--r-lg);
-  border: none;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.mag-card--wide {
-  grid-column: span 2;
-  display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  align-items: stretch;
-}
-
-.mag-card__info {
-  padding: clamp(22px, 3vw, 34px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.mag-card__title {
-  font-size: clamp(1.9rem, 3vw, 2.8rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-
-.mag-card__desc {
-  margin-top: 10px;
-  font-size: 0.94rem;
-  color: var(--muted);
-  line-height: 1.48;
-}
-
-/* ============================================================================
    RESPONSIVE BREAKPOINTS
    ============================================================================ */
-@media (max-width: 1180px) {
-  .archive__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 960px) {
   .nav__inner {
     grid-template-columns: auto 1fr auto;
@@ -3123,14 +3060,8 @@ body.variant-b .hero--split {
 
   .about-band__grid,
   .testimonials__layout,
-  .footer__top,
-  .split-hero__grid,
-  .mag-card--wide,
-  .mag-grid {
+  .footer__top {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .mag-card--wide {
-    grid-column: auto;
   }
 }
 

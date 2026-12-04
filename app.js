@@ -440,17 +440,25 @@
   }
 
   /* ==========================================================================
-     SHORTSCUT CIRCULAR-WHEEL 9:16 REEL ARC (Alex)
+     INTERACTIVE ROTATING FAN CAROUSEL (Alex)
+     - Rotates smoothly with arrow buttons (side + bottom bar), drag/slide
+       (mouse & touch swipe), trackpad horizontal wheel, and keyboard arrows!
+     - Invisible wrap-around so cards never fly backwards across the arc.
      ========================================================================== */
   function buildWheelStage(container, ids) {
     if (!container) return;
     const items = ids.map(id => byFile[id]).filter(Boolean);
     if (!items.length) return;
 
+    const wrap = el("div", "wheel-wrap");
     const stage = el("div", "wheel-stage");
+    stage.setAttribute("tabindex", "0");
+    stage.setAttribute("aria-label", "Alex vertical reels fan carousel — drag or use arrows to rotate");
     const track = el("div", "wheel-track");
     const total = items.length;
-    let centerIdx = Math.min(2, Math.floor(total / 2));
+    let centerIdx = 0;
+    let dragSlots = 0;
+    let wasDragging = false;
 
     const cardEls = items.map((v, idx) => {
       const card = el("div", "wheel-card");
@@ -469,6 +477,7 @@
       } else if (supportsHover && READY) {
         let hv = null;
         card.addEventListener("mouseenter", () => {
+          if (stage.classList.contains("is-dragging")) return;
           if (!hv) {
             hv = el("video");
             hv.muted = true;
@@ -489,7 +498,10 @@
 
       card.appendChild(el("span", "wheel-card__play", PLAY_SVG));
 
-      const open = () => openModal(v, "v");
+      const open = () => {
+        if (wasDragging) return;
+        openModal(v, "v");
+      };
       card.addEventListener("click", open);
       card.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -499,50 +511,176 @@
       });
 
       track.appendChild(card);
-      return { el: card, idx };
+      return { el: card, idx, v, prevDiff: null };
     });
 
-    const layoutWheel = () => {
-      cardEls.forEach(({ el: c, idx }) => {
-        let diff = idx - centerIdx;
-        if (diff > total / 2) diff -= total;
-        if (diff < -total / 2) diff += total;
-        const abs = Math.abs(diff);
-        c.style.setProperty("--slot", diff);
-        c.style.setProperty("--abs", abs);
-        c.dataset.far = abs > 3 ? "true" : "false";
-      });
-    };
-
-    layoutWheel();
     stage.appendChild(track);
 
-    if (total > 5) {
-      const controls = el("div", "wheel-controls");
-      const prev = el("button", "wheel-btn", PREV_SVG);
-      prev.type = "button";
-      prev.setAttribute("aria-label", "Rotate previous reel");
-      const next = el("button", "wheel-btn", NEXT_SVG);
-      next.type = "button";
-      next.setAttribute("aria-label", "Rotate next reel");
+    // Side arrow buttons directly on the fan stage
+    const sidePrev = el("button", "wheel-side-btn wheel-side-btn--prev", PREV_SVG);
+    sidePrev.type = "button";
+    sidePrev.setAttribute("aria-label", "Rotate previous reel");
+    const sideNext = el("button", "wheel-side-btn wheel-side-btn--next", NEXT_SVG);
+    sideNext.type = "button";
+    sideNext.setAttribute("aria-label", "Rotate next reel");
+    stage.appendChild(sidePrev);
+    stage.appendChild(sideNext);
 
-      prev.addEventListener("click", (e) => {
-        e.stopPropagation();
-        centerIdx = (centerIdx - 1 + total) % total;
-        layoutWheel();
+    // Clean bottom control bar: arrows + active reel title + 01 / 12 counter + progress
+    const bar = el("div", "wheel-bar");
+    const btns = el("div", "case-slider__btns");
+    const barPrev = el("button", "sq-arrow", PREV_SVG);
+    barPrev.type = "button";
+    barPrev.setAttribute("aria-label", "Previous Alex reel");
+    const barNext = el("button", "sq-arrow", NEXT_SVG);
+    barNext.type = "button";
+    barNext.setAttribute("aria-label", "Next Alex reel");
+    btns.appendChild(barPrev);
+    btns.appendChild(barNext);
+
+    const prog = el("div", "case-slider__progress");
+    const fill = el("div", "case-slider__fill");
+    prog.appendChild(fill);
+
+    const meta = el("div", "wheel-bar__meta");
+    const titleEl = el("span", "wheel-bar__title");
+    const countEl = el("span", "wheel-bar__count");
+    meta.appendChild(titleEl);
+    meta.appendChild(countEl);
+
+    bar.appendChild(btns);
+    bar.appendChild(prog);
+    bar.appendChild(meta);
+
+    const normalizeDiff = (raw) => {
+      let d = raw % total;
+      if (d > total / 2) d -= total;
+      if (d < -total / 2) d += total;
+      return d;
+    };
+
+    const layoutWheel = () => {
+      const virtualCenter = centerIdx + dragSlots;
+      cardEls.forEach((item) => {
+        const diff = normalizeDiff(item.idx - virtualCenter);
+        const abs = Math.abs(diff);
+
+        // Suppress transition only when a far offscreen card wraps across the back
+        const jumped = item.prevDiff !== null && Math.abs(diff - item.prevDiff) > total * 0.45;
+        if (jumped) {
+          item.el.classList.add("no-anim");
+        }
+
+        item.el.style.setProperty("--slot", diff.toFixed(3));
+        item.el.style.setProperty("--abs", abs.toFixed(3));
+        item.el.style.setProperty("--zabs", Math.round(abs));
+        item.el.dataset.far = abs > 3.4 ? "true" : "false";
+        item.prevDiff = diff;
+
+        if (jumped) {
+          void item.el.offsetWidth;
+          item.el.classList.remove("no-anim");
+        }
       });
-      next.addEventListener("click", (e) => {
-        e.stopPropagation();
-        centerIdx = (centerIdx + 1) % total;
+
+      const activeIdx = ((Math.round(virtualCenter) % total) + total) % total;
+      const activeVideo = items[activeIdx];
+      const cleanName = (activeVideo.title || "").replace(/^Alex\s*-\s*/i, "");
+      titleEl.textContent = cleanName;
+      countEl.textContent = `${String(activeIdx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+
+      const pct = Math.max(12, 100 / total);
+      const progRatio = total > 1 ? activeIdx / (total - 1) : 0;
+      fill.style.width = `${pct}%`;
+      fill.style.transform = `translateX(${((100 - pct) * progRatio / pct) * 100}%)`;
+    };
+
+    const stepBy = (dir) => {
+      centerIdx = (centerIdx + dir + total) % total;
+      dragSlots = 0;
+      layoutWheel();
+    };
+
+    [sidePrev, barPrev].forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); stepBy(-1); }));
+    [sideNext, barNext].forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); stepBy(1); }));
+
+    // Keyboard navigation when focused
+    stage.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); stepBy(-1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); stepBy(1); }
+    });
+
+    // Live drag / touch swipe rotation
+    let pointerDown = false;
+    let startX = 0;
+    let startY = 0;
+    let lockedHorizontal = false;
+
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      pointerDown = true;
+      lockedHorizontal = false;
+      wasDragging = false;
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!pointerDown) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!lockedHorizontal) {
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+          lockedHorizontal = true;
+          wasDragging = true;
+          stage.classList.add("is-dragging");
+        } else if (Math.abs(dy) > 12) {
+          pointerDown = false;
+          return;
+        }
+      }
+      if (lockedHorizontal) {
+        const stepPx = Math.max(110, stage.clientWidth * 0.21);
+        dragSlots = -dx / stepPx;
         layoutWheel();
-      });
+      }
+    });
 
-      controls.appendChild(prev);
-      controls.appendChild(next);
-      stage.appendChild(controls);
-    }
+    const endSwipe = () => {
+      if (!pointerDown) return;
+      pointerDown = false;
+      if (lockedHorizontal) {
+        stage.classList.remove("is-dragging");
+        const snapDelta = Math.abs(dragSlots) >= 0.22
+          ? (dragSlots > 0 ? Math.ceil(dragSlots - 0.15) : Math.floor(dragSlots + 0.15))
+          : 0;
+        centerIdx = ((centerIdx + snapDelta) % total + total) % total;
+        dragSlots = 0;
+        layoutWheel();
+        setTimeout(() => { wasDragging = false; }, 60);
+      }
+    };
 
-    container.appendChild(stage);
+    window.addEventListener("pointerup", endSwipe);
+    window.addEventListener("pointercancel", endSwipe);
+
+    // Trackpad horizontal two-finger wheel support
+    let wheelLock = false;
+    stage.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 18) {
+        e.preventDefault();
+        if (wheelLock) return;
+        wheelLock = true;
+        stepBy(e.deltaX > 0 ? 1 : -1);
+        setTimeout(() => { wheelLock = false; }, 260);
+      }
+    }, { passive: false });
+
+    layoutWheel();
+    wrap.appendChild(stage);
+    wrap.appendChild(bar);
+    container.appendChild(wrap);
   }
 
   /* ==========================================================================
@@ -563,12 +701,6 @@
         heroMediaBtn.insertBefore(vid, heroMediaBtn.querySelector(".hero__inline-play"));
       }
       heroMediaBtn.addEventListener("click", () => openModal(showreel, "h"));
-    }
-
-    // Variant B Hero Showcase
-    const variantBFan = document.getElementById("variant-b-hero-fan");
-    if (variantBFan) {
-      buildWheelStage(variantBFan, ["ent_11", "ed_34", "edu_1", "ed_30", "ed_33", "ent_9", "edu_3"]);
     }
 
     // Dedicated Showreel Halftone Banner video + play button
