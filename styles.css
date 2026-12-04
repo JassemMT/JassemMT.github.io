@@ -9,10 +9,10 @@
    ============================================================================ */
 
 :root {
-  /* — Core Palette (Shortscut-exact) — */
-  --accent: #FF4500;
-  --accent-soft: #F39E7E;
-  --accent-dark: #D93B00;
+  /* — Core Palette (Royal Blue editorial accent) — */
+  --accent: #164BFF;
+  --accent-soft: #7E9BFF;
+  --accent-dark: #0E38CC;
   --on-accent: #FFFFFF;
 
   --bg: #F9F8F5;          /* Warm off-white / alabaster */
@@ -29,8 +29,8 @@
 
   /* — Dark media & banner — */
   --dark: #111110;
-  --banner-a: #120302;
-  --banner-b: #440B02;
+  --banner-a: #03081A;
+  --banner-b: #0C257A;
 
   /* — Typography (Geist = GT Standard twin, Geist Mono = exact Shortscut mono) — */
   --font: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
@@ -1382,7 +1382,7 @@ button {
   border-radius: var(--r-md);
   min-height: clamp(320px, 38vw, 460px);
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 45%, #5C1103 0%, #240502 52%, #0D0201 100%);
+  background: radial-gradient(ellipse at 50% 45%, #0E2B8F 0%, #06123B 54%, #03081A 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1408,7 +1408,7 @@ button {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(rgba(255, 69, 0, 0.24) 1.1px, transparent 1.1px);
+  background-image: radial-gradient(rgba(82, 132, 255, 0.28) 1.1px, transparent 1.1px);
   background-size: 7px 7px;
   pointer-events: none;
 }
@@ -1436,7 +1436,7 @@ button {
   font-size: clamp(2.6rem, 6.2vw, 5.4rem);
   font-weight: 700;
   letter-spacing: -0.045em;
-  color: var(--accent);
+  color: #5C8AFF;
   line-height: 0.96;
 }
 
@@ -1444,7 +1444,7 @@ button {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
   letter-spacing: -0.02em;
-  color: #FFE4DA;
+  color: #E3ECFF;
 }
 
 .halftone-banner__actions {
@@ -2831,7 +2831,7 @@ button {
   height: 7px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 3px rgba(255, 69, 0, 0.2);
+  box-shadow: 0 0 0 3px rgba(22, 75, 255, 0.22);
 }
 
 /* ============================================================================
