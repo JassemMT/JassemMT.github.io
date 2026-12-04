@@ -703,18 +703,16 @@
   function renderHeroAndBanner() {
     const showreel = byFile["showreel_v1"] || VIDEOS.find(v => /showreel/i.test(v.title || "")) || byFile["ed_34"];
 
-    const heroMediaBtn = document.getElementById("hero-inline-media");
-    if (heroMediaBtn && showreel) {
-      const img = makePosterImg(showreel, "");
-      heroMediaBtn.insertBefore(img, heroMediaBtn.firstChild);
+    const heroMediaEl = document.getElementById("hero-inline-media");
+    if (heroMediaEl && showreel) {
+      heroMediaEl.appendChild(makePosterImg(showreel, ""));
       if (READY) {
         const vid = el("video");
         vid.poster = posterPath(showreel);
-        // Loop ONLY the first 3 seconds of the showreel!
+        // Loop ONLY the first 3 seconds of the showreel (decorative, non-clickable)
         attachLazyVideo(vid, bunnyMp4(showreel, "480p") || mediaSrc(showreel), 0, 3.0);
-        heroMediaBtn.insertBefore(vid, heroMediaBtn.querySelector(".hero__inline-play"));
+        heroMediaEl.appendChild(vid);
       }
-      heroMediaBtn.addEventListener("click", () => openModal(showreel, "h"));
     }
 
     // Dedicated Showreel Halftone Banner video + play button
