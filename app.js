@@ -38,6 +38,18 @@
   const NEXT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   const BLACK_INTRO_IDS = new Set(["cor_4", "showreel_v1", "edu_27"]);
+  let lenis = null;
+
+  function scrollToY(y, duration = 1.1) {
+    if (lenis) {
+      lenis.scrollTo(y, {
+        duration,
+        easing: (t) => 1 - Math.pow(1 - t, 4)
+      });
+    } else {
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+  }
 
   function el(tag, cls, html) {
     const node = document.createElement(tag);
@@ -272,6 +284,7 @@
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    if (lenis) lenis.stop();
     const closeBtn = modal.querySelector(".modal__close");
     if (closeBtn) closeBtn.focus();
   }
@@ -282,6 +295,7 @@
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
+    if (lenis) lenis.start();
     if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
   }
 
@@ -789,7 +803,7 @@
     const alexStage = document.getElementById("stage-alex");
     if (alexStage) buildWheelStage(alexStage, CASES.alex || []);
 
-    // Sticky Scroll-Spy Wiring (Desktop)
+    // Sticky Scroll-Spy + Continuous Scroll-Scrubbed Focus & Parallax (Desktop)
     const projectCards = Array.from(document.querySelectorAll(".project-card[data-project]"));
     const metaPanels = Array.from(document.querySelectorAll(".project-meta[data-project-meta]"));
     const navBtns = Array.from(document.querySelectorAll(".projects__nav-btn[data-jump]"));
@@ -806,34 +820,58 @@
           const target = document.getElementById(`proj-${btn.dataset.jump}`);
           if (target) {
             setActive(btn.dataset.jump);
-            const top = target.getBoundingClientRect().top + window.scrollY - 96;
-            window.scrollTo({ top, behavior: "smooth" });
+            const top = target.getBoundingClientRect().top + window.scrollY - Math.max(96, (window.innerHeight - target.offsetHeight) * 0.45);
+            scrollToY(top, 1.05);
           }
         });
       });
+
+      const updateProjectScrollEffects = () => {
+        const vh = window.innerHeight;
+        const focusY = vh * 0.48;
+        const isDesktop = window.innerWidth > 960;
+        let best = projectCards[0];
+        let bestDist = Infinity;
+
+        projectCards.forEach((card) => {
+          const r = card.getBoundingClientRect();
+          const center = r.top + r.height * 0.5;
+          const signed = center - focusY;
+          const dist = Math.abs(signed);
+
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = card;
+          }
+
+          if (isDesktop) {
+            // Smooth continuous focal curve (1 at focal sweet-spot, smoothly easing to 0 away)
+            const norm = Math.max(0, Math.min(1, 1 - dist / (vh * 0.62)));
+            const eased = norm * norm * (3 - 2 * norm); // smoothstep
+            const py = Math.max(-18, Math.min(22, (signed / vh) * 32));
+            card.style.setProperty("--focus", eased.toFixed(3));
+            card.style.setProperty("--py", `${py.toFixed(1)}px`);
+          } else {
+            card.style.setProperty("--focus", "1");
+            card.style.setProperty("--py", "0px");
+          }
+        });
+
+        if (best) setActive(best.dataset.project);
+      };
 
       let raf = 0;
       const onScroll = () => {
         if (raf) return;
         raf = requestAnimationFrame(() => {
           raf = 0;
-          const focusY = window.innerHeight * 0.44;
-          let best = projectCards[0];
-          let bestDist = Infinity;
-          projectCards.forEach((card) => {
-            const r = card.getBoundingClientRect();
-            const center = r.top + r.height * 0.5;
-            const dist = Math.abs(center - focusY);
-            if (dist < bestDist) {
-              bestDist = dist;
-              best = card;
-            }
-          });
-          if (best) setActive(best.dataset.project);
+          updateProjectScrollEffects();
         });
       };
       window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
+      window.addEventListener("resize", onScroll);
+      window.__updateProjectScrollEffects = updateProjectScrollEffects;
+      updateProjectScrollEffects();
     }
   }
 
@@ -1288,6 +1326,7 @@
         menuBtn.setAttribute("aria-expanded", String(open));
         menuBtn.textContent = open ? "Close" : "Menu";
         document.body.style.overflow = open ? "hidden" : "";
+        if (lenis) open ? lenis.stop() : lenis.start();
       };
       menuBtn.addEventListener("click", () => toggle());
       drawer.querySelectorAll("a").forEach(a => a.addEventListener("click", () => toggle(false)));
@@ -1330,6 +1369,123 @@
   }
 
   /* ==========================================================================
+     8. LENIS INERTIAL SMOOTH SCROLL + GUIDED DAMPENING ON FEATURED PROJECTS
+     Exact Shortscut-style smooth weighted inertia + soft slowdown / magnetic
+     settle on project cards (respects reduced motion & native touch).
+     ========================================================================== */
+  function initSmoothScroll() {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || typeof window.Lenis !== "function") return;
+
+    const projectCards = Array.from(document.querySelectorAll(".project-card[data-project]"));
+    const bannerVid = document.getElementById("banner-bg-video");
+    let settleTimer = null;
+    let isSettling = false;
+
+    // Gentle magnetic slowdown zone: slightly dampens wheel speed right over the center
+    // of each Featured Project card so the scroll feels guided & unhurried without ever trapping.
+    const getDampeningFactor = () => {
+      if (window.innerWidth <= 960 || !projectCards.length) return 1;
+      const vh = window.innerHeight;
+      const focusY = vh * 0.48;
+      let minDist = Infinity;
+      for (let i = 0; i < projectCards.length; i++) {
+        const r = projectCards[i].getBoundingClientRect();
+        const d = Math.abs((r.top + r.height * 0.5) - focusY);
+        if (d < minDist) minDist = d;
+      }
+      // Smooth bell curve: ~0.68x speed right at the center of a project card, 1.0x outside
+      const proximity = Math.max(0, 1 - minDist / (vh * 0.24));
+      return 1 - proximity * proximity * 0.32;
+    };
+
+    lenis = new window.Lenis({
+      lerp: 0.082,
+      wheelMultiplier: 0.92,
+      smoothWheel: true,
+      syncTouch: false,
+      virtualScroll: (e) => {
+        // Cancel any soft settle the instant the user scrolls again
+        if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
+        isSettling = false;
+        if (Math.abs(e.deltaY) > 0 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.deltaY *= getDampeningFactor();
+        }
+        return true;
+      }
+    });
+
+    // Soft guided magnetic settle: after user finishes a slow scroll near a Featured Project,
+    // gently glide that card into its clean centered frame (only when close & low velocity).
+    const scheduleMagneticSettle = () => {
+      if (window.innerWidth <= 960 || isSettling) return;
+      if (settleTimer) clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        if (!lenis || Math.abs(lenis.velocity) > 0.35) return;
+        const vh = window.innerHeight;
+        const focusY = vh * 0.48;
+        let closest = null;
+        let closestSigned = Infinity;
+        projectCards.forEach((card) => {
+          const r = card.getBoundingClientRect();
+          const signed = (r.top + r.height * 0.5) - focusY;
+          if (Math.abs(signed) < Math.abs(closestSigned)) {
+            closestSigned = signed;
+            closest = card;
+          }
+        });
+        // Only softly guide when user paused close to a card (between 14px and 125px off-center)
+        if (closest && Math.abs(closestSigned) > 14 && Math.abs(closestSigned) < 125) {
+          isSettling = true;
+          lenis.scrollTo(window.scrollY + closestSigned, {
+            duration: 0.72,
+            easing: (t) => 1 - Math.pow(1 - t, 3),
+            onComplete: () => { isSettling = false; }
+          });
+        }
+      }, 160);
+    };
+
+    lenis.on("scroll", () => {
+      if (typeof window.__updateProjectScrollEffects === "function") {
+        window.__updateProjectScrollEffects();
+      }
+      // Subtle depth parallax on Showreel banner video
+      if (bannerVid) {
+        const br = bannerVid.parentElement.getBoundingClientRect();
+        if (br.bottom > 0 && br.top < window.innerHeight) {
+          const prog = (br.top / window.innerHeight) - 0.5;
+          bannerVid.style.transform = `translate3d(0, ${(prog * 44).toFixed(1)}px, 0) scale(1.12)`;
+        }
+      }
+      scheduleMagneticSettle();
+    });
+
+    // Route internal #anchor links smoothly through Lenis
+    document.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener("click", (e) => {
+        const id = link.getAttribute("href");
+        if (!id || id === "#") return;
+        const target = id === "#top" ? document.body : document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
+        lenis.scrollTo(id === "#top" ? 0 : target, {
+          offset: id === "#top" ? 0 : -68,
+          duration: 1.18,
+          easing: (t) => 1 - Math.pow(1 - t, 4)
+        });
+      });
+    });
+
+    const rafLoop = (time) => {
+      lenis.raf(time);
+      requestAnimationFrame(rafLoop);
+    };
+    requestAnimationFrame(rafLoop);
+  }
+
+  /* ==========================================================================
      BOOT
      ========================================================================== */
   initTextAnimations();
@@ -1340,4 +1496,5 @@
   renderTestimonials();
   wireClockAndFooter();
   wireChrome();
+  initSmoothScroll();
 })();

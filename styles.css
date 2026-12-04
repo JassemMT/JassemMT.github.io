@@ -74,6 +74,24 @@ html {
   font-size: 16px;
 }
 
+/* Lenis Smooth Scroll compatibility (exact Shortscut setup) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
 body {
   font-family: var(--font);
   color: var(--ink);
@@ -1057,15 +1075,16 @@ button {
   min-width: 0;
   max-width: 100%;
   transform-origin: 100% 50%;
-  transform: scale(0.97);
-  opacity: 0.42;
-  filter: saturate(0.35);
-  transition: transform 0.65s var(--ease), opacity 0.55s var(--ease), filter 0.55s var(--ease);
+  --focus: 0;
+  --py: 0px;
+  transform: translate3d(0, var(--py), 0) scale(calc(0.945 + var(--focus) * 0.055));
+  opacity: calc(0.36 + var(--focus) * 0.64);
+  filter: saturate(calc(0.3 + var(--focus) * 0.7));
+  transition: opacity 0.25s linear;
+  will-change: transform, opacity;
 }
 
-.project-card.is-active,
 .project-card:hover {
-  transform: scale(1);
   opacity: 1;
   filter: saturate(1);
 }
