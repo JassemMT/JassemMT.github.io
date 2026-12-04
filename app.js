@@ -1,5 +1,5 @@
 /* ============================================================================
-   APP.JS — Shortscut-Fidelity Render Engine, Text Choreography & Interactions
+   APP.JS — Shortscut-Fidelity Render Engine, Sliders & Text Choreography
    Reads window.PORTFOLIO_DATA (videos.js) & window.REVIEWS_DATA (reviews.js).
    ============================================================================ */
 (function () {
@@ -46,6 +46,36 @@
     return node;
   }
 
+  /* ---- Drag-to-scroll helper for horizontal sliders ---- */
+  function wireDragScroll(track) {
+    if (!track) return;
+    let down = false, startX = 0, startScroll = 0, dragged = false;
+    track.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      down = true;
+      dragged = false;
+      startX = e.clientX;
+      startScroll = track.scrollLeft;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) dragged = true;
+      if (dragged) track.scrollLeft = startScroll - dx;
+    });
+    const stopDrag = () => {
+      if (!down) return;
+      down = false;
+      if (dragged) {
+        const block = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+        track.addEventListener("click", block, { capture: true, once: true });
+        setTimeout(() => track.removeEventListener("click", block, { capture: true }), 0);
+      }
+    };
+    window.addEventListener("pointerup", stopDrag);
+    window.addEventListener("pointercancel", stopDrag);
+  }
+
   /* ---- Lazy Autoplay Observer for muted background/card loops ---- */
   const autoplayObserver = ("IntersectionObserver" in window)
     ? new IntersectionObserver((entries) => {
@@ -62,7 +92,7 @@
     }, { threshold: 0.05, rootMargin: "220px 0px" })
     : null;
 
-  function attachLazyVideo(vid, src, startAtSec = 0) {
+  function attachLazyVideo(vid, src, startAtSec = 0, loopEndSec = 0) {
     vid.muted = true;
     vid.loop = true;
     vid.playsInline = true;
@@ -70,6 +100,7 @@
     vid.setAttribute("muted", "");
     vid.setAttribute("playsinline", "");
     vid.setAttribute("webkit-playsinline", "");
+
     if (startAtSec > 0) {
       vid.addEventListener("loadedmetadata", () => {
         try {
@@ -77,6 +108,15 @@
         } catch (e) {}
       }, { once: true });
     }
+
+    if (loopEndSec > 0) {
+      vid.addEventListener("timeupdate", () => {
+        if (vid.currentTime >= loopEndSec) {
+          vid.currentTime = startAtSec || 0;
+        }
+      });
+    }
+
     if (autoplayObserver) {
       vid.dataset.src = src;
       autoplayObserver.observe(vid);
@@ -108,7 +148,6 @@
      TEXT ANIMATIONS (Shortscut Split-Word Masked Reveal + Split-Char Hover Roll)
      ========================================================================== */
   function initTextAnimations() {
-    // 1. Split-character staggered hover roll ([data-char-roll])
     document.querySelectorAll("[data-char-roll]").forEach((host) => {
       const text = host.dataset.charRoll || host.textContent || "";
       const isWhite = host.dataset.charRollWhite === "true";
@@ -125,7 +164,6 @@
       host.appendChild(wrap);
     });
 
-    // 2. Masked split-word reveal ([data-split-reveal])
     const revealHosts = Array.from(document.querySelectorAll("[data-split-reveal]"));
     revealHosts.forEach((host) => {
       const textNodes = host.querySelectorAll("[data-split-text]");
@@ -258,7 +296,7 @@
 
   /* ==========================================================================
      BORDERLESS VIDEO CARD (.vcard)
-     styleMode: "overlay" (Archive) | "bare" (Humain Rapide / SCM)
+     styleMode: "overlay" (Archive slider) | "bare" (VRSS / Humain / Fiona / SCM)
      ========================================================================== */
   function makeVideoCard(v, variant = "v", styleMode = "overlay") {
     if (!v) return null;
@@ -311,7 +349,7 @@
     }
 
     const meta = el("div", "vcard__meta");
-    const cleanTitle = (v.title || "").replace(/^(VRSS|Alex|SCM)\s*-\s*/i, "");
+    const cleanTitle = (v.title || "").replace(/^(VRSS|Alex|SCM|Fiona)\s*-\s*/i, "").replace(/^Short video\s*-\s*/i, "");
     meta.appendChild(el("h3", "vcard__title", cleanTitle));
     if (v.client) meta.appendChild(el("span", "vcard__client", v.client));
 
@@ -335,11 +373,74 @@
   }
 
   /* ==========================================================================
-     SHORTSCUT CIRCULAR-WHEEL 9:16 REEL ARC (Matches Buldak Reference!)
-     - Borderless 16:9 canvas with semicircular plinth
-     - 5–7 visible cards fanning cleanly along a wide circular wheel (zero overlap)
-     - Outer cards bleed off left/right/bottom edges; zero captions, zero footer bar
-     - Floating corner prev/next buttons spin through all project reels smoothly
+     CLEAN HORIZONTAL CASE SLIDER (Used for VRSS: 3 visible borderless reels + slider!)
+     ========================================================================== */
+  function buildCaseSlider(container, ids) {
+    if (!container) return;
+    const items = ids.map(id => byFile[id]).filter(Boolean);
+    if (!items.length) return;
+
+    const wrap = el("div", "case-slider-stage");
+    const track = el("div", "case-slider__track");
+    items.forEach((v) => {
+      const card = makeVideoCard(v, "v", "bare");
+      if (card) track.appendChild(card);
+    });
+    wrap.appendChild(track);
+
+    const bar = el("div", "case-slider__bar");
+    const btns = el("div", "case-slider__btns");
+    const prev = el("button", "sq-arrow", PREV_SVG);
+    prev.type = "button";
+    prev.setAttribute("aria-label", "Previous VRSS reel");
+    const next = el("button", "sq-arrow", NEXT_SVG);
+    next.type = "button";
+    next.setAttribute("aria-label", "Next VRSS reel");
+    btns.appendChild(prev);
+    btns.appendChild(next);
+
+    const prog = el("div", "case-slider__progress");
+    const fill = el("div", "case-slider__fill");
+    prog.appendChild(fill);
+
+    bar.appendChild(btns);
+    bar.appendChild(prog);
+    wrap.appendChild(bar);
+    container.appendChild(wrap);
+
+    wireDragScroll(track);
+
+    const update = () => {
+      const max = Math.max(0, track.scrollWidth - track.clientWidth);
+      prev.disabled = track.scrollLeft <= 4;
+      next.disabled = max <= 4 || track.scrollLeft >= max - 4;
+      if (max <= 4) {
+        fill.style.width = "100%";
+        fill.style.transform = "translateX(0)";
+      } else {
+        const ratio = Math.max(0.2, track.clientWidth / track.scrollWidth);
+        const pct = ratio * 100;
+        const p = track.scrollLeft / max;
+        fill.style.width = `${pct}%`;
+        fill.style.transform = `translateX(${((100 - pct) * p / pct) * 100}%)`;
+      }
+    };
+
+    const step = (dir) => {
+      const card = track.querySelector(".vcard");
+      const delta = card ? (card.getBoundingClientRect().width + 14) * 2 : 420;
+      track.scrollBy({ left: dir * delta, behavior: "smooth" });
+    };
+
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    track.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    requestAnimationFrame(update);
+  }
+
+  /* ==========================================================================
+     SHORTSCUT CIRCULAR-WHEEL 9:16 REEL ARC (Alex)
      ========================================================================== */
   function buildWheelStage(container, ids) {
     if (!container) return;
@@ -403,7 +504,6 @@
 
     const layoutWheel = () => {
       cardEls.forEach(({ el: c, idx }) => {
-        // Wrap circularly around centerIdx so the arc stays balanced on both sides
         let diff = idx - centerIdx;
         if (diff > total / 2) diff -= total;
         if (diff < -total / 2) diff += total;
@@ -446,7 +546,7 @@
   }
 
   /* ==========================================================================
-     1. HERO INLINE SHOWREEL WINDOW + BANNER LOOP
+     1. HERO INLINE SHOWREEL (Loops ONLY first 3 seconds: 0s -> 3.0s!) + BANNER
      ========================================================================== */
   function renderHeroAndBanner() {
     const showreel = byFile["showreel_v1"] || VIDEOS.find(v => /showreel/i.test(v.title || "")) || byFile["ed_34"];
@@ -458,19 +558,20 @@
       if (READY) {
         const vid = el("video");
         vid.poster = posterPath(showreel);
-        attachLazyVideo(vid, bunnyMp4(showreel, "480p") || mediaSrc(showreel), 2.5);
+        // Loop ONLY the first 3 seconds of the showreel!
+        attachLazyVideo(vid, bunnyMp4(showreel, "480p") || mediaSrc(showreel), 0, 3.0);
         heroMediaBtn.insertBefore(vid, heroMediaBtn.querySelector(".hero__inline-play"));
       }
       heroMediaBtn.addEventListener("click", () => openModal(showreel, "h"));
     }
 
-    // Variant B Hero Circular Wheel Showcase
+    // Variant B Hero Showcase
     const variantBFan = document.getElementById("variant-b-hero-fan");
     if (variantBFan) {
       buildWheelStage(variantBFan, ["ent_11", "ed_34", "edu_1", "ed_30", "ed_33", "ent_9", "edu_3"]);
     }
 
-    // Mid-page Halftone Banner video + play button
+    // Dedicated Showreel Halftone Banner video + play button
     const bannerVid = document.getElementById("banner-bg-video");
     if (bannerVid && showreel && READY) {
       bannerVid.poster = posterPath(showreel);
@@ -483,16 +584,16 @@
   }
 
   /* ==========================================================================
-     2. FEATURED PROJECTS STAGES + STICKY SCROLL-SPY
+     2. FEATURED PROJECTS STAGES (06) + STICKY SCROLL-SPY
      ========================================================================== */
   function renderFeaturedProjects() {
-    // 01: VRSS Circular Wheel Arc (7 real VRSS reels for full Buldak-like edge-to-edge fan!)
+    // 01: VRSS Horizontal 3-Up Borderless Slider (NO fan!)
     const vrssStage = document.getElementById("stage-vrss");
     const vrssPool = [
       ...(CASES.vrss || []),
       "edu_2", "ent_14", "ent_19", "ent_24", "ed_27"
-    ].filter((id, i, arr) => arr.indexOf(id) === i && byFile[id]).slice(0, 7);
-    if (vrssStage) buildWheelStage(vrssStage, vrssPool);
+    ].filter((id, i, arr) => arr.indexOf(id) === i && byFile[id]);
+    if (vrssStage) buildCaseSlider(vrssStage, vrssPool);
 
     // 02: Tadwin 16:9 Cinema Frame
     const tadwinStage = document.getElementById("stage-tadwin");
@@ -520,7 +621,7 @@
       tadwinStage.appendChild(frame);
     }
 
-    // 03: Humain Rapide Borderless 3-Up Vertical Strip (bare editorial captions)
+    // 03: Humain Rapide Borderless 3-Up Vertical Strip
     const humainStage = document.getElementById("stage-humain");
     if (humainStage) {
       (CASES.humain || ["ed_30", "ed_32", "ed_31"]).forEach((id) => {
@@ -529,7 +630,16 @@
       });
     }
 
-    // 04: SCM Borderless Asymmetric 16:9 + Dual 9:16 Split (bare editorial captions)
+    // 04: Fiona Borderless 2-Up Vertical Showcase (Sports & Calisthenics)
+    const fionaStage = document.getElementById("stage-fiona");
+    if (fionaStage) {
+      (CASES.fiona || ["ed_33", "ed_35"]).forEach((id) => {
+        const v = byFile[id];
+        if (v) fionaStage.appendChild(makeVideoCard(v, "v", "bare"));
+      });
+    }
+
+    // 05: SCM Borderless Asymmetric 16:9 + Dual 9:16 Split
     const scmStage = document.getElementById("stage-scm");
     if (scmStage) {
       const tokens = CASES.scm || ["cor_1:h", "cor_2", "cor_3"];
@@ -543,7 +653,7 @@
       scmStage.appendChild(side);
     }
 
-    // 05: Alex Circular Wheel Arc (all 12 Alex fashion shorts rotating smoothly!)
+    // 06: Alex Circular Wheel Rotating Arc
     const alexStage = document.getElementById("stage-alex");
     if (alexStage) buildWheelStage(alexStage, CASES.alex || []);
 
@@ -611,7 +721,6 @@
 
     const rows = Array.from(document.querySelectorAll(".service-row"));
     rows.forEach((row) => {
-      // A. Vertical 3-video fan for Short-form content
       const fanEl = row.querySelector("[data-service-fan]");
       if (fanEl) {
         const ids = (fanEl.dataset.serviceFan || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -633,7 +742,6 @@
         });
       }
 
-      // B. Single horizontal 16:9 preview for Motion & Long-form
       const thumbEl = row.querySelector("[data-service-thumb]");
       const vidId = thumbEl && thumbEl.dataset.serviceThumb;
       const v = byFile[vidId];
@@ -669,7 +777,6 @@
       });
     });
 
-    // 2-Row Staggered NLE Timeline Clips
     const row1 = document.getElementById("nle-row-1");
     const row2 = document.getElementById("nle-row-2");
     if (row1 && row2) {
@@ -684,7 +791,7 @@
         { id: "edu_1", name: "VRSS_Highlights_Comp_9x16.mp4", w: 340, dur: "00:42" },
         { id: "ent_9", name: "Alex_Penny_Loafer_Kinetic.mp4", w: 270, dur: "00:38" },
         { id: "edu_4", name: "Minimalist_Video_Essay_16x9.mp4", w: 350, dur: "02:15" },
-        { id: "ed_33", name: "Fiona_Educational_Authority.mp4", w: 285, dur: "00:51" },
+        { id: "ed_33", name: "Fiona_Calisthenics_AD.mp4", w: 285, dur: "00:51" },
         { id: "edu_6", name: "ORA_Outlet_Interview_Cut.mp4", w: 310, dur: "00:44" }
       ];
 
@@ -734,83 +841,66 @@
         });
       }
 
-      if (tracks) {
-        let down = false, startX = 0, startScroll = 0, dragged = false;
-        tracks.addEventListener("pointerdown", (e) => {
-          if (e.pointerType !== "mouse" || e.button !== 0) return;
-          down = true;
-          dragged = false;
-          startX = e.clientX;
-          startScroll = tracks.scrollLeft;
-        });
-        window.addEventListener("pointermove", (e) => {
-          if (!down) return;
-          const dx = e.clientX - startX;
-          if (Math.abs(dx) > 6) dragged = true;
-          if (dragged) tracks.scrollLeft = startScroll - dx;
-        });
-        const stopDrag = () => {
-          if (!down) return;
-          down = false;
-          if (dragged) {
-            const block = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
-            tracks.addEventListener("click", block, { capture: true, once: true });
-            setTimeout(() => tracks.removeEventListener("click", block, { capture: true }), 0);
-          }
-        };
-        window.addEventListener("pointerup", stopDrag);
-        window.addEventListener("pointercancel", stopDrag);
-      }
+      wireDragScroll(tracks);
     }
   }
 
   /* ==========================================================================
-     4. COMPACT CURATED ARCHIVE (6 cards default, borderless overlay style)
+     4. WORK BY CATEGORY — UNIFORM-HEIGHT HORIZONTAL CAROUSEL / SLIDER
+     Every 9:16 and 16:9 card shares the EXACT same row height -> NEVER wraps to 3 rows!
      ========================================================================== */
   function renderArchive() {
-    const grid = document.getElementById("archive-grid");
-    if (!grid) return;
+    const slider = document.getElementById("archive-grid");
+    if (!slider) return;
 
-    // Order curated top picks first so the default 6-card row looks stellar!
-    const curatedFirst = ["ed_34", "edu_3", "ed_30", "ent_9", "ed_33", "edu_6"];
+    const curatedFirst = ["ed_34", "edu_3", "ed_30", "ed_33", "ent_9", "cor_4", "ed_35", "edu_6"];
     const rest = VIDEOS.filter(v => v.cat !== "showreel" && !curatedFirst.includes(v.file));
     const list = [...curatedFirst.map(id => byFile[id]).filter(Boolean), ...rest];
 
     const countEl = document.getElementById("archive-count");
     if (countEl) countEl.textContent = `(${String(list.length).padStart(2, "0")})`;
 
-    const INITIAL_LIMIT = 6;
-    let expanded = false;
-    let activeCat = "all";
-
     const cards = list.map((v) => {
       const card = makeVideoCard(v, v.horizontal ? "h" : "v", "overlay");
-      if (card) grid.appendChild(card);
+      if (card) slider.appendChild(card);
       return card;
     }).filter(Boolean);
 
-    const moreWrap = document.getElementById("archive-more-wrap");
-    const moreBtn = document.getElementById("archive-more-btn");
+    const prevBtn = document.getElementById("archive-prev");
+    const nextBtn = document.getElementById("archive-next");
+    const bar = document.getElementById("archive-bar");
+    const showingEl = document.getElementById("archive-showing");
 
-    const applyFilter = () => {
-      let shown = 0;
-      let matchingTotal = 0;
-      const limit = activeCat === "all" ? INITIAL_LIMIT : 6;
+    wireDragScroll(slider);
 
-      cards.forEach((card) => {
-        const matches = activeCat === "all" || card.dataset.cat === activeCat;
-        if (matches) matchingTotal++;
-        const allow = matches && (expanded || shown < limit);
-        if (allow) shown++;
-        card.classList.toggle("is-hidden", !allow);
-      });
-
-      if (moreWrap && moreBtn) {
-        const hasHidden = !expanded && matchingTotal > limit;
-        moreWrap.style.display = hasHidden ? "" : "none";
-        const label = moreBtn.querySelector(".btn-dot__label");
-        if (label) label.textContent = `Show all ${matchingTotal} edits`;
+    const updateProgress = () => {
+      const max = Math.max(0, slider.scrollWidth - slider.clientWidth);
+      if (prevBtn) prevBtn.disabled = slider.scrollLeft <= 4;
+      if (nextBtn) nextBtn.disabled = max <= 4 || slider.scrollLeft >= max - 4;
+      if (bar) {
+        if (max <= 4) {
+          bar.style.width = "100%";
+          bar.style.transform = "translateX(0)";
+        } else {
+          const ratio = Math.max(0.14, slider.clientWidth / slider.scrollWidth);
+          const pct = ratio * 100;
+          const p = slider.scrollLeft / max;
+          bar.style.width = `${pct}%`;
+          bar.style.transform = `translateX(${((100 - pct) * p / pct) * 100}%)`;
+        }
       }
+    };
+
+    const applyFilter = (cat) => {
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const show = cat === "all" || card.dataset.cat === cat;
+        if (show) visibleCount++;
+        card.classList.toggle("is-hidden", !show);
+      });
+      if (showingEl) showingEl.textContent = `${visibleCount} edits`;
+      slider.scrollTo({ left: 0, behavior: "smooth" });
+      requestAnimationFrame(updateProgress);
     };
 
     const filterBtns = document.querySelectorAll("#filters .filter");
@@ -822,24 +912,20 @@
         });
         btn.classList.add("is-active");
         btn.setAttribute("aria-selected", "true");
-        activeCat = btn.dataset.cat;
-        expanded = false;
-        applyFilter();
+        applyFilter(btn.dataset.cat);
       });
     });
 
-    if (moreBtn) {
-      moreBtn.addEventListener("click", () => {
-        expanded = true;
-        applyFilter();
-      });
-    }
+    if (prevBtn) prevBtn.addEventListener("click", () => slider.scrollBy({ left: -540, behavior: "smooth" }));
+    if (nextBtn) nextBtn.addEventListener("click", () => slider.scrollBy({ left: 540, behavior: "smooth" }));
+    slider.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
 
-    applyFilter();
+    applyFilter("all");
   }
 
   /* ==========================================================================
-     5. TESTIMONIALS CAROUSEL (AUTOPLAYING 9:16 VERTICAL VIDEOS!)
+     5. TESTIMONIALS CAROUSEL (2 FULL UNCLIPPED CARDS + AUTOPLAYING 9:16 REELS!)
      ========================================================================== */
   function renderTestimonials() {
     const track = document.getElementById("testimonials-track");
@@ -975,7 +1061,7 @@
   }
 
   /* ==========================================================================
-     6. LIVE ANALOG CLOCK (France / CET) + COPY EMAIL
+     6. LIVE ANALOG CLOCK (France / CET · 24–48h) + COPY EMAIL
      ========================================================================== */
   function wireClockAndFooter() {
     const hEl = document.getElementById("clock-h");

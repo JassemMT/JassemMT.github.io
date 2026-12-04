@@ -847,9 +847,11 @@ button {
 .section-intro__sub {
   margin-top: 22px;
   font-size: var(--type-main);
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--muted);
   max-width: 48ch;
-  line-height: 1.4;
+  line-height: 1.38;
   text-wrap: balance;
 }
 
@@ -957,14 +959,16 @@ button {
 .project-meta__desc {
   margin-top: 18px;
   font-size: var(--type-small);
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--muted);
-  line-height: 1.48;
+  line-height: 1.44;
   max-width: 40ch;
 }
 
 .project-meta__desc strong {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .project-meta__links {
@@ -1028,9 +1032,11 @@ button {
 .kpi__label {
   display: block;
   margin-top: 5px;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--muted);
-  line-height: 1.28;
+  line-height: 1.25;
 }
 
 /* Right Column: Borderless Stacked Project Visuals with Shortscut inactive dim */
@@ -1262,13 +1268,90 @@ button {
   color: #FFFFFF;
 }
 
-/* Stage Type C: Borderless 3-Up Vertical Strip (Humain Rapide) */
+/* Stage Type C: Borderless 3-Up & 2-Up Vertical Strips (Humain Rapide / Fiona) */
 .triple-stage {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   padding: 0;
   background: transparent;
+}
+
+.dual-stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+  background: transparent;
+}
+
+/* Stage Type F: Horizontal Slider for VRSS (3 crisp borderless reels visible + smooth slider) */
+.case-slider-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.case-slider__track {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  cursor: grab;
+  padding-bottom: 2px;
+}
+
+.case-slider__track:active {
+  cursor: grabbing;
+}
+
+.case-slider__track::-webkit-scrollbar {
+  display: none;
+}
+
+.case-slider__track .vcard {
+  flex: none;
+  width: calc((100% - 28px) / 3);
+  min-width: 190px;
+  scroll-snap-align: start;
+}
+
+.case-slider__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.case-slider__progress {
+  flex: 1;
+  height: 2px;
+  background: rgba(19, 19, 19, 0.14);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.case-slider__fill {
+  height: 100%;
+  width: 40%;
+  background: var(--ink);
+  transition: transform 0.25s var(--ease), width 0.25s var(--ease);
+}
+
+.case-slider__btns {
+  display: flex;
+  gap: 8px;
+}
+
+/* Dedicated Showreel Banner Section */
+.showreel-band {
+  background: var(--bg);
+  padding-block: clamp(56px, 7vw, 100px);
+}
+
+.showreel-band .halftone-banner-wrap {
+  margin-top: 0;
 }
 
 /* Stage Type D: Borderless Asymmetric 16:9 + Dual 9:16 Split (SCM) */
@@ -1602,8 +1685,10 @@ button {
 .service-row__desc {
   overflow: hidden;
   font-size: var(--type-small);
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 /* Bottom 2-Row Staggered Interactive NLE Timeline Strip */
@@ -1794,11 +1879,13 @@ button {
 }
 
 /* ============================================================================
-   SECTION 4: COMPACT CURATED ARCHIVE (Tighter footprint, 6 cards default, borderless)
+   SECTION 7: COMPACT WORK BY CATEGORY CAROUSEL / SLIDER
+   Uniform fixed height (9:16 and 16:9 aligned on 1 crisp scrollable rail —
+   NEVER jumps to 3 uneven rows!)
    ============================================================================ */
 .archive {
-  background: var(--bg-alt);
-  padding-block: clamp(48px, 6vw, 84px);
+  background: var(--bg);
+  padding-block: clamp(56px, 7vw, 96px);
 }
 
 .archive__head {
@@ -1807,7 +1894,14 @@ button {
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
-  margin-bottom: clamp(24px, 3vw, 38px);
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+
+.archive__controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 
 .archive__title {
@@ -1855,18 +1949,59 @@ button {
   background: var(--accent);
 }
 
-/* Compact 6-column grid so 6 vertical edits sit in ONE sleek row on desktop! */
-.archive__grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+/* Uniform-height horizontal filmstrip carousel (zero row jumping!) */
+.archive__slider {
+  --card-h: clamp(280px, 40vh, 370px);
+  display: flex;
+  align-items: stretch;
   gap: clamp(12px, 1.4vw, 18px);
-  align-items: start;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  cursor: grab;
+  padding-bottom: 4px;
 }
 
-.archive__more {
-  margin-top: clamp(24px, 3vw, 36px);
+.archive__slider:active {
+  cursor: grabbing;
+}
+
+.archive__slider::-webkit-scrollbar {
+  display: none;
+}
+
+.archive__slider .vcard {
+  flex: none;
+  height: var(--card-h);
+  width: calc(var(--card-h) * 9 / 16);
+  scroll-snap-align: start;
+}
+
+.archive__slider .vcard--h {
+  grid-column: auto;
+  width: calc(var(--card-h) * 16 / 9);
+}
+
+.archive__slider .vcard__media {
+  height: 100%;
+  width: 100%;
+  aspect-ratio: auto;
+}
+
+.archive__foot {
+  margin-top: 18px;
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.archive__count-pill {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 /* ============================================================================
@@ -2066,11 +2201,11 @@ button {
 }
 
 /* ============================================================================
-   SECTION 5: ABOUT & FREE 3-MIN AUDIT (Clean editorial — NO grey box, NO orange bar)
+   SECTION 4: CONTACT / ABOUT & FREE 3-MIN AUDIT (Cool stone band below Services)
    ============================================================================ */
 .about-band {
-  background: var(--bg);
-  padding-block: clamp(72px, 9vw, 128px);
+  background: var(--bg-alt);
+  padding-block: clamp(72px, 9vw, 124px);
 }
 
 .about-band__grid {
@@ -2104,7 +2239,8 @@ button {
 
 .author-pill span {
   display: block;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -2131,13 +2267,15 @@ button {
 
 .about-band__note-copy {
   font-size: var(--type-main);
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--muted);
-  line-height: 1.48;
+  line-height: 1.44;
 }
 
 .about-band__note-copy strong {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .about-band__actions {
@@ -2208,8 +2346,8 @@ button {
 .testimonials__layout {
   margin-top: clamp(36px, 5vw, 68px);
   display: grid;
-  grid-template-columns: minmax(220px, 0.34fr) minmax(0, 0.66fr);
-  gap: clamp(24px, 4vw, 48px);
+  grid-template-columns: minmax(170px, 0.24fr) minmax(0, 0.76fr);
+  gap: clamp(20px, 3vw, 40px);
   align-items: stretch;
 }
 
@@ -2286,14 +2424,15 @@ button {
   display: none;
 }
 
-/* Borderless white testimonial card matching Shortscut 23.75px semibold quote */
+/* Borderless white testimonial card — 2 full cards fit cleanly side-by-side without clipping! */
 .t-card {
   flex: none;
-  width: min(500px, 84vw);
+  width: calc((100% - 18px) / 2);
+  min-width: 340px;
   min-height: 440px;
   background: var(--surface);
   border-radius: var(--r-md);
-  padding: clamp(24px, 2.8vw, 34px);
+  padding: clamp(22px, 2.4vw, 32px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2354,7 +2493,8 @@ button {
 }
 
 .t-card__role {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -2450,6 +2590,7 @@ button {
   background: var(--bg);
   padding-top: clamp(72px, 9vw, 128px);
   padding-bottom: 28px;
+  border-top: 1px solid var(--line);
 }
 
 .footer__top {
@@ -2507,7 +2648,8 @@ button {
 }
 
 .footer__email-label {
-  font-size: 0.86rem;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -2606,6 +2748,7 @@ button {
 
 .clock-block__time {
   font-size: 0.84rem;
+  font-weight: 600;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -2973,6 +3116,11 @@ body.variant-b .hero--split {
     padding: 20px 18px 22px;
   }
 
+  .t-card {
+    width: min(440px, 86vw);
+    min-width: 0;
+  }
+
   .about-band__grid,
   .testimonials__layout,
   .footer__top,
@@ -3016,8 +3164,21 @@ body.variant-b .hero--split {
     border-radius: 10px;
   }
 
+  .case-slider-stage {
+    padding: 12px 12px 0;
+  }
+  .case-slider__track .vcard {
+    width: 68%;
+    min-width: 170px;
+  }
+
   .triple-stage {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+  }
+  .dual-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     padding: 10px;
   }
@@ -3031,11 +3192,8 @@ body.variant-b .hero--split {
     min-height: 0;
   }
 
-  .archive__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .vcard--h {
-    grid-column: span 2;
+  .archive__slider {
+    --card-h: 270px;
   }
 
   .nle-ruler {
