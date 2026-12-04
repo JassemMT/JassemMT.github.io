@@ -888,8 +888,10 @@
       }))
       : [];
 
-    [...baseTestimonials, ...extra].forEach((item) => {
-      const card = el("figure", "t-card");
+    const cardNodes = [];
+
+    [...baseTestimonials, ...extra].forEach((item, idx) => {
+      const card = el("figure", `t-card${idx === 0 ? " is-active" : ""}`);
 
       const top = el("div", "t-card__top");
       const q = el("blockquote", "t-card__quote");
@@ -947,41 +949,51 @@
           reelBtn.appendChild(vid);
         }
         reelBtn.appendChild(el("span", "t-card__reel-play", PLAY_SVG));
-        reelBtn.addEventListener("click", () => openModal(reelVideo, "v"));
+        reelBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openModal(reelVideo, "v");
+        });
         bottom.appendChild(reelBtn);
       }
 
       card.appendChild(bottom);
       track.appendChild(card);
+      cardNodes.push(card);
     });
 
     const prevBtn = document.getElementById("t-prev");
     const nextBtn = document.getElementById("t-next");
     const bar = document.getElementById("t-bar");
+    let activeIdx = 0;
 
-    const updateProgress = () => {
-      const max = Math.max(0, track.scrollWidth - track.clientWidth);
-      if (prevBtn) prevBtn.disabled = track.scrollLeft <= 4;
-      if (nextBtn) nextBtn.disabled = max <= 4 || track.scrollLeft >= max - 4;
+    const setActiveCard = (nextIdx, scrollIntoView = false) => {
+      if (!cardNodes.length) return;
+      activeIdx = Math.max(0, Math.min(cardNodes.length - 1, nextIdx));
+      cardNodes.forEach((c, i) => c.classList.toggle("is-active", i === activeIdx));
+
+      if (prevBtn) prevBtn.disabled = activeIdx <= 0;
+      if (nextBtn) nextBtn.disabled = activeIdx >= cardNodes.length - 1;
+
       if (bar) {
-        if (max <= 4) {
-          bar.style.width = "100%";
-          bar.style.transform = "translateX(0)";
-        } else {
-          const ratio = Math.max(0.22, track.clientWidth / track.scrollWidth);
-          const pct = ratio * 100;
-          const prog = track.scrollLeft / max;
-          bar.style.width = `${pct}%`;
-          bar.style.transform = `translateX(${((100 - pct) * prog / pct) * 100}%)`;
-        }
+        const segPct = 100 / cardNodes.length;
+        bar.style.width = `${segPct}%`;
+        bar.style.transform = `translateX(${activeIdx * 100}%)`;
+      }
+
+      if (scrollIntoView && track.scrollWidth > track.clientWidth + 4) {
+        const target = cardNodes[activeIdx];
+        if (target) track.scrollTo({ left: target.offsetLeft, behavior: "smooth" });
       }
     };
 
-    if (prevBtn) prevBtn.addEventListener("click", () => track.scrollBy({ left: -518, behavior: "smooth" }));
-    if (nextBtn) nextBtn.addEventListener("click", () => track.scrollBy({ left: 518, behavior: "smooth" }));
-    track.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
-    requestAnimationFrame(updateProgress);
+    cardNodes.forEach((c, i) => {
+      c.addEventListener("click", () => setActiveCard(i, true));
+      if (supportsHover) c.addEventListener("mouseenter", () => setActiveCard(i, false));
+    });
+
+    if (prevBtn) prevBtn.addEventListener("click", () => setActiveCard(activeIdx - 1, true));
+    if (nextBtn) nextBtn.addEventListener("click", () => setActiveCard(activeIdx + 1, true));
+    requestAnimationFrame(() => setActiveCard(0, false));
   }
 
   /* ==========================================================================
@@ -1106,6 +1118,24 @@
       window.addEventListener("scroll", () => bubble.classList.remove("is-visible"), { passive: true });
     }
 
+    // Scroll-driven Shortscut halftone veil on sections peeking below Testimonials / Archive
+    const veiledSections = Array.from(document.querySelectorAll(".halftone-veil"));
+    const updateHalftoneVeils = () => {
+      const vh = window.innerHeight || 900;
+      veiledSections.forEach((sec) => {
+        const top = sec.getBoundingClientRect().top;
+        // Full veil (1) while peeking in the lower half of the screen; dissolves smoothly to 0
+        // as the section rises past ~32% from the top of the viewport.
+        const raw = (top - vh * 0.28) / (vh * 0.42);
+        const veil = Math.max(0, Math.min(1, raw));
+        sec.style.setProperty("--veil", veil.toFixed(3));
+      });
+    };
+    window.addEventListener("scroll", updateHalftoneVeils, { passive: true });
+    window.addEventListener("resize", updateHalftoneVeils);
+    window.__updateHalftoneVeils = updateHalftoneVeils;
+    updateHalftoneVeils();
+
     const reveals = document.querySelectorAll(".reveal");
     if ("IntersectionObserver" in window && reveals.length) {
       const ro = new IntersectionObserver((entries) => {
@@ -1203,6 +1233,9 @@
     lenis.on("scroll", () => {
       if (typeof window.__updateProjectScrollEffects === "function") {
         window.__updateProjectScrollEffects();
+      }
+      if (typeof window.__updateHalftoneVeils === "function") {
+        window.__updateHalftoneVeils();
       }
       // Subtle depth parallax on Showreel banner video
       if (bannerVid) {
