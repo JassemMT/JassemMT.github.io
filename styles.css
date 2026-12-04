@@ -1073,7 +1073,7 @@ button {
   width: 100%;
   aspect-ratio: 16 / 9.4;
   border-radius: var(--r-md);
-  background: linear-gradient(180deg, #E5E5E2 0%, #DCDCD8 68%, #C4C4BF 100%);
+  background: transparent;
   overflow: hidden;
   user-select: none;
   touch-action: pan-y;
@@ -1082,20 +1082,6 @@ button {
 
 .wheel-stage.is-dragging {
   cursor: grabbing;
-}
-
-.wheel-stage::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -62%;
-  width: 118%;
-  aspect-ratio: 1 / 1;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 20%, rgba(150, 150, 146, 0.36) 0%, rgba(120, 120, 116, 0.52) 100%);
-  pointer-events: none;
-  z-index: 1;
 }
 
 .wheel-track {
