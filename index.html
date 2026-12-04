@@ -1,417 +1,607 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jassem — Video Editor & Motion Designer</title>
+  <title>Jassem — Video Editor &amp; Motion Designer</title>
   <meta name="description"
-    content="Video editor &amp; motion designer for course creators, coaches and brands: short and long-form content, ads, explainers and full motion design, vertical or horizontal. 3 reels past 1M views. Delivered in 48–72h." />
+    content="Video editor &amp; motion designer for course creators, coaches and brands: short and long-form content, ads, explainers and full motion design, vertical or horizontal. 15M+ views generated. Delivered in 48–72h." />
 
-  <!-- Fonts -->
+  <!-- Fonts: Inter (Swiss neo-grotesk display & UI) + JetBrains Mono (timecodes & pills) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
   <script>
-    document.documentElement.classList.add('js');
-    (function () {
-      var stored = localStorage.getItem('theme');
-      if (stored === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-      } else {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      }
-    })();
+    document.documentElement.classList.add("js");
   </script>
 </head>
 
 <body>
 
-  <!-- ============================================================
-       NAVBAR  (sticky)
-       ============================================================ -->
+  <!-- Custom Floating Cursor Bubble (desktop fine pointer only) -->
+  <div class="cursor-bubble" id="cursor-bubble" aria-hidden="true">
+    <svg class="cursor-bubble__px" viewBox="0 0 14 14" fill="currentColor">
+      <rect x="4" y="2" width="2" height="2" />
+      <rect x="6" y="2" width="2" height="2" />
+      <rect x="8" y="2" width="2" height="2" />
+      <rect x="10" y="2" width="2" height="2" />
+      <rect x="10" y="4" width="2" height="2" />
+      <rect x="10" y="6" width="2" height="2" />
+      <rect x="10" y="8" width="2" height="2" />
+      <rect x="8" y="4" width="2" height="2" />
+      <rect x="6" y="6" width="2" height="2" />
+      <rect x="4" y="8" width="2" height="2" />
+      <rect x="2" y="10" width="2" height="2" />
+    </svg>
+    <span id="cursor-bubble-text">Watch reel</span>
+  </div>
+
+  <!-- =========================================================================
+       STICKY 3-ZONE NAVBAR
+       ========================================================================= -->
   <header class="nav" id="top">
     <div class="container nav__inner">
-      <a class="nav__brand" href="#top" aria-label="Jassem — home">
-        <span class="nav__mark" aria-hidden="true"></span>
-        Jassem
+      <a class="nav__brand" href="#top" aria-label="Jassem — Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5" stroke="currentColor" stroke-width="2.1"
+              stroke-linecap="square" />
+          </svg>
+        </span>
+        <span>jassem<sup>®</sup></span>
       </a>
+
       <nav class="nav__links" aria-label="Primary">
-        <a href="#about">About</a>
-        <a href="#works">Works</a>
-        <a href="#contact">Contact</a>
+        <a class="nav__link" href="#projects">
+          <span class="nav__link-roll" data-text="Projects"><span>Projects</span></span>
+        </a>
+        <a class="nav__link" href="#services">
+          <span class="nav__link-roll" data-text="Services"><span>Services</span></span>
+        </a>
+        <a class="nav__link" href="#archive">
+          <span class="nav__link-roll" data-text="Archive"><span>Archive</span></span>
+        </a>
+        <a class="nav__link" href="#about">
+          <span class="nav__link-roll" data-text="About"><span>About</span></span>
+        </a>
+        <a class="nav__link" href="#testimonials">
+          <span class="nav__link-roll" data-text="Reviews"><span>Reviews</span></span>
+        </a>
       </nav>
-      <a class="btn btn--solid nav__cta" href="#contact">Get in touch</a>
-      <button class="nav__theme" id="theme-toggle" aria-label="Toggle dark mode">
-        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
-        </svg>
-        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-      </button>
-      <button class="nav__burger" aria-label="Open menu" aria-expanded="false">
-        <span></span><span></span>
-      </button>
+
+      <div class="nav__actions">
+        <a class="btn-dot" href="https://cal.com/jassemmt/decouverte" target="_blank" rel="noopener">
+          <span class="btn-dot__label">Start a project</span>
+          <span class="btn-dot__square" aria-hidden="true"></span>
+        </a>
+        <button class="nav__menu-btn" id="mobile-menu-btn" type="button" aria-expanded="false"
+          aria-controls="mobile-drawer">Menu</button>
+      </div>
     </div>
   </header>
 
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <nav class="mobile-drawer__links" aria-label="Mobile navigation">
+      <a href="#projects"><span>Projects</span><small>01</small></a>
+      <a href="#services"><span>Services</span><small>02</small></a>
+      <a href="#archive"><span>Archive</span><small>03</small></a>
+      <a href="#about"><span>About &amp; Free Audit</span><small>04</small></a>
+      <a href="#testimonials"><span>Testimonials</span><small>05</small></a>
+      <a href="#contact"><span>Contact</span><small>06</small></a>
+    </nav>
+    <div class="mobile-drawer__foot">
+      <a class="btn-dot btn-dot--dark btn-dot--lg" href="https://cal.com/jassemmt/decouverte" target="_blank"
+        rel="noopener">
+        <span class="btn-dot__label">Book a 20-min call</span>
+        <span class="btn-dot__square" aria-hidden="true"></span>
+      </a>
+      <a class="footer__email" href="mailto:jassem@jassem-editing.com">jassem@jassem-editing.com</a>
+    </div>
+  </div>
+
   <main>
 
-    <!-- ============================================================
-         HERO
-         ============================================================ -->
-    <section class="hero" id="about">
-      <div class="container hero__grid">
-        <div class="hero__copy reveal">
-          <div class="eyebrow"><img src="photos/profile_picture.webp" alt="Jassem" class="eyebrow__pic" width="28" height="28" /> Video editor
-            &amp; motion designer</div>
-          <h1 class="hero__title">Edits that build authority &amp; sell.</h1>
-          <p class="hero__sub">From face-cam edits to full motion design, short or long-form, vertical or horizontal: I make content, ads
-            and explainers for course creators, coaches and brands.</p>
-          <div class="hero__cta">
-            <a class="btn btn--solid" href="#contact">Get in touch</a>
-            <a class="btn btn--outline" href="#works">View work</a>
-          </div>
-        </div>
-
-        <div class="hero__media reveal">
-          <div class="hero-carousel">
-            <div class="hero-carousel__track" id="hero-carousel-track">
-              <!-- Videos injected by app.js -->
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================
-         PROOF STRIP  (verifiable numbers — keep them up to date)
-         ============================================================ -->
-    <section class="proof" aria-label="Results in numbers">
-      <div class="container">
-        <ul class="proof__list reveal">
-          <!-- 15.41M: VRSS 5.83M (6 reels confirmed as edited by Jassem) + @eloiljf 6.58M (42 videos) + Enzo Marketing 3M -->
-          <li class="proof__item">
-            <span class="proof__num">15M+</span>
-            <span class="proof__label">views generated for clients</span>
-          </li>
-          <li class="proof__item">
-            <span class="proof__num">4K → 140K</span>
-            <span class="proof__label">Instagram followers · VRSS</span>
-          </li>
-          <li class="proof__item">
-            <!-- 80+ VRSS + 42 @eloiljf + 50 other client videos -->
-            <span class="proof__num">170+</span>
-            <span class="proof__label">videos delivered</span>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ============================================================
-         SHOWREEL  (dedicated, full-width — plays with sound on click)
-         ============================================================ -->
-    <section class="showreel" id="showreel">
-      <div class="container">
-        <div class="section-head">
-          <h2 class="section-title">Showreel</h2>
-          <p class="section-note">The full cut — sound on.</p>
-        </div>
-        <div class="reel reel--full" data-reel="showreel/reel_main" data-mode="full">
-          <div class="ph ph--16x9 ph--dark">
-            <div class="ph__grain" aria-hidden="true"></div>
-            <button class="reel__play reel__play--lg" aria-label="Play showreel with sound">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </button>
-            <span class="ph__tag ph__tag--light">FULL REEL · CLICK TO PLAY</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================
-         HIGHLIGHTED WORK  (bento)
-         ============================================================ -->
-    <section class="works" id="works">
-      <div class="container">
-        <div class="section-head reveal">
-          <h2 class="section-title">Highlighted work</h2>
-          <p class="section-note">Get a glimpse at my previous works.</p>
-        </div>
-        <div class="bento" id="bento"></div>
-      </div>
-    </section>
-
-    <!-- ============================================================
-         PERSONAL MESSAGE + CONTACT BAND
-         ============================================================ -->
-    <section class="band" id="contact">
-      <div class="container band__grid">
-        <div class="band__copy reveal">
-          <div class="band__author-card">
-            <img src="photos/profile_picture.webp" alt="Jassem" class="band__author-img" loading="lazy" />
-            <div class="band__author-info">
-              <strong>Jassem</strong>
-              <span>Video editor &amp; motion designer</span>
-            </div>
-          </div>
-          <p class="band__msg">
-            <strong>I love helping creators achieve their vision - or bringing mine - to create high quality
-              content.</strong> If you're ready to make your content look premium — and actually convert — let's talk.
-          </p>
-          <p class="band__offer">Not sure yet? Send me one of your current ads or videos — I'll reply with a free
-            3-minute video audit of what I'd change.</p>
-          <div class="band__contacts">
-            <a class="contact-row" href="mailto:jassemmt@proton.me">
-              <span class="contact-row__ic" aria-hidden="true">
+    <!-- =======================================================================
+         SECTION 1: EDITORIAL HERO (Warm off-white #F9F8F5)
+         ======================================================================= -->
+    <section class="hero" id="hero">
+      <div class="container hero__stage">
+        <h1 class="hero__headline reveal">
+          <span class="hero__line hero__line--top">
+            <span>Edits that</span>
+            <span class="hero__pills" aria-hidden="true">
+              <span class="hero__pills-row">
+                <span class="pill">Storytelling</span>
+              </span>
+              <span class="hero__pills-row">
+                <span class="pill">Short-Form</span>
+                <span class="pill">Motion</span>
+              </span>
+            </span>
+          </span>
+          <span class="hero__line">
+            <span>build</span>
+            <button class="hero__inline-media" id="hero-inline-media" type="button"
+              aria-label="Play 2026 Showreel with sound" data-cursor="Play showreel">
+              <span class="hero__inline-play" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
-                  <path
-                    d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm0 2v.4l8 5 8-5V7H4zm16 2.3-8 5-8-5V18h16V9.3z" />
+                  <path d="M8 5v14l11-7z" />
                 </svg>
               </span>
-              <span class="contact-row__txt"><small>Email me</small><b>jassemmt@proton.me</b></span>
+              <span class="hero__inline-tag">REEL · 2026</span>
+            </button>
+            <span>authority</span>
+          </span>
+          <span class="hero__line">
+            <span>and actually sell</span>
+          </span>
+        </h1>
+
+        <!-- Mobile-only stacked pills -->
+        <div class="hero__pills-mobile" aria-hidden="true">
+          <span class="pill">Storytelling</span>
+          <div class="hero__pills-row">
+            <span class="pill">Short-Form</span>
+            <span class="pill">Motion Design</span>
+          </div>
+        </div>
+
+        <div class="hero__sub reveal">
+          <p>Video editor &amp; motion designer for course creators, coaches &amp; brands.</p>
+          <p class="hero__sub-line2">
+            <span class="accent-text">15M+ organic views generated</span> · 170+ videos delivered in 48–72h
+          </p>
+          <div class="hero__sub-cta">
+            <a class="btn-dot btn-dot--dark" href="mailto:jassem@jassem-editing.com?subject=Free%20video%20audit">
+              <span class="btn-dot__label">Get a free 3-min audit</span>
+              <span class="btn-dot__square" aria-hidden="true"></span>
+            </a>
+            <a class="btn-dot" href="#projects">
+              <span class="btn-dot__label">View selected work</span>
+              <span class="btn-dot__square" aria-hidden="true"></span>
             </a>
           </div>
-          <a class="btn btn--solid band__btn" href="mailto:jassemmt@proton.me?subject=Free%20video%20audit">Get my free audit <span
-              class="btn__arrow">↗</span></a>
-          <a class="btn btn--outline band__btn" href="https://cal.com/jassemmt/decouverte" target="_blank"
-            rel="noopener">Book a 20-min call <span class="btn__arrow">↗</span></a>
-        </div>
-
-        <div class="band__photos reveal">
-          <img src="photos/laptop.webp" alt="Laptop" class="photo photo--a" style="object-fit: cover;"
-            loading="lazy" />
-          <video class="photo photo--b" style="object-fit: cover;" autoplay muted loop playsinline preload="none"
-            poster="photos/premiere_laptop_poster.jpg" aria-label="Premiere workspace">
-            <source src="photos/premiere_laptop.mp4" type="video/mp4" />
-          </video>
         </div>
       </div>
-    </section>
 
-    <!-- ============================================================
-         VRSS — CASE STUDY
-         ============================================================ -->
-    <section class="case" id="case">
-      <div class="container">
-        <div class="case__head reveal">
-          <div class="case__logo case__logo--img" aria-label="VRSS Fightgear logo">
-            <img src="logos/vrss.png" alt="VRSS Fightgear" />
-          </div>
-          <span class="case__kicker">Case study</span>
+      <!-- Bottom Client & Proof Marquee Strip -->
+      <div class="marquee-bar" aria-label="Clients and verified results">
+        <div class="marquee-bar__label">
+          <span class="marquee-bar__pixels" aria-hidden="true">
+            <!-- 3 pixel dot-matrix blocks (Shortscut motif) -->
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <circle cx="3" cy="3" r="1.5" /><circle cx="8" cy="3" r="1.5" /><circle cx="13" cy="3" r="1.5" />
+              <circle cx="3" cy="8" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="13" cy="8" r="1.5" /><circle cx="18" cy="8" r="1.5" />
+              <circle cx="3" cy="13" r="1.5" /><circle cx="8" cy="13" r="1.5" /><circle cx="13" cy="13" r="1.5" />
+              <circle cx="8" cy="18" r="1.5" />
+            </svg>
+            <svg width="16" height="20" viewBox="0 0 16 20" fill="currentColor">
+              <circle cx="3" cy="3" r="1.5" /><circle cx="8" cy="3" r="1.5" /><circle cx="13" cy="3" r="1.5" />
+              <circle cx="3" cy="8" r="1.5" /><circle cx="13" cy="8" r="1.5" />
+              <circle cx="3" cy="13" r="1.5" /><circle cx="8" cy="13" r="1.5" /><circle cx="13" cy="13" r="1.5" />
+              <circle cx="3" cy="18" r="1.5" /><circle cx="13" cy="18" r="1.5" />
+            </svg>
+            <svg width="16" height="20" viewBox="0 0 16 20" fill="currentColor">
+              <circle cx="13" cy="3" r="1.5" />
+              <circle cx="8" cy="8" r="1.5" /><circle cx="13" cy="8" r="1.5" />
+              <circle cx="3" cy="13" r="1.5" /><circle cx="8" cy="13" r="1.5" /><circle cx="13" cy="13" r="1.5" />
+              <circle cx="3" cy="18" r="1.5" /><circle cx="8" cy="18" r="1.5" /><circle cx="13" cy="18" r="1.5" />
+            </svg>
+          </span>
+          <span class="marquee-bar__txt">Trusted by creators &amp; brands</span>
         </div>
 
-        <div class="case__grid">
-          <div class="case__intro reveal">
-            <h2 class="case__title">VRSS Fightgear</h2>
-            <p class="case__body">
-              A combat-sports brand that sells training programs. Since April 2025 I've edited their short-form
-              content — <strong>80+ videos mixing face-cam, B-roll and motion design</strong>, built on studies, a consistent visual system
-              and strong hooks. The Instagram audience went from <strong>4K to 140K followers</strong>.
-            </p>
-            <div class="case__bigstat">
-              <span class="case__bigstat-num">4K → 140K</span>
-              <span class="case__bigstat-label">Instagram followers · since April 2025</span>
+        <div class="marquee-bar__viewport">
+          <div class="marquee-bar__track">
+            <div class="marquee-bar__group">
+              <span class="brand-item"><img src="logos/vrss.png" alt="VRSS Fightgear" /> VRSS Fightgear</span>
+              <span class="brand-item brand-item--stat"><strong>4K → 140K</strong> IG Followers</span>
+              <span class="brand-item"><img src="logos/scm.png" alt="SCM" /> SCM Clinic</span>
+              <span class="brand-item">TADWIN</span>
+              <span class="brand-item brand-item--stat"><strong>15M+</strong> Client Views</span>
+              <span class="brand-item">HUMAIN RAPIDE</span>
+              <span class="brand-item">ALEX</span>
+              <span class="brand-item brand-item--stat"><strong>170+</strong> Videos Shipped</span>
+              <span class="brand-item">FIONA</span>
+              <span class="brand-item">ORA OUTLET</span>
             </div>
-            <ul class="case__hits">
-              <li><a href="https://www.instagram.com/reel/DTYEuT3CiOk/" target="_blank" rel="noopener"><b>2.6M</b>
-                  views — "Elite regions" ↗</a></li>
-              <li><a href="https://www.instagram.com/reel/DWZNKH9CnXX/" target="_blank" rel="noopener"><b>1.1M</b>
-                  views — "8 billion people" ↗</a></li>
-            </ul>
-            <a class="btn btn--outline case__ig" href="https://www.instagram.com/vrss_fightgear/" target="_blank"
-              rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true" class="ig-ic">
-                <path
-                  d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm0-2.7c2 0 2.25 0 3 .04 1.96.09 2.88 1 2.97 2.97.04.78.04 1 .04 3.04s0 2.26-.04 3.04c-.09 1.96-1 2.88-2.97 2.97-.78.04-1 .04-3 .04s-2.25 0-3-.04c-1.97-.09-2.88-1.02-2.97-2.97C5.96 14.26 5.96 14 5.96 12s0-2.26.04-3.04C6.09 7 7 6.08 8.96 5.99c.78-.04 1.04-.04 3.04-.04zM12 4c-2.07 0-2.33 0-3.14.05C6.2 4.17 4.6 5.76 4.49 8.4 4.45 9.22 4.44 9.48 4.44 12s0 2.78.05 3.6c.12 2.64 1.71 4.23 4.37 4.35.81.05 1.07.05 3.14.05s2.33 0 3.14-.05c2.65-.12 4.25-1.71 4.36-4.35.05-.82.05-1.08.05-3.6s0-2.78-.05-3.6c-.11-2.64-1.71-4.23-4.36-4.35C14.33 4 14.07 4 12 4zm5.34 2.66a.84.84 0 1 0 0 1.68.84.84 0 0 0 0-1.68z" />
-              </svg>
-              @vrss_fightgear
-            </a>
-          </div>
-
-          <!-- Vertical case videos rendered from config (data-files = video ids from videos.js) -->
-          <div class="case__videos" id="case-videos" data-case="vrss"></div>
-        </div>
-
-        <figure class="case__quote case__quote--wide reveal">
-          <blockquote>"Jassem has been a major factor in our social media growth! 
-            With his very rational and simultaneously creative approach he helped us find our brand language with edits
-            and he has something that is very important for me: He truly thinks along instead of just trying to get the
-            job done."</blockquote>
-          <figcaption>Florent Beqiri  · Founder of VRSS Fightgear</figcaption>
-        </figure>
-      </div>
-    </section>
-
-
-    <!-- ============================================================
-         TADWIN — SAAS EXPLAINER  (self-initiated project)
-         Videos come from CASE_STUDIES.tadwin in videos.js:
-         "cor_4:h" = 16:9 explainer. Add the vertical cut's id (e.g. "cor_5")
-         once uploaded — it appears next to it automatically.
-         ============================================================ -->
-    <section class="case case--alt" id="case-tadwin">
-      <div class="container">
-        <div class="case__head reveal">
-          <div class="case__logo" aria-label="Tadwin logo">
-            <span>TADWIN</span>
-          </div>
-          <span class="case__kicker">SaaS explainer · self-initiated</span>
-        </div>
-
-        <div class="case__grid case__grid--stack">
-          <div class="case__intro reveal">
-            <h2 class="case__title">Tadwin</h2>
-            <!-- EDIT once the vertical cut is online: "…for the website and a 9:16 cut for social and ads." -->
-            <p class="case__body">A product explainer for a SaaS app, built from scratch with only the brand guidelines
-              and app screens as source material: motion design and UI animation that make the product clear in
-              seconds. A 16:9 explainer for the website.</p>
-          </div>
-
-          <div class="case__videos case__videos--tadwin" data-case="tadwin"></div>
-        </div>
-      </div>
-    </section>
-
-
-    <!-- ============================================================
-         HUMAIN RAPIDE — CASE STUDY
-         ============================================================ -->
-    <section class="case case--alt" id="case-humain">
-      <div class="container">
-        <div class="case__head reveal">
-          <div class="case__logo" aria-label="Humain Rapide logo">
-            <span>HUMAIN RAPIDE</span>
-          </div>
-          <span class="case__kicker">Case study</span>
-        </div>
-
-        <div class="case__grid case__grid--stack">
-          <div class="case__intro reveal">
-            <h2 class="case__title">Humain Rapide</h2>
-            <p class="case__body">Educational content focused on cognitive psychology, future design, and
-              first-principles thinking. Fast-paced, engaging visual storytelling crafted for high retention and clear
-              concepts.</p>
-          </div>
-
-          <!-- Vertical client videos -->
-          <div class="case__videos case__videos--humain" data-case="humain"></div>
-        </div>
-      </div>
-    </section>
-
-
-    <!-- ============================================================
-         SCM — CASE STUDY    (mirrors VRSS — edit copy / stats / quote)
-         ============================================================ -->
-    <section class="case" id="case-scm">
-      <div class="container">
-        <div class="case__head reveal">
-          <div class="case__logo case__logo--img" aria-label="SCM logo">
-            <img src="logos/scm.png" alt="SCM" />
-          </div>
-          <span class="case__kicker">Case study</span>
-        </div>
-
-        <div class="case__grid">
-          <div class="case__intro reveal">
-            <h2 class="case__title">SCM</h2>
-            <!-- EDIT: replace with SCM's real story & numbers -->
-            <p class="case__body"><strong>Editing of 20 educational videos for SCM</strong>, a medical cannabis clinic.
-              The videos were designed to inform patients about personalized educational consultations, treatment
-              options, and the medical cannabis ordering process, while highlighting SCM’s professional and
-              patient-centered approach.
-            </p>
-            <a class="btn btn--outline case__ig" href="https://solutioncannabismedical.com/" target="_blank"
-              rel="noopener">
-              Visit website <span class="btn__arrow">↗</span>
-            </a>
-          </div>
-
-          <!-- 1 horizontal (id:h) + 2 vertical (id:v) — ids from videos.js -->
-          <div class="case__videos case__videos--scm" data-case="scm"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================
-         ALEX — CASE STUDY    (mirrors VRSS — edit copy / stats / quote)
-         ============================================================ -->
-    <section class="case case--alt" id="case-alex">
-      <div class="container">
-        <div class="case__head reveal">
-          <div class="case__logo" aria-label="Alex logo">
-            <span>ALEX</span>
-          </div>
-          <span class="case__kicker">Case study</span>
-        </div>
-
-        <div class="case__grid case__grid--stack">
-          <div class="case__intro case__intro--row reveal">
-            <div>
-              <h2 class="case__title">Alex</h2>
-              <!-- EDIT: replace with Alex's real story & numbers -->
-              <p class="case__body">18 vertical shorts for an Australian fashion creator — visual editing style built from scratch with fast-paced storytelling and clean kinetic pacing.</p>
-            </div>
-            <div class="case-carousel__controls" data-carousel-controls="alex" aria-label="Alex gallery navigation">
-              <span class="case-carousel__count" aria-live="polite"></span>
-              <button class="case-carousel__btn" type="button" data-dir="-1" aria-label="Previous videos" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round" />
-                </svg>
-              </button>
-              <button class="case-carousel__btn" type="button" data-dir="1" aria-label="Next videos">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Horizontal scrollable gallery / carousel — video ids come from CASE_STUDIES.alex in videos.js -->
-          <div class="case-carousel" data-carousel="alex">
-            <div class="case__videos case__videos--gallery" data-case="alex"></div>
-            <div class="case-carousel__progress" aria-hidden="true">
-              <div class="case-carousel__bar"></div>
+            <div class="marquee-bar__group" aria-hidden="true">
+              <span class="brand-item"><img src="logos/vrss.png" alt="" /> VRSS Fightgear</span>
+              <span class="brand-item brand-item--stat"><strong>4K → 140K</strong> IG Followers</span>
+              <span class="brand-item"><img src="logos/scm.png" alt="" /> SCM Clinic</span>
+              <span class="brand-item">TADWIN</span>
+              <span class="brand-item brand-item--stat"><strong>15M+</strong> Client Views</span>
+              <span class="brand-item">HUMAIN RAPIDE</span>
+              <span class="brand-item">ALEX</span>
+              <span class="brand-item brand-item--stat"><strong>170+</strong> Videos Shipped</span>
+              <span class="brand-item">FIONA</span>
+              <span class="brand-item">ORA OUTLET</span>
             </div>
           </div>
         </div>
-
-        <figure class="case__quote reveal">
-          <blockquote>"The quality is amazing and I'm really happy with it (...) 10/10 service"</blockquote>
-          <figcaption>Alex · Content Creator</figcaption>
-        </figure>
       </div>
     </section>
 
-
-
-    <!-- ============================================================
-         WORK BY CATEGORY  (filterable gallery)
-         ============================================================ -->
-    <section class="gallery" id="gallery">
+    <!-- =======================================================================
+         SECTION 2: FEATURED PROJECTS (Cool stone #ECECE9 — Sticky Split-Screen)
+         ======================================================================= -->
+    <section class="projects" id="projects">
       <div class="container">
-        <div class="section-head section-head--row reveal">
-          <h2 class="section-title">Work by category</h2>
+        <div class="section-intro reveal">
+          <span class="pill">Selected · Work</span>
+          <h2 class="section-intro__title">Featured projects<span class="sup-count">(05)</span></h2>
+          <p class="section-intro__sub">
+            The views are nice. What matters is authority, watch-time, and turning passive scrollers into followers and customers.
+          </p>
+        </div>
+
+        <div class="projects__split">
+          <!-- LEFT STICKY RAIL (Cross-fades active case study metadata + orange KPIs) -->
+          <aside class="projects__sticky" aria-label="Active project details">
+            <div class="projects__nav" id="projects-nav">
+              <button class="projects__nav-btn is-active" type="button" data-jump="vrss">01 · VRSS</button>
+              <button class="projects__nav-btn" type="button" data-jump="tadwin">02 · Tadwin</button>
+              <button class="projects__nav-btn" type="button" data-jump="humain">03 · Humain</button>
+              <button class="projects__nav-btn" type="button" data-jump="scm">04 · SCM</button>
+              <button class="projects__nav-btn" type="button" data-jump="alex">05 · Alex</button>
+            </div>
+
+            <div class="projects__meta-stack" id="projects-meta-stack">
+              <!-- 01: VRSS -->
+              <div class="project-meta is-active" data-project-meta="vrss">
+                <div>
+                  <div class="project-meta__brand">
+                    <img class="project-meta__logo" src="logos/vrss.png" alt="VRSS Fightgear" />
+                    <span class="project-meta__wordmark">VRSS Fightgear</span>
+                  </div>
+                  <h3 class="project-meta__title">VRSS Fightgear</h3>
+                  <p class="project-meta__desc">
+                    Combat-sports brand selling training programs. Since April 2025 I've edited
+                    <strong>80+ short-form videos</strong> mixing face-cam, B-roll and motion design around a consistent visual system and strong hooks.
+                  </p>
+                  <div class="project-meta__links">
+                    <a class="project-chip" href="https://www.instagram.com/reel/DTYEuT3CiOk/" target="_blank" rel="noopener">
+                      <b>2.6M</b> "Elite regions" ↗
+                    </a>
+                    <a class="project-chip" href="https://www.instagram.com/reel/DWZNKH9CnXX/" target="_blank" rel="noopener">
+                      <b>1.1M</b> "8 billion people" ↗
+                    </a>
+                    <a class="project-chip" href="https://www.instagram.com/vrss_fightgear/" target="_blank" rel="noopener">
+                      @vrss_fightgear ↗
+                    </a>
+                  </div>
+                </div>
+                <div class="project-meta__kpis">
+                  <div>
+                    <span class="kpi__val">4K→140K</span>
+                    <span class="kpi__label">Instagram followers since Apr 2025</span>
+                  </div>
+                  <div>
+                    <span class="kpi__val">5.8M+</span>
+                    <span class="kpi__label">Views on top edited reels</span>
+                  </div>
+                  <div>
+                    <span class="kpi__val">80+</span>
+                    <span class="kpi__label">Shorts delivered</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 02: TADWIN -->
+              <div class="project-meta" data-project-meta="tadwin">
+                <div>
+                  <div class="project-meta__brand">
+                    <span class="pill">SaaS Explainer · Self-Initiated</span>
+                  </div>
+                  <h3 class="project-meta__title">Tadwin</h3>
+                  <p class="project-meta__desc">
+                    Product explainer for a SaaS app built from scratch using only brand guidelines and UI screens:
+                    <strong>custom motion design &amp; UI animation</strong> that make the product clear in seconds.
+                  </p>
+                </div>
+                <div class="project-meta__kpis">
+                  <div>
+                    <span class="kpi__val">16:9</span>
+                    <span class="kpi__label">Website hero explainer format</span>
+                  </div>
+                  <div>
+                    <span class="kpi__val">100%</span>
+                    <span class="kpi__label">From-scratch UI motion design</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 03: HUMAIN RAPIDE -->
+              <div class="project-meta" data-project-meta="humain">
+                <div>
+                  <div class="project-meta__brand">
+                    <span class="pill">Educational · Retention System</span>
+                  </div>
+                  <h3 class="project-meta__title">Humain Rapide</h3>
+                  <p class="project-meta__desc">
+                    Educational short-form focused on cognitive psychology, future design, and first-principles thinking.
+                    <strong>Fast-paced visual storytelling</strong> engineered for clarity and completion rate.
+                  </p>
+                </div>
+                <div class="project-meta__kpis">
+                  <div>
+                    <span class="kpi__val">9:16</span>
+                    <span class="kpi__label">Retention-first vertical essays</span>
+                  </div>
+                  <div>
+                    <span class="kpi__val">48–72h</span>
+                    <span class="kpi__label">End-to-end editing turnaround</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 04: SCM -->
+              <div class="project-meta" data-project-meta="scm">
+                <div>
+                  <div class="project-meta__brand">
+                    <img class="project-meta__logo" src="logos/scm.png" alt="SCM" />
+                    <span class="project-meta__wordmark">SCM Clinic</span>
+                  </div>
+                  <h3 class="project-meta__title">SCM</h3>
+                  <p class="project-meta__desc">
+                    <strong>20 educational videos</strong> for a medical cannabis clinic — guiding patients clearly through consultations, treatment options and ordering with a calm, trustworthy tone.
+                  </p>
+                  <div class="project-meta__links">
+                    <a class="project-chip" href="https://solutioncannabismedical.com/" target="_blank" rel="noopener">
+                      solutioncannabismedical.com ↗
+                    </a>
+                  </div>
+                </div>
+                <div class="project-meta__kpis">
+                  <div>
+                    <span class="kpi__val">20</span>
+                    <span class="kpi__label">Educational videos delivered</span>
+                  </div>
+                  <div>
+                    <span class="kpi__val">16:9+9:16</span>
+                    <span class="kpi__label">Web &amp; social multi-format</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 05: ALEX -->
+              <div class="project-meta" data-project-meta="alex">
+                <div>
+                  <div class="project-meta__brand">
+                    <span class="pill">Fashion Creator · Australia</span>
+                  </div>
+                  <h3 class="project-meta__title">Alex</h3>
+                  <p class="project-meta__desc">
+                    <strong>18 vertical fashion shorts</strong> for an Australian creator — visual editing identity crafted from scratch with snappy kinetic pacing and clean typography.
+                  </p>
+                </div>
+                <div class="project-meta__kpis">
+                  <div>
+                    <span class="kpi__val">18</span>
+                    <span class="kpi__label">Vertical shorts produced</span>
+                  </div>
+                  <div>
+                    <span class="kpi__val">10/10</span>
+                    <span class="kpi__label">Client service rating</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- RIGHT COLUMN: STACKED VISUAL SHOWCASES (populated from videos.js by app.js) -->
+          <div class="projects__cards" id="projects-cards">
+            <!-- 01 VRSS: Fanned 9:16 Vertical Arc Showcase -->
+            <article class="project-card is-active" id="proj-vrss" data-project="vrss">
+              <div class="fan-stage" id="stage-vrss"></div>
+              <div class="stage-bar" id="bar-vrss"></div>
+              <div class="project-card__mobile-meta">
+                <div class="project-meta__brand">
+                  <img class="project-meta__logo" src="logos/vrss.png" alt="VRSS Fightgear" />
+                  <span class="project-meta__wordmark">01 · VRSS Fightgear</span>
+                </div>
+                <h3 class="project-meta__title">VRSS Fightgear</h3>
+                <p class="project-meta__desc">80+ short-form videos mixing face-cam, B-roll and motion design. Instagram grew from <strong>4K to 140K followers</strong> since April 2025.</p>
+                <div class="project-meta__kpis">
+                  <div><span class="kpi__val">4K→140K</span><span class="kpi__label">Followers</span></div>
+                  <div><span class="kpi__val">5.8M+</span><span class="kpi__label">Views</span></div>
+                </div>
+              </div>
+            </article>
+
+            <!-- 02 Tadwin: Full-Bleed 16:9 Cinema Frame -->
+            <article class="project-card" id="proj-tadwin" data-project="tadwin">
+              <div id="stage-tadwin"></div>
+              <div class="project-card__mobile-meta">
+                <span class="pill">02 · SaaS Explainer</span>
+                <h3 class="project-meta__title">Tadwin</h3>
+                <p class="project-meta__desc">A 16:9 SaaS product explainer built from scratch with UI animation &amp; motion design.</p>
+                <div class="project-meta__kpis">
+                  <div><span class="kpi__val">16:9</span><span class="kpi__label">Product Explainer</span></div>
+                  <div><span class="kpi__val">100%</span><span class="kpi__label">Custom Motion</span></div>
+                </div>
+              </div>
+            </article>
+
+            <!-- 03 Humain Rapide: 3-Up Vertical Editorial Strip -->
+            <article class="project-card" id="proj-humain" data-project="humain">
+              <div class="triple-stage" id="stage-humain"></div>
+              <div class="project-card__mobile-meta">
+                <span class="pill">03 · Educational Shorts</span>
+                <h3 class="project-meta__title">Humain Rapide</h3>
+                <p class="project-meta__desc">Cognitive psychology, future design and first-principles visual storytelling built for retention.</p>
+                <div class="project-meta__kpis">
+                  <div><span class="kpi__val">9:16</span><span class="kpi__label">Retention Shorts</span></div>
+                  <div><span class="kpi__val">48–72h</span><span class="kpi__label">Turnaround</span></div>
+                </div>
+              </div>
+            </article>
+
+            <!-- 04 SCM: Asymmetric 16:9 + Dual 9:16 Studio Split -->
+            <article class="project-card" id="proj-scm" data-project="scm">
+              <div class="mixed-stage" id="stage-scm"></div>
+              <div class="project-card__mobile-meta">
+                <div class="project-meta__brand">
+                  <img class="project-meta__logo" src="logos/scm.png" alt="SCM" />
+                  <span class="project-meta__wordmark">04 · SCM Clinic</span>
+                </div>
+                <h3 class="project-meta__title">SCM</h3>
+                <p class="project-meta__desc">20 patient-centered educational videos in horizontal &amp; vertical formats.</p>
+                <div class="project-meta__kpis">
+                  <div><span class="kpi__val">20</span><span class="kpi__label">Videos Delivered</span></div>
+                  <div><span class="kpi__val">16:9+9:16</span><span class="kpi__label">Multi-format</span></div>
+                </div>
+              </div>
+            </article>
+
+            <!-- 05 Alex: Fanned Fashion Arc + Scrollable 12-Clip Mini Strip -->
+            <article class="project-card" id="proj-alex" data-project="alex">
+              <div class="fan-stage" id="stage-alex"></div>
+              <div class="alex-strip-wrap">
+                <div class="alex-strip-head">
+                  <span>All 12 Alex shorts — click any clip to watch</span>
+                  <div class="alex-strip-controls">
+                    <button class="sq-arrow" id="alex-prev" type="button" aria-label="Scroll previous Alex videos">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                    <button class="sq-arrow" id="alex-next" type="button" aria-label="Scroll next Alex videos">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="alex-strip" id="alex-strip"></div>
+              </div>
+              <div class="project-card__mobile-meta">
+                <span class="pill">05 · Fashion Creator</span>
+                <h3 class="project-meta__title">Alex</h3>
+                <p class="project-meta__desc">18 vertical fashion shorts with bespoke kinetic pacing and clean typography.</p>
+                <div class="project-meta__kpis">
+                  <div><span class="kpi__val">18</span><span class="kpi__label">Vertical Shorts</span></div>
+                  <div><span class="kpi__val">10/10</span><span class="kpi__label">Client Rating</span></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- FULL-WIDTH DARK CRIMSON HALFTONE SHOWREEL BANNER -->
+        <div class="halftone-banner-wrap reveal">
+          <div class="halftone-banner">
+            <video class="halftone-banner__video" id="banner-bg-video" muted loop playsinline preload="none"></video>
+            <div class="halftone-banner__dots" aria-hidden="true"></div>
+            <div class="halftone-banner__lockup">
+              <div class="halftone-banner__title-row">
+                <span class="halftone-banner__word">showreel</span>
+                <span class="halftone-banner__word halftone-banner__word--serif">× 2026 Cut</span>
+              </div>
+              <div class="halftone-banner__actions">
+                <button class="btn-dot btn-dot--white btn-dot--lg" id="banner-play-reel" type="button">
+                  <span class="btn-dot__label">Watch full showreel</span>
+                  <span class="btn-dot__square" aria-hidden="true"></span>
+                </button>
+                <a class="btn-dot btn-dot--white btn-dot--lg" href="#archive">
+                  <span class="btn-dot__label">Explore full archive</span>
+                  <span class="btn-dot__square" aria-hidden="true"></span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 3: SERVICES & INTERACTIVE NLE TIMELINE (Warm off-white #F9F8F5)
+         ======================================================================= -->
+    <section class="services" id="services">
+      <div class="services__gridlines" aria-hidden="true"></div>
+
+      <!-- Full-width NLE Timecode Ruler (1S — 10S) -->
+      <div class="nle-ruler" id="nle-ruler" aria-hidden="true"></div>
+
+      <div class="container services__body">
+        <span class="pill reveal">What · I · Do</span>
+
+        <div class="services__list" id="services-list">
+          <div class="service-row is-active" data-service="0" data-preview="edu_1" tabindex="0" role="button" aria-expanded="true">
+            <div class="service-row__trigger">
+              <span>Short-form</span>
+              <span class="service-row__thumb" data-service-thumb="edu_1" data-cursor="Watch sample"></span>
+              <span>content</span>
+              <span class="sup-count">(01)</span>
+            </div>
+            <div class="service-row__desc-wrap">
+              <p class="service-row__desc">
+                Retention-engineered Reels, TikToks &amp; Shorts blending face-cam, B-roll and bespoke motion design — built around a repeatable brand language that grows authority and followers.
+              </p>
+            </div>
+          </div>
+
+          <div class="service-row" data-service="1" data-preview="cor_4" tabindex="0" role="button" aria-expanded="false">
+            <div class="service-row__trigger">
+              <span>Motion &amp;</span>
+              <span class="service-row__thumb" data-service-thumb="cor_4" data-cursor="Watch sample"></span>
+              <span>explainers</span>
+              <span class="sup-count">(02)</span>
+            </div>
+            <div class="service-row__desc-wrap">
+              <p class="service-row__desc">
+                From-scratch SaaS product explainers, UI animation, and launch films crafted directly from your brand guidelines — turning complex features into crisp 60-second stories.
+              </p>
+            </div>
+          </div>
+
+          <div class="service-row" data-service="2" data-preview="edu_4" tabindex="0" role="button" aria-expanded="false">
+            <div class="service-row__trigger">
+              <span>Long-form</span>
+              <span class="service-row__thumb" data-service-thumb="edu_4" data-cursor="Watch sample"></span>
+              <span>&amp; ads</span>
+              <span class="sup-count">(03)</span>
+            </div>
+            <div class="service-row__desc-wrap">
+              <p class="service-row__desc">
+                High-converting paid ads, VSLs, podcast trailers and minimalist YouTube video essays — delivered cleanly in 48–72h with sound design and zero agency hand-offs.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom 2-Row Staggered Interactive NLE Timeline -->
+      <div class="nle-stage" id="nle-stage">
+        <div class="nle-playhead" id="nle-playhead" aria-hidden="true"></div>
+        <div class="nle-tracks" id="nle-tracks">
+          <div class="nle-row" id="nle-row-1"></div>
+          <div class="nle-row nle-row--offset" id="nle-row-2"></div>
+        </div>
+        <div class="nle-hint">
+          <span>PREMIERE / AE TIMELINE · DRAG TO SCRUB</span>
+          <span>CLICK ANY CLIP TO PLAY WITH SOUND</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 4: FULL WORK ARCHIVE (Cool stone #ECECE9 — Filterable Grid)
+         ======================================================================= -->
+    <section class="archive" id="archive">
+      <div class="container">
+        <div class="archive__head reveal">
+          <div>
+            <span class="pill">Full · Library</span>
+            <h2 class="archive__title">Work by category<span class="sup-count" id="archive-count">(38)</span></h2>
+          </div>
+
           <div class="filters" id="filters" role="tablist" aria-label="Filter work by category">
             <button class="filter is-active" data-cat="all" role="tab" aria-selected="true">All</button>
             <button class="filter" data-cat="educational" role="tab" aria-selected="false">Educational</button>
@@ -419,98 +609,240 @@
             <button class="filter" data-cat="entertainment" role="tab" aria-selected="false">Lifestyle</button>
           </div>
         </div>
-        <div class="grid" id="gallery-grid"></div>
+
+        <div class="archive__grid" id="archive-grid"></div>
+
+        <div class="archive__more" id="archive-more-wrap">
+          <button class="btn-dot btn-dot--white btn-dot--lg" id="archive-more-btn" type="button">
+            <span class="btn-dot__label">Show all edits</span>
+            <span class="btn-dot__square" aria-hidden="true"></span>
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- ============================================================
-         TESTIMONIALS
-         ============================================================ -->
+    <!-- =======================================================================
+         SECTION 5: ABOUT & FREE 3-MIN AUDIT BAND (Warm off-white #F9F8F5)
+         ======================================================================= -->
+    <section class="about-band" id="about">
+      <div class="container about-band__grid">
+        <div class="reveal">
+          <div class="author-pill">
+            <img src="photos/profile_picture.webp" alt="Jassem" width="46" height="46" loading="lazy" />
+            <div>
+              <strong>Jassem</strong>
+              <span>Video Editor &amp; Motion Designer</span>
+            </div>
+          </div>
+
+          <h2 class="about-band__headline">
+            I help creators &amp; brands make content that looks premium — and actually converts.
+          </h2>
+
+          <div class="about-band__offer">
+            <span>Free · No-Strings Offer</span>
+            Not sure yet? Send me one of your current ads or videos — I'll reply with a free 3-minute Loom breakdown of the exact pacing, hooks &amp; visuals I'd upgrade.
+          </div>
+
+          <div class="about-band__actions">
+            <a class="btn-dot btn-dot--dark btn-dot--lg"
+              href="mailto:jassem@jassem-editing.com?subject=Free%203-min%20video%20audit">
+              <span class="btn-dot__label">Get my free audit</span>
+              <span class="btn-dot__square" aria-hidden="true"></span>
+            </a>
+            <a class="btn-dot btn-dot--lg" href="https://cal.com/jassemmt/decouverte" target="_blank" rel="noopener">
+              <span class="btn-dot__label">Book a 20-min call</span>
+              <span class="btn-dot__square" aria-hidden="true"></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="about-band__media reveal">
+          <div class="workspace-frame workspace-frame--tall">
+            <img src="photos/laptop.webp" alt="Editing setup" loading="lazy" />
+            <span class="workspace-frame__tag">SETUP · 01</span>
+          </div>
+          <div class="workspace-frame workspace-frame--wide">
+            <video autoplay muted loop playsinline preload="none" poster="photos/premiere_laptop_poster.jpg"
+              aria-label="Premiere Pro editing timeline">
+              <source src="photos/premiere_laptop.mp4" type="video/mp4" />
+            </video>
+            <span class="workspace-frame__tag">TIMELINE · LIVE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 6: TESTIMONIALS ("Hear what clients ♥ say" — Cool stone #ECECE9)
+         ======================================================================= -->
     <section class="testimonials" id="testimonials">
       <div class="container">
-        <div class="section-head reveal">
-          <h2 class="section-title">What clients say</h2>
+        <h2 class="testimonials__headline reveal">
+          Hear what clients
+          <svg class="pixel-heart" viewBox="0 0 22 20" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="3" r="1.5" /><circle cx="8" cy="3" r="1.5" /><circle cx="14" cy="3" r="1.5" /><circle cx="17" cy="3" r="1.5" />
+            <circle cx="2" cy="6" r="1.5" /><circle cx="5" cy="6" r="1.5" /><circle cx="8" cy="6" r="1.5" /><circle cx="11" cy="6" r="1.5" /><circle cx="14" cy="6" r="1.5" /><circle cx="17" cy="6" r="1.5" /><circle cx="20" cy="6" r="1.5" />
+            <circle cx="2" cy="9" r="1.5" /><circle cx="5" cy="9" r="1.5" /><circle cx="8" cy="9" r="1.5" /><circle cx="11" cy="9" r="1.5" /><circle cx="14" cy="9" r="1.5" /><circle cx="17" cy="9" r="1.5" /><circle cx="20" cy="9" r="1.5" />
+            <circle cx="5" cy="12" r="1.5" /><circle cx="8" cy="12" r="1.5" /><circle cx="11" cy="12" r="1.5" /><circle cx="14" cy="12" r="1.5" /><circle cx="17" cy="12" r="1.5" />
+            <circle cx="8" cy="15" r="1.5" /><circle cx="11" cy="15" r="1.5" /><circle cx="14" cy="15" r="1.5" />
+            <circle cx="11" cy="18" r="1.5" />
+          </svg>
+          say
+        </h2>
+
+        <div class="testimonials__layout">
+          <div class="testimonials__rail">
+            <div>
+              <span class="pill">Testimonials</span>
+            </div>
+            <div class="testimonials__controls">
+              <div class="testimonials__btns">
+                <button class="sq-arrow" id="t-prev" type="button" aria-label="Previous testimonial">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M11 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <button class="sq-arrow" id="t-next" type="button" aria-label="Next testimonial">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="testimonials__progress" aria-hidden="true">
+                <div class="testimonials__bar" id="t-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonials__track" id="testimonials-track"></div>
         </div>
-        <div class="t-grid" id="reviews-grid"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- ============================================================
-       SECTION RAIL  (floating scroll-spy navigator)
-       ============================================================ -->
-  <nav class="railnav" aria-label="Jump to section">
-    <ul class="railnav__list">
-      <li><a class="railnav__item" href="#about"><span class="railnav__label">Intro</span><span
-            class="railnav__tick"></span></a></li>
-      <li><a class="railnav__item" href="#showreel"><span class="railnav__label">Showreel</span><span
-            class="railnav__tick"></span></a></li>
-      <li><a class="railnav__item" href="#works"><span class="railnav__label">Work</span><span
-            class="railnav__tick"></span></a></li>
-      <li><a class="railnav__item" href="#contact"><span class="railnav__label">Contact</span><span
-            class="railnav__tick"></span></a></li>
-      <li><a class="railnav__item" href="#case"><span class="railnav__label">VRSS</span><span
-            class="railnav__tick"></span></a></li>
-      <li><a class="railnav__item" href="#case-tadwin"><span class="railnav__label">Tadwin</span><span
-            class="railnav__tick"></span></a></li>
-      <li><a class="railnav__item" href="#case-humain"><span class="railnav__label">Humain</span><span
-            class="railnav__tick"></span></a></li>
-      <li><a class="railnav__item" href="#case-scm"><span class="railnav__label">SCM</span><span
-            class="railnav__tick"></span></a></li>
-      <li><a class="railnav__item" href="#case-alex"><span class="railnav__label">Alex</span><span
-            class="railnav__tick"></span></a></li>
-      <li><a class="railnav__item" href="#gallery"><span class="railnav__label">Gallery</span><span
-            class="railnav__tick"></span></a></li>
-      <li><a class="railnav__item" href="#testimonials"><span class="railnav__label">Reviews</span><span
-            class="railnav__tick"></span></a></li>
-    </ul>
-  </nav>
+  <!-- =========================================================================
+       SECTION 7: FINAL CTA & EDITORIAL FOOTER (Warm off-white #F9F8F5)
+       ========================================================================= -->
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="footer__top">
+        <div class="reveal">
+          <h2 class="footer__headline">
+            Create content<br />
+            people want to<br />
+            <span class="footer__headline-row">
+              <span>watch</span>
+              <a class="photo-cta" href="https://cal.com/jassemmt/decouverte" target="_blank" rel="noopener">
+                <img src="photos/profile_picture.webp" alt="Jassem" width="46" height="46" loading="lazy" />
+                <span>Start a Project</span>
+              </a>
+            </span>
+          </h2>
 
-  <!-- ============================================================
-       FOOTER
-       ============================================================ -->
-  <footer class="footer">
-    <div class="container footer__inner">
-      <div class="footer__lead reveal">
-        <h2 class="footer__title">Let's make something premium.</h2>
-        <div style="display:flex;flex-wrap:wrap;gap:.75rem;">
-          <a class="btn btn--solid btn--lg" href="mailto:jassemmt@proton.me">Get in touch <span
-              class="btn__arrow">↗</span></a>
-          <a class="btn btn--outline btn--lg" href="https://cal.com/jassemmt/decouverte" target="_blank"
-            rel="noopener">Book a call <span class="btn__arrow">↗</span></a>
+          <div class="footer__email-block">
+            <p class="footer__email-label">Prefer email instead?</p>
+            <div class="footer__email-row">
+              <a class="footer__email" href="mailto:jassem@jassem-editing.com">jassem@jassem-editing.com</a>
+              <button class="copy-btn" id="copy-email" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer__meta reveal">
+          <div class="footer__col">
+            <span class="pill">Navigation</span>
+            <ul class="footer__list">
+              <li><a href="#top">Home</a></li>
+              <li><a href="#projects">Featured projects</a></li>
+              <li><a href="#services">Services</a></li>
+              <li><a href="#archive">Work archive</a></li>
+              <li><a href="#about">Free 3-min audit</a></li>
+              <li><a href="#testimonials">Testimonials</a></li>
+            </ul>
+          </div>
+
+          <div class="footer__col">
+            <span class="pill">Work With Me</span>
+            <ul class="footer__list">
+              <li><a href="https://cal.com/jassemmt/decouverte" target="_blank" rel="noopener">Book a 20-min call ↗</a></li>
+              <li><a href="mailto:jassem@jassem-editing.com?subject=Free%203-min%20video%20audit">Request free audit ↗</a></li>
+              <li><a href="mailto:jassem@jassem-editing.com">Email directly ↗</a></li>
+              <li><a href="https://www.instagram.com/vrss_fightgear/" target="_blank" rel="noopener">VRSS case reel ↗</a></li>
+            </ul>
+          </div>
+
+          <div class="footer__col footer__col--wide">
+            <span class="pill">Studio · Turnaround</span>
+            <div class="clock-block">
+              <svg class="analog-clock" id="analog-clock" viewBox="0 0 60 60" aria-hidden="true">
+                <circle cx="30" cy="30" r="28" fill="#E7E7E4" />
+                <circle cx="30" cy="6" r="1.1" fill="#8A8A85" />
+                <circle cx="54" cy="30" r="1.1" fill="#8A8A85" />
+                <circle cx="30" cy="54" r="1.1" fill="#8A8A85" />
+                <circle cx="6" cy="30" r="1.1" fill="#8A8A85" />
+                <line id="clock-h" x1="30" y1="30" x2="30" y2="16" stroke="#131313" stroke-width="2.2" stroke-linecap="round" />
+                <line id="clock-m" x1="30" y1="30" x2="30" y2="10" stroke="#FF4500" stroke-width="1.8" stroke-linecap="round" />
+                <line id="clock-s" x1="30" y1="34" x2="30" y2="9" stroke="#FF4500" stroke-width="1.1" stroke-linecap="round" />
+                <circle cx="30" cy="30" r="2.6" fill="#FF4500" />
+              </svg>
+              <div>
+                <p class="clock-block__place">France (CET) · 48–72h delivery</p>
+                <p class="clock-block__time" id="clock-text">Loading local time…</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="footer__row">
-        <a class="footer__brand" href="#top"><span class="nav__mark" aria-hidden="true"></span> Jassem</a>
 
+      <!-- Oversized Full-Width Wordmark -->
+      <div class="footer__wordmark" aria-hidden="true">
+        <span class="footer__giant-mark">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M6 18L18 6M18 6H8.5M18 6V15.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" />
+          </svg>
+        </span>
+        <span class="footer__giant-name">jassem<sup>©</sup></span>
+      </div>
+
+      <!-- Bottom Legal Bar -->
+      <div class="footer__legal">
+        <div>
+          Portfolio v2.0 / <a href="#top">Back to top ↑</a>
+        </div>
+        <div>© 2026 All rights reserved, Jassem.</div>
+        <div class="status-dot">Available for Q1/Q2 retainers</div>
       </div>
     </div>
   </footer>
 
-  <!-- ============================================================
+  <!-- =========================================================================
        VIDEO MODAL / LIGHTBOX
-       ============================================================ -->
+       ========================================================================= -->
   <div class="modal" id="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Video player">
     <div class="modal__backdrop" data-close></div>
-    <div class="modal__dialog">
-      <button class="modal__close" data-close aria-label="Close">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        </svg>
-      </button>
-      <div class="modal__stage" id="modal-stage"></div>
-      <div class="modal__meta">
+    <div class="modal__dialog" id="modal-dialog">
+      <div class="modal__bar">
         <div>
           <h3 class="modal__title" id="modal-title"></h3>
           <p class="modal__client" id="modal-client"></p>
         </div>
-        <a id="modal-ig" class="modal__ig" target="_blank" rel="noopener">Instagram ↗</a>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a id="modal-ig" class="modal__ig" target="_blank" rel="noopener" hidden>Instagram ↗</a>
+          <button class="modal__close" data-close aria-label="Close video player">
+            <span>Close</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
       </div>
+      <div class="modal__stage" id="modal-stage"></div>
     </div>
   </div>
 
-  <!-- Single sources of truth, then the render engine -->
+  <!-- Data Sources + Render Engine -->
   <script src="videos.js"></script>
   <script src="reviews.js"></script>
   <script src="app.js"></script>
