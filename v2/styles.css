@@ -1448,24 +1448,40 @@ html:not(.js) .marquee-bar__track {
   cursor: pointer;
 }
 
-/* Shortscut Services Display Heading — stays on 1 bold horizontal line on desktop */
+/* Shortscut Services Display Heading — stays on 1 bold horizontal line on desktop, never wraps on hover */
 .service-row__trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-wrap: nowrap;
   gap: 0.14em;
-  font-size: clamp(2.5rem, 7.1vw, 7.1rem);
+  font-size: clamp(2.25rem, 6.2vw, 6.2rem);
   font-weight: 700;
   letter-spacing: -0.042em;
-  line-height: 0.92;
+  line-height: 0.94;
   color: var(--ink);
-  transition: color 0.35s var(--ease);
+  transform-origin: center center;
+  transition: color 0.35s var(--ease), transform 0.52s var(--ease-roll);
+}
+
+.service-row__trigger > [data-split-text] {
+  white-space: nowrap;
+  flex: none;
+}
+
+@media (min-width: 721px) {
+  .service-row.is-active .service-row__trigger,
+  .service-row:hover .service-row__trigger {
+    transform: scale(0.92);
+  }
 }
 
 @media (max-width: 720px) {
   .service-row__trigger {
     flex-wrap: wrap;
+  }
+  .service-row__trigger > [data-split-text] {
+    white-space: normal;
   }
 }
 
@@ -1478,18 +1494,19 @@ html:not(.js) .marquee-bar__track {
   position: relative;
   display: inline-block;
   width: 0;
-  height: clamp(62px, 8.2vw, 118px);
+  height: clamp(56px, 7.2vw, 104px);
   margin-inline: 0;
   border-radius: var(--r-sm);
   overflow: hidden;
   background: var(--dark);
   opacity: 0;
-  transition: width 0.58s var(--ease-roll), margin-inline 0.58s var(--ease-roll), opacity 0.38s var(--ease);
+  flex: none;
+  transition: width 0.54s var(--ease-roll), margin-inline 0.54s var(--ease-roll), opacity 0.36s var(--ease);
 }
 
 .service-row.is-active .service-row__thumb,
 .service-row:hover .service-row__thumb {
-  width: clamp(108px, 14.5vw, 210px);
+  width: clamp(96px, 12.2vw, 184px);
   margin-inline: 0.1em;
   opacity: 1;
 }
@@ -1510,18 +1527,19 @@ html:not(.js) .marquee-bar__track {
   align-items: center;
   justify-content: center;
   width: 0;
-  height: clamp(86px, 11vw, 152px);
+  height: clamp(76px, 9.8vw, 138px);
   margin-inline: 0;
   opacity: 0;
   overflow: visible;
   pointer-events: none;
-  transition: width 0.58s var(--ease-roll), margin-inline 0.58s var(--ease-roll), opacity 0.38s var(--ease);
+  flex: none;
+  transition: width 0.54s var(--ease-roll), margin-inline 0.54s var(--ease-roll), opacity 0.36s var(--ease);
 }
 
 .service-row.is-active .service-row__fan,
 .service-row:hover .service-row__fan {
-  width: clamp(128px, 16vw, 224px);
-  margin-inline: 0.12em;
+  width: clamp(114px, 13.8vw, 196px);
+  margin-inline: 0.1em;
   opacity: 1;
   pointer-events: auto;
 }
@@ -1586,7 +1604,7 @@ html:not(.js) .marquee-bar__track {
   position: relative;
   z-index: 2;
   margin-top: clamp(52px, 6.5vw, 88px);
-  padding-block: 16px 8px;
+  padding-block: 8px 4px;
   overflow: hidden;
 }
 
@@ -1623,7 +1641,7 @@ html:not(.js) .marquee-bar__track {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding-inline: var(--gut);
+  padding: 10px var(--gut);
   overflow-x: auto;
   scrollbar-width: none;
   cursor: grab;
@@ -1660,14 +1678,14 @@ html:not(.js) .marquee-bar__track {
   border-radius: var(--r-sm);
   background: var(--surface-soft);
   border: none;
-  outline: 1.5px solid transparent;
+  box-shadow: inset 0 0 0 1.5px transparent;
   cursor: pointer;
-  transition: background 0.25s var(--ease), outline-color 0.25s var(--ease), transform 0.3s var(--ease);
+  transition: background 0.25s var(--ease), box-shadow 0.25s var(--ease), transform 0.3s var(--ease);
 }
 
 .nle-clip:hover {
   background: #E2E2DE;
-  outline-color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
   transform: translateY(-2px);
 }
 
@@ -2965,7 +2983,7 @@ html:not(.js) .marquee-bar__track {
     min-height: 40px;
   }
 
-  /* Featured Projects: clean single-column editorial cards with meta ABOVE media */
+  /* Featured Projects: sticky-stacking card deck (1 project in focus at a time) */
   .projects__split {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2973,28 +2991,48 @@ html:not(.js) .marquee-bar__track {
     display: none;
   }
   .projects__cards {
-    gap: 24px;
+    gap: 28px;
+    padding-bottom: 18px;
   }
   .project-card {
+    position: sticky;
+    top: calc(var(--nav-h) + 10px + var(--stack-i, 0) * 7px);
+    z-index: calc(10 + var(--stack-i, 0));
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    padding: 22px;
-    transform: none !important;
+    gap: 16px;
+    padding: 20px;
+    transform-origin: center top;
+    --stack-cover: 0;
+    transform: scale(calc(1 - var(--stack-cover) * 0.045));
     opacity: 1 !important;
-    filter: none !important;
+    filter: brightness(calc(1 - var(--stack-cover) * 0.045));
     background: var(--surface);
     border-radius: var(--r-lg);
+    border: 1px solid rgba(19, 19, 19, 0.06);
+    box-shadow: 0 -8px 26px -14px rgba(19, 19, 19, 0.12), 0 14px 34px -18px rgba(19, 19, 19, 0.16);
+    transition: box-shadow 0.25s var(--ease);
   }
+  .project-card:nth-child(1) { --stack-i: 0; }
+  .project-card:nth-child(2) { --stack-i: 1; }
+  .project-card:nth-child(3) { --stack-i: 2; }
+  .project-card:nth-child(4) { --stack-i: 3; }
+  .project-card:nth-child(5) { --stack-i: 4; }
+  .project-card:nth-child(6) { --stack-i: 5; }
   .project-card::after {
     display: none;
   }
   .project-card__mobile-meta {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 10px;
     order: -1;
     padding: 0;
+  }
+  .project-card__mobile-meta > .pill {
+    align-self: flex-start;
+    width: fit-content;
   }
   .project-card__mobile-meta .project-meta__brand {
     margin-bottom: 2px;
@@ -3007,6 +3045,7 @@ html:not(.js) .marquee-bar__track {
     margin-top: 4px;
   }
   .project-card__mobile-meta .project-meta__kpis {
+    width: 100%;
     padding-top: 10px;
     border-top: 1px solid var(--line);
     gap: 14px 28px;
@@ -3147,48 +3186,51 @@ html:not(.js) .marquee-bar__track {
     font-size: 0.94rem;
   }
   .projects__cards {
-    gap: 18px;
+    gap: 24px;
+    padding-bottom: 16px;
   }
   .project-card {
-    padding: 18px 16px 18px;
-    gap: 16px;
+    top: calc(var(--nav-h) + 8px + var(--stack-i, 0) * 6px);
+    padding: 16px 14px 16px;
+    gap: 14px;
     border-radius: var(--r-md);
   }
+  .project-card__mobile-meta {
+    gap: 8px;
+  }
   .project-card__mobile-meta .project-meta__title {
-    font-size: clamp(1.85rem, 8.6vw, 2.5rem);
+    font-size: clamp(1.75rem, 8.2vw, 2.35rem);
     line-height: 1;
   }
   .project-card__mobile-meta .project-meta__title--long {
-    font-size: clamp(1.65rem, 7.6vw, 2.2rem);
+    font-size: clamp(1.55rem, 7.2vw, 2.05rem);
   }
   .project-card__mobile-meta .project-meta__desc {
-    font-size: 0.9rem;
-    line-height: 1.45;
+    font-size: 0.86rem;
+    line-height: 1.42;
   }
   .project-card__mobile-meta .project-meta__kpis {
-    gap: 12px 22px;
-    padding-top: 10px;
+    gap: 10px 20px;
+    padding-top: 8px;
   }
   .project-card__mobile-meta .project-meta__kpis > div {
     min-width: 0;
   }
   .project-card__mobile-meta .kpi__val {
-    font-size: clamp(1.45rem, 6.2vw, 1.95rem);
+    font-size: clamp(1.38rem, 5.8vw, 1.85rem);
   }
   .project-card__mobile-meta .kpi__label {
-    font-size: 0.76rem;
+    font-size: 0.74rem;
   }
 
-  /* Convert multi-video vertical grids into smooth horizontal swipe strips on phones */
+  /* Uniform compact 3-up video size across VRSS, Humain Rapide & Alex (fits 1 card per screen!) */
   .case-slider-stage {
     padding: 0;
-    gap: 10px;
+    gap: 8px;
   }
-  .case-slider__track,
-  .triple-stage,
-  .dual-stage {
+  .case-slider__track {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -3196,21 +3238,52 @@ html:not(.js) .marquee-bar__track {
     margin: 0;
     -webkit-overflow-scrolling: touch;
   }
-  .triple-stage::-webkit-scrollbar,
-  .dual-stage::-webkit-scrollbar {
-    display: none;
-  }
-  .case-slider__track .vcard,
-  .triple-stage .vcard,
-  .dual-stage .vcard {
+  .case-slider__track .vcard {
     flex: none;
-    width: 72%;
-    min-width: 196px;
-    max-width: 245px;
+    width: calc((100% - 16px) / 3);
+    min-width: 0;
+    max-width: none;
     scroll-snap-align: start;
   }
   .case-slider__btns {
     display: none;
+  }
+
+  .triple-stage {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0;
+  }
+  .dual-stage {
+    display: grid;
+    grid-template-columns: repeat(2, calc((100% - 16px) / 3));
+    gap: 8px;
+    padding: 0;
+  }
+
+  .case-slider__track .vcard__media,
+  .triple-stage .vcard__media,
+  .dual-stage .vcard__media,
+  .mixed-stage__side .vcard__media {
+    border-radius: 10px;
+    clip-path: inset(0 round 10px);
+  }
+  .case-slider__track .vcard__play,
+  .triple-stage .vcard__play,
+  .dual-stage .vcard__play,
+  .mixed-stage__side .vcard__play {
+    width: 26px;
+    height: 26px;
+    right: 6px;
+    top: 6px;
+  }
+  .case-slider__track .vcard__play svg,
+  .triple-stage .vcard__play svg,
+  .dual-stage .vcard__play svg,
+  .mixed-stage__side .vcard__play svg {
+    width: 9px;
+    height: 9px;
   }
 
   .cinema-stage {
@@ -3218,8 +3291,8 @@ html:not(.js) .marquee-bar__track {
     border-radius: var(--r-sm);
   }
   .cinema-stage__play {
-    width: 54px;
-    height: 54px;
+    width: 52px;
+    height: 52px;
   }
   .cinema-stage__play svg {
     width: 18px;
@@ -3228,22 +3301,29 @@ html:not(.js) .marquee-bar__track {
 
   .mixed-stage {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    gap: 8px;
     padding: 0;
   }
   .mixed-stage__side {
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, calc((100% - 16px) / 3));
+    gap: 8px;
   }
   .mixed-stage .vcard--h .vcard__media {
     aspect-ratio: 16 / 9;
     height: auto;
     min-height: 0;
+    border-radius: 10px;
+    clip-path: inset(0 round 10px);
   }
   .vcard--bare .vcard__meta {
-    padding-top: 8px;
+    padding: 6px 1px 0;
   }
   .vcard--bare .vcard__title {
-    font-size: 0.82rem;
+    font-size: 0.72rem;
+  }
+  .vcard--bare .vcard__client {
+    display: none;
   }
 
   /* 3. WHAT I DO — Clean stacked mobile accordion (preview cleanly below title!) */

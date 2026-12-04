@@ -587,8 +587,9 @@
         let best = projectCards[0];
         let bestDist = Infinity;
 
-        projectCards.forEach((card) => {
-          const r = card.getBoundingClientRect();
+        const rects = projectCards.map(c => c.getBoundingClientRect());
+        projectCards.forEach((card, i) => {
+          const r = rects[i];
           const center = r.top + r.height * 0.5;
           const signed = center - focusY;
           const dist = Math.abs(signed);
@@ -605,9 +606,17 @@
             const py = Math.max(-18, Math.min(22, (signed / vh) * 32));
             card.style.setProperty("--focus", eased.toFixed(3));
             card.style.setProperty("--py", `${py.toFixed(1)}px`);
+            card.style.setProperty("--stack-cover", "0");
           } else {
             card.style.setProperty("--focus", "1");
             card.style.setProperty("--py", "0px");
+            // Sticky-stacking card depth: gently recede card i as card i+1 glides over it
+            const nextR = rects[i + 1];
+            let cover = 0;
+            if (nextR) {
+              cover = Math.max(0, Math.min(1, (r.bottom - nextR.top) / Math.max(140, r.height)));
+            }
+            card.style.setProperty("--stack-cover", cover.toFixed(3));
           }
         });
 
