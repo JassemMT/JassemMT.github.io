@@ -736,16 +736,22 @@ button {
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
 }
 
+main {
+  position: relative;
+  z-index: 2;
+  background: var(--bg);
+}
+
 .marquee-bar__track {
   display: flex;
   align-items: center;
   width: max-content;
   gap: 56px;
-  animation: marqueeScroll 32s linear infinite;
+  will-change: transform;
 }
 
-.marquee-bar:hover .marquee-bar__track {
-  animation-play-state: paused;
+html:not(.js) .marquee-bar__track {
+  animation: marqueeScroll 32s linear infinite;
 }
 
 .marquee-bar__group {
@@ -1055,15 +1061,34 @@ button {
   --focus: 0;
   --py: 0px;
   transform: translate3d(0, var(--py), 0) scale(calc(0.945 + var(--focus) * 0.055));
-  opacity: calc(0.36 + var(--focus) * 0.64);
-  filter: saturate(calc(0.3 + var(--focus) * 0.7));
+  opacity: calc(0.42 + var(--focus) * 0.58);
+  filter: saturate(calc(0.32 + var(--focus) * 0.68));
   transition: opacity 0.25s linear;
   will-change: transform, opacity;
+}
+
+/* Subtle halftone dot-matrix veil on unfocused case studies (dissolves to 0 on focus/hover) */
+.project-card::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: 15;
+  border-radius: var(--r-lg);
+  pointer-events: none;
+  background-color: rgba(236, 236, 233, 0.28);
+  background-image: radial-gradient(rgba(19, 19, 19, 0.2) 1px, transparent 1px);
+  background-size: 4.5px 4.5px;
+  opacity: calc((1 - var(--focus, 1)) * 0.92);
+  transition: opacity 0.35s var(--ease);
 }
 
 .project-card:hover {
   opacity: 1;
   filter: saturate(1);
+}
+
+.project-card:hover::after {
+  opacity: 0;
 }
 
 .project-card__mobile-meta {
@@ -1608,6 +1633,7 @@ button {
   align-items: stretch;
   gap: 14px;
   width: max-content;
+  will-change: transform;
 }
 
 .nle-row--offset {
@@ -2488,10 +2514,28 @@ button {
    SECTION 7: FINAL CTA & EDITORIAL FOOTER (Exact Shortscut 86px H1 scale)
    ============================================================================ */
 .footer {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
   background: var(--bg);
   padding-top: clamp(72px, 9vw, 128px);
   padding-bottom: 28px;
   border-top: 1px solid var(--line);
+}
+
+/* Shortscut curtain-reveal parallax: footer glides cleanly out from under main as halftone dissolves */
+.footer > .container {
+  transform: translate3d(0, calc(var(--veil, 0) * -140px), 0);
+  will-change: transform;
+}
+
+@media (max-width: 720px), (prefers-reduced-motion: reduce) {
+  .footer > .container {
+    transform: none !important;
+  }
+  .project-card::after {
+    display: none;
+  }
 }
 
 .footer__top {

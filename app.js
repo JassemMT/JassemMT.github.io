@@ -1118,23 +1118,79 @@
       window.addEventListener("scroll", () => bubble.classList.remove("is-visible"), { passive: true });
     }
 
-    // Scroll-driven Shortscut halftone veil on sections peeking below Testimonials / Archive
+    // Scroll-driven Shortscut halftone veil + curtain parallax on Archive & Footer
     const veiledSections = Array.from(document.querySelectorAll(".halftone-veil"));
-    const updateHalftoneVeils = () => {
+    const nleStage = document.getElementById("nle-stage");
+    const nleRow1 = document.getElementById("nle-row-1");
+    const nleRow2 = document.getElementById("nle-row-2");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const updateScrollChoreography = () => {
       const vh = window.innerHeight || 900;
+
+      // 1. Halftone veils + Footer curtain reveal parallax (--veil: 1 peeking -> 0 fully revealed)
       veiledSections.forEach((sec) => {
-        const top = sec.getBoundingClientRect().top;
-        // Full veil (1) while peeking in the lower half of the screen; dissolves smoothly to 0
-        // as the section rises past ~32% from the top of the viewport.
-        const raw = (top - vh * 0.28) / (vh * 0.42);
+        const rect = sec.getBoundingClientRect();
+        const isFooter = sec.tagName === "FOOTER";
+        const startOffset = isFooter ? vh * 0.14 : vh * 0.26;
+        const range = isFooter ? vh * 0.62 : vh * 0.42;
+        const raw = (rect.top - startOffset) / range;
         const veil = Math.max(0, Math.min(1, raw));
         sec.style.setProperty("--veil", veil.toFixed(3));
       });
+
+      // 2. Subtle counter-sliding NLE timeline tracks linked to vertical scroll
+      if (!reducedMotion && nleStage && nleRow1 && nleRow2) {
+        const r = nleStage.getBoundingClientRect();
+        if (r.bottom > -120 && r.top < vh + 120) {
+          const center = r.top + r.height * 0.5;
+          const norm = ((center / vh) - 0.5) * 2; // -1 (top) to +1 (bottom)
+          const shift = Math.max(-1, Math.min(1, norm)) * 95;
+          nleRow1.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+          nleRow2.style.transform = `translate3d(${(-shift).toFixed(1)}px, 0, 0)`;
+        }
+      }
     };
-    window.addEventListener("scroll", updateHalftoneVeils, { passive: true });
-    window.addEventListener("resize", updateHalftoneVeils);
-    window.__updateHalftoneVeils = updateHalftoneVeils;
-    updateHalftoneVeils();
+
+    window.addEventListener("scroll", updateScrollChoreography, { passive: true });
+    window.addEventListener("resize", updateScrollChoreography);
+    window.__updateHalftoneVeils = updateScrollChoreography;
+    updateScrollChoreography();
+
+    // 3. Velocity-boosted Hero Marquee (glides steadily at rest, accelerates dynamically on scroll!)
+    const marqueeBar = document.querySelector(".marquee-bar");
+    const marqueeTrack = document.querySelector(".marquee-bar__track");
+    const marqueeGroup = marqueeTrack && marqueeTrack.querySelector(".marquee-bar__group");
+    if (!reducedMotion && marqueeTrack && marqueeGroup) {
+      let pos = 0;
+      let hovered = false;
+      let lastY = window.scrollY;
+      let smoothVel = 0;
+
+      if (marqueeBar) {
+        marqueeBar.addEventListener("mouseenter", () => { hovered = true; });
+        marqueeBar.addEventListener("mouseleave", () => { hovered = false; });
+      }
+
+      const tickMarquee = () => {
+        const curY = window.scrollY;
+        const rawVel = lenis ? lenis.velocity : (curY - lastY);
+        lastY = curY;
+        smoothVel += (rawVel - smoothVel) * 0.12;
+
+        const halfWidth = marqueeGroup.offsetWidth + 56;
+        if (halfWidth > 0) {
+          const baseSpeed = hovered ? 0.18 : 0.68;
+          const scrollBoost = Math.max(-14, Math.min(14, smoothVel * 0.28));
+          pos -= (baseSpeed + scrollBoost);
+          if (pos <= -halfWidth) pos += halfWidth;
+          if (pos > 0) pos -= halfWidth;
+          marqueeTrack.style.transform = `translate3d(${pos.toFixed(2)}px, 0, 0)`;
+        }
+        requestAnimationFrame(tickMarquee);
+      };
+      requestAnimationFrame(tickMarquee);
+    }
 
     const reveals = document.querySelectorAll(".reveal");
     if ("IntersectionObserver" in window && reveals.length) {
