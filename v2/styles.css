@@ -495,10 +495,13 @@ button {
   inset: var(--nav-h) 0 0 0;
   z-index: 95;
   background: var(--bg);
-  padding: 28px var(--gut) 40px;
+  padding: 24px var(--gut) max(32px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 28px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   opacity: 0;
   pointer-events: none;
   transform: translateY(-10px);
@@ -579,8 +582,14 @@ button {
 }
 
 @media (hover: none), (pointer: coarse) {
-  .cursor-bubble {
+  .cursor-bubble,
+  .nle-playhead {
     display: none !important;
+  }
+  .vcard__play,
+  .t-card__reel-play {
+    opacity: 0.92;
+    transform: scale(1);
   }
 }
 
@@ -2328,7 +2337,7 @@ html:not(.js) .marquee-bar__track {
   overflow: hidden;
   flex: none;
   width: calc((100% - 18px) / 2);
-  min-width: 340px;
+  min-width: 0;
   min-height: 440px;
   background: var(--surface);
   border-radius: var(--r-md);
@@ -2929,8 +2938,19 @@ html:not(.js) .marquee-bar__track {
 }
 
 /* ============================================================================
-   RESPONSIVE BREAKPOINTS
+   RESPONSIVE BREAKPOINTS (Tablet, Mobile & Small Phones)
    ============================================================================ */
+@media (max-width: 1120px) {
+  .projects__split {
+    grid-template-columns: minmax(270px, 0.42fr) minmax(0, 0.58fr);
+    gap: 28px;
+  }
+  .testimonials__layout {
+    grid-template-columns: minmax(150px, 0.23fr) minmax(0, 0.77fr);
+    gap: 20px;
+  }
+}
+
 @media (max-width: 960px) {
   .nav__inner {
     grid-template-columns: auto 1fr auto;
@@ -2940,120 +2960,653 @@ html:not(.js) .marquee-bar__track {
   }
   .nav__menu-btn {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
   }
 
+  /* Featured Projects: clean single-column editorial cards with meta ABOVE media */
   .projects__split {
     grid-template-columns: minmax(0, 1fr);
   }
   .projects__sticky {
     display: none;
   }
+  .projects__cards {
+    gap: 24px;
+  }
   .project-card {
-    transform: none;
-    opacity: 1;
-    filter: none;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
     background: var(--surface);
     border-radius: var(--r-lg);
+  }
+  .project-card::after {
+    display: none;
   }
   .project-card__mobile-meta {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 20px 18px 22px;
+    gap: 10px;
+    order: -1;
+    padding: 0;
+  }
+  .project-card__mobile-meta .project-meta__brand {
+    margin-bottom: 2px;
+  }
+  .project-card__mobile-meta .project-meta__desc {
+    margin-top: 2px;
+    max-width: 58ch;
+  }
+  .project-card__mobile-meta .project-meta__links {
+    margin-top: 4px;
+  }
+  .project-card__mobile-meta .project-meta__kpis {
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    gap: 14px 28px;
   }
 
+  /* Testimonials tablet stack: sleek horizontal rail above swipeable cards */
+  .testimonials__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .testimonials__rail {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .testimonials__controls {
+    flex: 1;
+    max-width: 240px;
+  }
   .t-card {
-    width: min(440px, 86vw);
+    width: min(440px, 84vw);
     min-width: 0;
   }
 
   .about-band__grid,
-  .testimonials__layout,
   .footer__top {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 720px) {
+  :root {
+    --nav-h: 60px;
+    --gut: 16px;
+  }
+
+  /* Disable heavy desktop halftone overlays on mobile for crisp, calm readability */
+  .halftone-veil::after {
+    display: none !important;
+  }
+
+  /* 1. HERO — Sculpted & simpler mobile framing */
+  .hero {
+    min-height: auto;
+  }
+  .hero__stage {
+    padding-block: 28px 28px;
+  }
+  .hero__headline {
+    font-size: clamp(2.4rem, 11.4vw, 3.55rem);
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+  }
+  .hero__line {
+    gap: 0.16em;
+    margin-block: 0.04em;
+  }
   .hero__pills {
     display: none;
   }
   .hero__pills-mobile {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    margin-top: 20px;
+    margin-top: 18px;
+  }
+  .hero__pills-mobile .hero__pills-row {
+    display: contents;
   }
   .hero__inline-media {
-    width: 114px;
+    width: clamp(86px, 24vw, 118px);
+    border-radius: 6px;
+  }
+  .hero__sub {
+    margin-top: 24px;
+    gap: 6px;
+    font-size: 0.94rem;
+    line-height: 1.38;
+  }
+  .hero__sub-cta {
+    margin-top: 18px;
+    width: 100%;
+    gap: 8px;
   }
 
+  /* Cleaner, lighter client marquee on phones */
   .marquee-bar {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    align-items: stretch;
+    gap: 10px;
+    padding-block: 12px 14px;
+  }
+  .marquee-bar__label {
+    padding-inline: var(--gut);
+    gap: 8px;
+  }
+  .marquee-bar__pixels {
+    display: none;
+  }
+  .marquee-bar__txt {
+    max-width: none;
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+  .marquee-bar__track,
+  .marquee-bar__group {
+    gap: 36px;
+  }
+  .brand-item {
+    font-size: 0.96rem;
+    gap: 8px;
+  }
+  .brand-item img {
+    height: 20px;
+  }
+  .brand-item img.brand-logo--raise {
+    height: 82px;
+    margin: -28px -12px;
   }
 
+  /* 2. FEATURED PROJECTS — Simpler swipe-first mobile cards */
+  .projects {
+    padding-block: 52px 48px;
+  }
+  .section-intro {
+    margin-bottom: 32px;
+  }
+  .section-intro__title {
+    font-size: clamp(2.35rem, 10.5vw, 3.35rem);
+    margin-top: 14px;
+  }
+  .section-intro__sub {
+    margin-top: 14px;
+    font-size: 0.94rem;
+  }
+  .projects__cards {
+    gap: 18px;
+  }
+  .project-card {
+    padding: 18px 16px 18px;
+    gap: 16px;
+    border-radius: var(--r-md);
+  }
+  .project-card__mobile-meta .project-meta__title {
+    font-size: clamp(1.85rem, 8.6vw, 2.5rem);
+    line-height: 1;
+  }
+  .project-card__mobile-meta .project-meta__title--long {
+    font-size: clamp(1.65rem, 7.6vw, 2.2rem);
+  }
+  .project-card__mobile-meta .project-meta__desc {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .project-card__mobile-meta .project-meta__kpis {
+    gap: 12px 22px;
+    padding-top: 10px;
+  }
+  .project-card__mobile-meta .project-meta__kpis > div {
+    min-width: 0;
+  }
+  .project-card__mobile-meta .kpi__val {
+    font-size: clamp(1.45rem, 6.2vw, 1.95rem);
+  }
+  .project-card__mobile-meta .kpi__label {
+    font-size: 0.76rem;
+  }
+
+  /* Convert multi-video vertical grids into smooth horizontal swipe strips on phones */
   .case-slider-stage {
-    padding: 12px 12px 0;
+    padding: 0;
+    gap: 10px;
   }
-  .case-slider__track .vcard {
-    width: 68%;
-    min-width: 170px;
+  .case-slider__track,
+  .triple-stage,
+  .dual-stage {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 2px 0 4px;
+    margin: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+  .triple-stage::-webkit-scrollbar,
+  .dual-stage::-webkit-scrollbar {
+    display: none;
+  }
+  .case-slider__track .vcard,
+  .triple-stage .vcard,
+  .dual-stage .vcard {
+    flex: none;
+    width: 72%;
+    min-width: 196px;
+    max-width: 245px;
+    scroll-snap-align: start;
+  }
+  .case-slider__btns {
+    display: none;
   }
 
-  .triple-stage {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    padding: 10px;
+  .cinema-stage {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--r-sm);
   }
-  .dual-stage {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    padding: 10px;
+  .cinema-stage__play {
+    width: 54px;
+    height: 54px;
   }
+  .cinema-stage__play svg {
+    width: 18px;
+    height: 18px;
+  }
+
   .mixed-stage {
     grid-template-columns: minmax(0, 1fr);
-    padding: 10px;
+    gap: 10px;
+    padding: 0;
+  }
+  .mixed-stage__side {
+    gap: 10px;
   }
   .mixed-stage .vcard--h .vcard__media {
     aspect-ratio: 16 / 9;
     height: auto;
     min-height: 0;
   }
-
-  .archive__slider {
-    --card-h: 270px;
+  .vcard--bare .vcard__meta {
+    padding-top: 8px;
+  }
+  .vcard--bare .vcard__title {
+    font-size: 0.82rem;
   }
 
-  .nle-ruler {
-    grid-template-columns: repeat(5, 1fr);
-    height: 70px;
+  /* 3. WHAT I DO — Clean stacked mobile accordion (preview cleanly below title!) */
+  .services {
+    padding-block: 52px 48px;
   }
-  .nle-ruler__sec:nth-child(n+6) {
+  .services__gridlines {
     display: none;
   }
-
+  .services__body {
+    align-items: stretch;
+  }
+  .services__body > .pill {
+    align-self: flex-start;
+  }
+  .services__list {
+    margin-top: 22px;
+    align-items: stretch;
+    gap: 0;
+  }
+  .service-row {
+    align-items: flex-start;
+    text-align: left;
+    padding-block: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .service-row:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .service-row__trigger {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    column-gap: 0.22em;
+    row-gap: 0;
+    font-size: clamp(1.75rem, 7.6vw, 2.45rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+  /* Move preview cleanly to its own row below the heading on mobile */
+  .service-row__thumb,
+  .service-row__fan {
+    order: 10;
+    flex: 0 0 100%;
+    width: 100% !important;
+    height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden;
+    opacity: 0;
+    transition: height 0.45s var(--ease), margin-top 0.4s var(--ease), opacity 0.35s var(--ease);
+  }
   .service-row.is-active .service-row__thumb {
-    width: 96px;
-    height: 58px;
+    height: 148px !important;
+    max-width: 260px;
+    margin-top: 14px !important;
+    opacity: 1;
   }
   .service-row.is-active .service-row__fan {
-    width: 128px;
-    height: 82px;
+    height: 132px !important;
+    margin-top: 14px !important;
+    justify-content: flex-start;
+    gap: 10px;
+    padding-left: 4px;
+    overflow: visible;
+    opacity: 1;
+  }
+  .service-fan-card {
+    width: 72px;
+    margin-inline: 0;
+    transform: none !important;
+  }
+  .service-row.is-active .service-row__desc-wrap {
+    margin-top: 12px;
+  }
+  .service-row__desc {
+    font-size: 0.9rem;
+    line-height: 1.48;
   }
 
-  .footer__wordmark {
+  /* Simplified single-track NLE clip strip on mobile */
+  .nle-stage {
+    margin-top: 28px;
+    padding-block: 8px 4px;
+  }
+  .nle-tracks {
+    gap: 0;
+  }
+  .nle-row {
+    gap: 10px;
+  }
+  .nle-row--offset {
+    display: none;
+  }
+  .nle-clip {
+    min-width: 224px;
+    width: 236px !important;
+    padding: 10px 14px;
+  }
+  .nle-clip::before,
+  .nle-clip::after {
+    top: 34px;
+    bottom: 12px;
+  }
+  .nle-clip__thumb {
+    height: 54px;
+  }
+
+  /* 4. ABOUT & FREE AUDIT */
+  .about-band {
+    padding-block: 52px;
+  }
+  .about-band__grid {
+    gap: 28px;
+  }
+  .author-pill {
+    margin-bottom: 18px;
+  }
+  .about-band__headline {
+    font-size: clamp(1.75rem, 7.6vw, 2.35rem);
+    line-height: 1.08;
+  }
+  .about-band__note {
+    margin-top: 20px;
+    padding-top: 18px;
+  }
+  .about-band__note-copy {
+    font-size: 0.92rem;
+  }
+  .about-band__actions {
+    margin-top: 22px;
+    gap: 8px;
+  }
+  .about-band__media {
+    gap: 10px;
+  }
+  .workspace-frame {
+    border-radius: var(--r-md);
+  }
+
+  /* 5. SHOWREEL BANNER */
+  .showreel-band {
+    padding-block: 44px;
+  }
+  .halftone-banner {
+    min-height: 270px;
+    padding: 32px 20px;
+    border-radius: var(--r-md);
+  }
+  .halftone-banner__lockup {
+    gap: 22px;
+  }
+  .halftone-banner__word {
+    font-size: clamp(2.15rem, 10vw, 3rem);
+  }
+  .halftone-banner__actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .halftone-banner__actions .btn-dot {
+    min-width: 0;
+  }
+
+  /* 6. TESTIMONIALS — Crisp mobile swipe without stuck frost */
+  .testimonials {
+    padding-block: 52px;
+  }
+  .testimonials__headline {
+    font-size: clamp(2.35rem, 10.5vw, 3.35rem);
+  }
+  .testimonials__layout {
+    margin-top: 26px;
+    gap: 18px;
+  }
+  .testimonials__controls {
+    max-width: 185px;
+    gap: 10px;
+  }
+  .t-card {
+    width: 86vw;
+    min-height: 350px;
     padding: 20px;
+    gap: 18px;
+    filter: none !important;
+  }
+  .t-card::after {
+    display: none !important;
+  }
+  .t-card__quote {
+    font-size: 1.06rem;
+    line-height: 1.3;
+  }
+  .t-card__mark {
+    font-size: 2.2rem;
+  }
+  .t-card__author {
+    margin-top: 14px;
+  }
+  .t-card__reel {
+    width: 90px;
+    border-radius: 10px;
+  }
+
+  /* 7. WORK BY CATEGORY — Horizontally scrollable filters + safe 16:9 clamping */
+  .archive {
+    padding-block: 52px;
+  }
+  .archive__head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .archive__title {
+    font-size: clamp(2.15rem, 9.8vw, 3rem);
+    margin-top: 10px;
+  }
+  .archive__controls {
+    width: 100%;
+    overflow: hidden;
+  }
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    width: 100%;
+    gap: 7px;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+  .filter {
+    flex: none;
+    padding: 8px 13px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .archive__slider {
+    --card-h: 245px;
+    gap: 10px;
+  }
+  .archive__slider .vcard--h {
+    width: min(84vw, calc(var(--card-h) * 16 / 9));
+  }
+  .archive__foot {
+    margin-top: 14px;
+  }
+
+  /* 8. FOOTER — Clean mobile composition */
+  .footer {
+    padding-top: 52px;
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+  }
+  .footer__top {
+    gap: 36px;
+  }
+  .footer__headline {
+    font-size: clamp(2.15rem, 10vw, 3.1rem);
+    line-height: 0.98;
+  }
+  .photo-cta {
+    padding: 5px 14px 5px 5px;
+    gap: 10px;
+    font-size: 0.94rem;
+  }
+  .photo-cta img {
+    width: 34px;
+    height: 34px;
+  }
+  .footer__email-block {
+    margin-top: 22px;
+  }
+  .footer__meta {
+    gap: 28px 16px;
+  }
+  .footer__list a {
+    font-size: 0.96rem;
+  }
+  .footer__wordmark {
+    margin-top: 40px;
+    padding: 18px 16px;
     border-radius: var(--r-md);
     background: var(--bg-alt);
     justify-content: center;
+    gap: 12px;
   }
-
+  .footer__giant-mark {
+    width: 50px;
+    height: 50px;
+    border-radius: 9px;
+  }
+  .footer__giant-name {
+    font-size: clamp(2.85rem, 14vw, 4.4rem);
+  }
   .footer__legal {
+    margin-top: 22px;
     flex-direction: column;
     align-items: center;
     text-align: center;
+    gap: 10px;
+  }
+
+  /* Video Modal Mobile Polish */
+  .modal {
+    padding: 12px;
+  }
+  .modal__bar {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .modal__bar > div:first-child {
+    min-width: 0;
+  }
+  .modal__title {
+    font-size: 0.88rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .modal__client {
+    font-size: 0.74rem;
+  }
+  .modal__close,
+  .modal__ig {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .modal__dialog--vertical .modal__stage {
+    max-height: 74dvh;
+  }
+}
+
+@media (max-width: 520px) {
+  /* Ultra-clean mobile top bar: logo left + Menu button right */
+  .nav__actions .btn-dot {
+    display: none;
+  }
+
+  .mobile-drawer__links a {
+    font-size: 1.55rem;
+    padding: 10px 0;
+  }
+  .mobile-drawer__foot .btn-dot {
+    width: 100%;
+  }
+
+  /* Thumb-friendly full-width CTA buttons on narrow phones */
+  .hero__sub-cta,
+  .about-band__actions,
+  .halftone-banner__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero__sub-cta .btn-dot,
+  .about-band__actions .btn-dot,
+  .halftone-banner__actions .btn-dot {
+    width: 100%;
+  }
+
+  .footer__email {
+    font-size: 1rem;
+    word-break: break-word;
   }
 }
