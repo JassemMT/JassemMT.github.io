@@ -363,7 +363,7 @@
     }
 
     const meta = el("div", "vcard__meta");
-    const cleanTitle = (v.title || "").replace(/^(VRSS|Alex|SCM|Fiona)\s*-\s*/i, "").replace(/^Short video\s*-\s*/i, "");
+    const cleanTitle = (v.title || "").replace(/^(VRSS|Alex|SCM|Fiona|Bionic Rocket Woman)\s*-\s*/i, "").replace(/^Short video\s*-\s*/i, "");
     meta.appendChild(el("h3", "vcard__title", cleanTitle));
     if (v.client) meta.appendChild(el("span", "vcard__client", v.client));
 
@@ -442,7 +442,7 @@
 
     const step = (dir) => {
       const card = track.querySelector(".vcard");
-      const delta = card ? (card.getBoundingClientRect().width + 14) * 2 : 420;
+      const delta = card ? (card.getBoundingClientRect().width + 14) : 260;
       track.scrollBy({ left: dir * delta, behavior: "smooth" });
     };
 
@@ -715,8 +715,8 @@
         { id: "edu_1", name: "VRSS_Highlights_Comp_9x16.mp4", w: 340, dur: "00:42" },
         { id: "ent_9", name: "Alex_Penny_Loafer_Kinetic.mp4", w: 270, dur: "00:38" },
         { id: "edu_4", name: "Minimalist_Video_Essay_16x9.mp4", w: 350, dur: "02:15" },
-        { id: "ed_33", name: "Fiona_Calisthenics_AD.mp4", w: 285, dur: "00:51" },
-        { id: "edu_6", name: "ORA_Outlet_Interview_Cut.mp4", w: 310, dur: "00:44" }
+        { id: "ed_33", name: "BionicRocketWoman_Calisthenics.mp4", w: 295, dur: "00:51" },
+        { id: "edu_6", name: "Raise_Interview_Cut.mp4", w: 310, dur: "00:44" }
       ];
 
       const makeClip = (cfg) => {

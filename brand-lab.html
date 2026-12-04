@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Jassem — Brand Lab (Logos &amp; Palettes)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F9F8F5;
+      --bg-alt: #ECECE9;
+      --surface: #FFFFFF;
+      --surface-soft: #E7E7E4;
+      --ink: #131313;
+      --muted: #656561;
+      --line: rgba(19, 19, 19, 0.11);
+      --accent: #164BFF;
+      --on-accent: #FFFFFF;
+      --banner-bg: radial-gradient(ellipse at 50% 45%, #0E2B8F 0%, #06123B 54%, #03081A 100%);
+      --banner-dot: rgba(82, 132, 255, 0.28);
+      --banner-word: #5C8AFF;
+      --banner-serif: #E3ECFF;
+      --font: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "Geist Mono", ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 0.72, 0, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: #F3F2EE;
+      color: #131313;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(243, 242, 238, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(19, 19, 19, 0.1);
+      padding: 14px clamp(18px, 3vw, 40px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .lab-header__left { display: flex; align-items: center; gap: 14px; }
+    .lab-pill {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #131313;
+    }
+    .lab-title { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.025em; }
+    .lab-selection {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: #555551;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lab-back {
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background: #131313;
+      color: #FFFFFF;
+    }
+
+    .lab-layout {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: clamp(24px, 3vw, 40px);
+      display: grid;
+      grid-template-columns: minmax(340px, 0.44fr) minmax(0, 0.56fr);
+      gap: clamp(24px, 3vw, 40px);
+      align-items: start;
+    }
+
+    .panel-section + .panel-section { margin-top: 32px; }
+    .panel-kicker {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #656561;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Logo Picker Grid */
+    .logo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .logo-opt {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      outline: 2px solid transparent;
+      transition: transform 0.25s var(--ease), outline-color 0.2s var(--ease), box-shadow 0.25s var(--ease);
+    }
+    .logo-opt:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -16px rgba(0, 0, 0, 0.25); }
+    .logo-opt.is-active { outline-color: var(--accent); }
+    .logo-opt__mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--on-accent);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .logo-opt__mark svg { width: 24px; height: 24px; }
+    .logo-opt__name { font-size: 0.9rem; font-weight: 700; letter-spacing: -0.02em; display: block; }
+    .logo-opt__desc { font-size: 0.74rem; font-weight: 600; color: #656561; display: block; margin-top: 2px; }
+
+    /* Palette Picker Grid */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .pal-opt {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      outline: 2px solid transparent;
+      transition: transform 0.25s var(--ease), outline-color 0.2s var(--ease), box-shadow 0.25s var(--ease);
+    }
+    .pal-opt:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -16px rgba(0, 0, 0, 0.25); }
+    .pal-opt.is-active { outline-color: var(--accent); }
+    .pal-swatch {
+      width: 42px;
+      height: 42px;
+      border-radius: 9px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      flex: none;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+    .pal-opt__name { font-size: 0.88rem; font-weight: 700; letter-spacing: -0.02em; display: block; }
+    .pal-opt__hex { font-family: var(--mono); font-size: 0.7rem; color: #656561; display: block; margin-top: 2px; }
+
+    /* Live Sticky Portfolio Preview */
+    .preview-shell {
+      position: sticky;
+      top: 76px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      box-shadow: 0 32px 72px -34px rgba(0, 0, 0, 0.35);
+      transition: background 0.35s var(--ease), color 0.35s var(--ease);
+    }
+
+    .pv-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .pv-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.045em;
+    }
+    .pv-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: var(--on-accent);
+      display: grid;
+      place-items: center;
+      transition: background 0.3s var(--ease), color 0.3s var(--ease);
+    }
+    .pv-mark svg { width: 14px; height: 14px; }
+    .pv-links {
+      display: flex;
+      gap: 18px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .pv-links span:first-child { color: var(--accent); }
+    .pv-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 4px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .pv-cta i {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: var(--accent);
+      display: block;
+    }
+
+    .pv-hero {
+      padding: 40px 28px 34px;
+      text-align: center;
+    }
+    .pv-h1 {
+      font-size: clamp(2.1rem, 3.8vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 0.94;
+    }
+    .pv-sub {
+      margin-top: 16px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .pv-sub b { color: var(--accent); }
+    .pv-btns {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .pv-btn-dark {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .pv-stone {
+      background: var(--bg-alt);
+      padding: 26px 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+      transition: background 0.35s var(--ease);
+    }
+    .pv-proj-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 0.96;
+    }
+    .pv-proj-desc {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .pv-kpis {
+      margin-top: 16px;
+      display: flex;
+      gap: 22px;
+    }
+    .pv-kpi strong {
+      display: block;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .pv-kpi span {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .pv-banner {
+      border-radius: 10px;
+      padding: 28px 20px;
+      text-align: center;
+      background: var(--banner-bg);
+      position: relative;
+      overflow: hidden;
+    }
+    .pv-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(var(--banner-dot) 1.1px, transparent 1.1px);
+      background-size: 7px 7px;
+    }
+    .pv-banner__txt {
+      position: relative;
+      z-index: 1;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--banner-word);
+    }
+    .pv-banner__txt em {
+      font-family: Georgia, serif;
+      font-style: normal;
+      font-weight: 400;
+      color: var(--banner-serif);
+    }
+
+    .pv-footer {
+      padding: 26px 28px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .pv-giant-mark {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--on-accent);
+      display: grid;
+      place-items: center;
+      transition: background 0.3s var(--ease), color 0.3s var(--ease);
+    }
+    .pv-giant-mark svg { width: 42px; height: 42px; }
+    .pv-giant-word {
+      font-size: clamp(3rem, 5.8vw, 4.8rem);
+      font-weight: 700;
+      letter-spacing: -0.06em;
+      line-height: 0.85;
+    }
+    .pv-giant-word sup { font-size: 0.25em; }
+
+    @media (max-width: 1020px) {
+      .lab-layout { grid-template-columns: 1fr; }
+      .preview-shell { position: static; }
+    }
+    @media (max-width: 560px) {
+      .logo-grid, .palette-grid, .pv-stone { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="lab-header">
+    <div class="lab-header__left">
+      <span class="lab-pill">Brand Lab</span>
+      <h1 class="lab-title">Test de logos &amp; palettes pour Jassem</h1>
+    </div>
+    <div class="lab-selection">
+      <span id="active-combo">Logo #1 · Bleu Roi</span>
+      <a class="lab-back" href="index.html">← Retour au portfolio</a>
+    </div>
+  </header>
+
+  <main class="lab-layout">
+    <div>
+      <section class="panel-section">
+        <div class="panel-kicker">
+          <span>01 · Choisis un symbole (remplace la flèche ↗)</span>
+          <span>8 propositions</span>
+        </div>
+        <div class="logo-grid" id="logo-grid"></div>
+      </section>
+
+      <section class="panel-section">
+        <div class="panel-kicker">
+          <span>02 · Choisis une palette de couleurs</span>
+          <span>8 directions</span>
+        </div>
+        <div class="palette-grid" id="palette-grid"></div>
+      </section>
+    </div>
+
+    <!-- LIVE INTERACTIVE PREVIEW -->
+    <aside class="preview-shell" id="preview-shell" aria-label="Aperçu en direct">
+      <div class="pv-nav">
+        <div class="pv-brand">
+          <span class="pv-mark" id="pv-nav-mark"></span>
+          <span>jassem<sup>®</sup></span>
+        </div>
+        <div class="pv-links">
+          <span>Projects</span>
+          <span>Services</span>
+          <span>Contact</span>
+          <span>Showreel</span>
+        </div>
+        <span class="pv-cta">Start a project <i></i></span>
+      </div>
+
+      <div class="pv-hero">
+        <div class="pv-h1">Edits that build<br />authority &amp; sell</div>
+        <p class="pv-sub"><b>15M+ organic views generated</b> · 170+ videos in 24–48h</p>
+        <div class="pv-btns">
+          <span class="pv-cta pv-btn-dark">Get a free 3-min audit <i></i></span>
+          <span class="pv-cta">View selected work <i></i></span>
+        </div>
+      </div>
+
+      <div class="pv-stone">
+        <div>
+          <div class="pv-proj-title">VRSS</div>
+          <p class="pv-proj-desc">80+ short-form videos mixing face-cam, B-roll and motion design around a consistent visual system.</p>
+          <div class="pv-kpis">
+            <div class="pv-kpi"><strong>4K→140K</strong><span>Instagram followers</span></div>
+            <div class="pv-kpi"><strong>5.8M+</strong><span>Views on top reels</span></div>
+          </div>
+        </div>
+        <div class="pv-banner">
+          <div class="pv-banner__txt">showreel <em>× 2026</em></div>
+        </div>
+      </div>
+
+      <div class="pv-footer">
+        <span class="pv-giant-mark" id="pv-footer-mark"></span>
+        <span class="pv-giant-word">jassem<sup>©</sup></span>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const LOGOS = [
+      {
+        id: "keyframe",
+        name: "#1 · Keyframe",
+        desc: "Losange After Effects / motion",
+        svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2L20.8 12 12 20.8 3.2 12 12 3.2zm0 4.6L7.8 12l4.2 4.2 4.2-4.2L12 7.8z"/></svg>'
+      },
+      {
+        id: "cut",
+        name: "#2 · Razor Cut",
+        desc: "Coupe diagonale de montage",
+        svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h10.2L7.5 19H4V5zm16 14H9.8L16.5 5H20v14z"/></svg>'
+      },
+      {
+        id: "playhead",
+        name: "#3 · Playhead",
+        desc: "Tête de lecture Premiere / AE",
+        svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 4h11v4.2L13.2 12v8h-2.4v-8L6.5 8.2V4z"/></svg>'
+      },
+      {
+        id: "monogram",
+        name: "#4 · Kinetic J",
+        desc: "Monogramme J + point keyframe",
+        svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.2 4.5h3.3v9.8c0 3.4-2.3 5.5-5.8 5.5-2.7 0-4.7-1.3-5.3-3.5l3.1-.9c.3 1 1 1.6 2.1 1.6 1.5 0 2.6-.9 2.6-2.7V4.5z"/><circle cx="7.8" cy="6.6" r="2.1"/></svg>'
+      },
+      {
+        id: "timeline",
+        name: "#5 · Timeline Bars",
+        desc: "3 pistes de montage décalées",
+        svg: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="11" height="3.4" rx="1"/><rect x="8.5" y="10.3" width="11.5" height="3.4" rx="1"/><rect x="4" y="15.6" width="8.5" height="3.4" rx="1"/></svg>'
+      },
+      {
+        id: "frameplay",
+        name: "#6 · Frame Play",
+        desc: "Viseur caméra + triangle play",
+        svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M4.5 9V5.5a1 1 0 0 1 1-1H9M19.5 9V5.5a1 1 0 0 0-1-1H15M4.5 15v3.5a1 1 0 0 0 1 1H9M19.5 15v3.5a1 1 0 0 1-1 1H15" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"/><path d="M10.2 8.8l5.8 3.2-5.8 3.2V8.8z" fill="currentColor"/></svg>'
+      },
+      {
+        id: "momentum",
+        name: "#7 · Double Cut »",
+        desc: "Double chevron rythme / rétention",
+        svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 6.5L11.5 12 6 17.5M12.5 6.5L18 12l-5.5 5.5"/></svg>'
+      },
+      {
+        id: "arrow",
+        name: "#8 · Flèche ↗ (actuel)",
+        desc: "Référence actuelle pour comparer",
+        svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M6 18L18 6M18 6H8.5M18 6V15.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>'
+      }
+    ];
+
+    const PALETTES = [
+      {
+        id: "royal",
+        name: "1 · Bleu Roi (actuel)",
+        hex: "#164BFF · Crème / Pierre",
+        swatches: ["#164BFF", "#F9F8F5"],
+        vars: {
+          "--bg": "#F9F8F5", "--bg-alt": "#ECECE9", "--surface-soft": "#E7E7E4",
+          "--ink": "#131313", "--muted": "#656561", "--line": "rgba(19,19,19,0.11)",
+          "--accent": "#164BFF", "--on-accent": "#FFFFFF",
+          "--banner-bg": "radial-gradient(ellipse at 50% 45%, #0E2B8F 0%, #06123B 54%, #03081A 100%)",
+          "--banner-dot": "rgba(82,132,255,0.28)", "--banner-word": "#5C8AFF", "--banner-serif": "#E3ECFF"
+        }
+      },
+      {
+        id: "klein",
+        name: "2 · Bleu Klein Profond",
+        hex: "#002FA7 · Éditorial musée",
+        swatches: ["#002FA7", "#F8F7F4"],
+        vars: {
+          "--bg": "#F8F7F4", "--bg-alt": "#EAEAE5", "--surface-soft": "#E4E4DF",
+          "--ink": "#121212", "--muted": "#5E5E59", "--line": "rgba(18,18,18,0.11)",
+          "--accent": "#002FA7", "--on-accent": "#FFFFFF",
+          "--banner-bg": "radial-gradient(ellipse at 50% 45%, #00278A 0%, #011138 56%, #020817 100%)",
+          "--banner-dot": "rgba(77,125,255,0.28)", "--banner-word": "#628EFF", "--banner-serif": "#E0E9FF"
+        }
+      },
+      {
+        id: "cobalt",
+        name: "3 · Cobalt Jassem (v1)",
+        hex: "#066DE7 · Ton bleu historique",
+        swatches: ["#066DE7", "#F9F8F5"],
+        vars: {
+          "--bg": "#F9F8F5", "--bg-alt": "#ECECE9", "--surface-soft": "#E7E7E4",
+          "--ink": "#131313", "--muted": "#656561", "--line": "rgba(19,19,19,0.11)",
+          "--accent": "#066DE7", "--on-accent": "#FFFFFF",
+          "--banner-bg": "radial-gradient(ellipse at 50% 45%, #063C82 0%, #041936 55%, #020A17 100%)",
+          "--banner-dot": "rgba(56,152,255,0.26)", "--banner-word": "#48A2FF", "--banner-serif": "#DFF0FF"
+        }
+      },
+      {
+        id: "vermilion",
+        name: "4 · Vermillon Shortscut",
+        hex: "#FF4500 · Énergie maximale",
+        swatches: ["#FF4500", "#F9F8F5"],
+        vars: {
+          "--bg": "#F9F8F5", "--bg-alt": "#ECECE9", "--surface-soft": "#E7E7E4",
+          "--ink": "#131313", "--muted": "#656561", "--line": "rgba(19,19,19,0.11)",
+          "--accent": "#FF4500", "--on-accent": "#FFFFFF",
+          "--banner-bg": "radial-gradient(ellipse at 50% 45%, #5C1103 0%, #240502 52%, #0D0201 100%)",
+          "--banner-dot": "rgba(255,69,0,0.24)", "--banner-word": "#FF4500", "--banner-serif": "#FFE4DA"
+        }
+      },
+      {
+        id: "emerald",
+        name: "5 · Émeraude Studio",
+        hex: "#057A55 · Premium & calme",
+        swatches: ["#057A55", "#F7F8F5"],
+        vars: {
+          "--bg": "#F7F8F5", "--bg-alt": "#E9ECE8", "--surface-soft": "#E2E6E1",
+          "--ink": "#111614", "--muted": "#5A635E", "--line": "rgba(17,22,20,0.11)",
+          "--accent": "#057A55", "--on-accent": "#FFFFFF",
+          "--banner-bg": "radial-gradient(ellipse at 50% 45%, #064733 0%, #031F16 55%, #010E0A 100%)",
+          "--banner-dot": "rgba(16,185,129,0.25)", "--banner-word": "#34D399", "--banner-serif": "#DCFCE7"
+        }
+      },
+      {
+        id: "crimson",
+        name: "6 · Cinéma REC",
+        hex: "#D61F3C · Rouge caméra REC",
+        swatches: ["#D61F3C", "#F9F8F5"],
+        vars: {
+          "--bg": "#F9F8F5", "--bg-alt": "#ECECE9", "--surface-soft": "#E7E7E4",
+          "--ink": "#131313", "--muted": "#656561", "--line": "rgba(19,19,19,0.11)",
+          "--accent": "#D61F3C", "--on-accent": "#FFFFFF",
+          "--banner-bg": "radial-gradient(ellipse at 50% 45%, #5E0A18 0%, #26040A 55%, #0F0104 100%)",
+          "--banner-dot": "rgba(244,63,94,0.25)", "--banner-word": "#FB5A73", "--banner-serif": "#FFE2E7"
+        }
+      },
+      {
+        id: "dark-blue",
+        name: "7 · Dark Suite × Bleu",
+        hex: "#3B82FF sur #0E0F12",
+        swatches: ["#3B82FF", "#0E0F12"],
+        vars: {
+          "--bg": "#0E0F12", "--bg-alt": "#16181D", "--surface-soft": "#22252D",
+          "--ink": "#F4F5F7", "--muted": "#9AA0AC", "--line": "rgba(255,255,255,0.1)",
+          "--accent": "#3B82FF", "--on-accent": "#FFFFFF",
+          "--banner-bg": "radial-gradient(ellipse at 50% 45%, #123699 0%, #08163D 58%, #040918 100%)",
+          "--banner-dot": "rgba(96,165,250,0.28)", "--banner-word": "#60A5FA", "--banner-serif": "#E0EDFF"
+        }
+      },
+      {
+        id: "dark-lime",
+        name: "8 · Dark Motion × Lime",
+        hex: "#C8FF00 sur #101010",
+        swatches: ["#C8FF00", "#101010"],
+        vars: {
+          "--bg": "#101010", "--bg-alt": "#181818", "--surface-soft": "#252525",
+          "--ink": "#F6F6F3", "--muted": "#9E9E98", "--line": "rgba(255,255,255,0.1)",
+          "--accent": "#C8FF00", "--on-accent": "#101010",
+          "--banner-bg": "radial-gradient(ellipse at 50% 45%, #2D3B00 0%, #151C00 58%, #090C00 100%)",
+          "--banner-dot": "rgba(200,255,0,0.24)", "--banner-word": "#C8FF00", "--banner-serif": "#F1FFC4"
+        }
+      }
+    ];
+
+    let activeLogo = LOGOS[0];
+    let activePalette = PALETTES[0];
+
+    const logoGrid = document.getElementById("logo-grid");
+    const palGrid = document.getElementById("palette-grid");
+    const navMark = document.getElementById("pv-nav-mark");
+    const footMark = document.getElementById("pv-footer-mark");
+    const comboLabel = document.getElementById("active-combo");
+    const root = document.documentElement;
+
+    function applyState() {
+      navMark.innerHTML = activeLogo.svg;
+      footMark.innerHTML = activeLogo.svg;
+      Object.entries(activePalette.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+      comboLabel.textContent = `${activeLogo.name}  +  ${activePalette.name}`;
+      logoGrid.querySelectorAll(".logo-opt").forEach(b => b.classList.toggle("is-active", b.dataset.id === activeLogo.id));
+      palGrid.querySelectorAll(".pal-opt").forEach(b => b.classList.toggle("is-active", b.dataset.id === activePalette.id));
+    }
+
+    LOGOS.forEach((l) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "logo-opt";
+      btn.dataset.id = l.id;
+      btn.innerHTML = `<span class="logo-opt__mark">${l.svg}</span><span><b class="logo-opt__name">${l.name}</b><small class="logo-opt__desc">${l.desc}</small></span>`;
+      btn.addEventListener("click", () => { activeLogo = l; applyState(); });
+      logoGrid.appendChild(btn);
+    });
+
+    PALETTES.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pal-opt";
+      btn.dataset.id = p.id;
+      btn.innerHTML = `<span class="pal-swatch"><span style="background:${p.swatches[0]}"></span><span style="background:${p.swatches[1]}"></span></span><span><b class="pal-opt__name">${p.name}</b><small class="pal-opt__hex">${p.hex}</small></span>`;
+      btn.addEventListener("click", () => { activePalette = p; applyState(); });
+      palGrid.appendChild(btn);
+    });
+
+    applyState();
+  </script>
+</body>
+
+</html>

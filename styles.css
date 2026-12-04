@@ -784,6 +784,12 @@ button {
   filter: grayscale(0);
 }
 
+.brand-item img.brand-logo--raise {
+  height: 64px;
+  margin: -21px -10px;
+  mix-blend-mode: multiply;
+}
+
 .brand-item--stat {
   font-family: var(--mono);
   font-size: 0.78rem;
@@ -940,6 +946,11 @@ button {
   color: var(--ink);
 }
 
+.project-meta__title--long {
+  font-size: clamp(2.1rem, 4.1vw, 3.85rem);
+  line-height: 0.96;
+}
+
 .project-meta__desc {
   margin-top: 18px;
   font-size: var(--type-small);
@@ -1036,7 +1047,7 @@ button {
   position: relative;
   border-radius: var(--r-md);
   background: transparent;
-  overflow: hidden;
+  overflow: visible;
   border: none;
   min-width: 0;
   max-width: 100%;
@@ -1140,10 +1151,12 @@ button {
   display: flex;
   gap: 14px;
   overflow-x: auto;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
   cursor: grab;
-  padding-bottom: 2px;
+  padding-top: 8px;
+  margin-top: -8px;
+  padding-bottom: 4px;
 }
 
 .case-slider__track:active {
@@ -1157,7 +1170,6 @@ button {
 .case-slider__track .vcard {
   flex: none;
   width: calc((100% - 28px) / 3);
-  min-width: 190px;
   scroll-snap-align: start;
 }
 
@@ -1310,7 +1322,7 @@ button {
 .services {
   background: var(--bg);
   position: relative;
-  padding-bottom: clamp(68px, 8vw, 116px);
+  padding-block: clamp(72px, 8.5vw, 120px);
   overflow: hidden;
 }
 
@@ -1377,7 +1389,7 @@ button {
 .services__body {
   position: relative;
   z-index: 2;
-  padding-top: clamp(32px, 5vw, 68px);
+  padding-top: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1793,7 +1805,7 @@ button {
   background: var(--accent);
 }
 
-/* Uniform-height horizontal filmstrip carousel (zero row jumping!) */
+/* Uniform-height horizontal filmstrip carousel (zero row jumping, safe top hover buffer!) */
 .archive__slider {
   --card-h: clamp(280px, 40vh, 370px);
   display: flex;
@@ -1803,7 +1815,9 @@ button {
   scroll-snap-type: x proximity;
   scrollbar-width: none;
   cursor: grab;
-  padding-bottom: 4px;
+  padding-top: 8px;
+  margin-top: -8px;
+  padding-bottom: 6px;
 }
 
 .archive__slider:active {
@@ -1884,6 +1898,9 @@ button {
   border-radius: var(--r-lg);
   background: var(--dark);
   overflow: hidden;
+  isolation: isolate;
+  transform: translateZ(0);
+  clip-path: inset(0 round var(--r-lg));
 }
 
 .vcard--h .vcard__media {
@@ -1897,6 +1914,7 @@ button {
   height: 100%;
   object-fit: cover;
   z-index: 1;
+  will-change: transform;
   transition: transform 0.65s var(--ease);
 }
 
