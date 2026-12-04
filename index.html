@@ -8,11 +8,11 @@
   <meta name="description"
     content="Video editor &amp; motion designer for course creators, coaches and brands: short and long-form content, ads, explainers and full motion design, vertical or horizontal. 15M+ views generated. Delivered in 48–72h." />
 
-  <!-- Fonts: Inter (Swiss neo-grotesk display & UI) + JetBrains Mono (timecodes & pills) -->
+  <!-- Fonts: Geist (GT Standard twin) + Geist Mono (exact Shortscut mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
@@ -57,21 +57,11 @@
       </a>
 
       <nav class="nav__links" aria-label="Primary">
-        <a class="nav__link" href="#projects">
-          <span class="nav__link-roll" data-text="Projects"><span>Projects</span></span>
-        </a>
-        <a class="nav__link" href="#services">
-          <span class="nav__link-roll" data-text="Services"><span>Services</span></span>
-        </a>
-        <a class="nav__link" href="#archive">
-          <span class="nav__link-roll" data-text="Archive"><span>Archive</span></span>
-        </a>
-        <a class="nav__link" href="#about">
-          <span class="nav__link-roll" data-text="About"><span>About</span></span>
-        </a>
-        <a class="nav__link" href="#testimonials">
-          <span class="nav__link-roll" data-text="Reviews"><span>Reviews</span></span>
-        </a>
+        <a class="nav__link char-roll-host" href="#projects" data-char-roll="Projects">Projects</a>
+        <a class="nav__link char-roll-host" href="#services" data-char-roll="Services">Services</a>
+        <a class="nav__link char-roll-host" href="#archive" data-char-roll="Archive">Archive</a>
+        <a class="nav__link char-roll-host" href="#about" data-char-roll="About">About</a>
+        <a class="nav__link char-roll-host" href="#testimonials" data-char-roll="Reviews">Reviews</a>
       </nav>
 
       <div class="nav__actions">
@@ -108,13 +98,13 @@
   <main>
 
     <!-- =======================================================================
-         SECTION 1: EDITORIAL HERO (Warm off-white #F9F8F5)
+         SECTION 1: EDITORIAL HERO (128px Shortscut Display Scale + Split Reveal)
          ======================================================================= -->
     <section class="hero" id="hero">
       <div class="container hero__stage">
-        <h1 class="hero__headline reveal">
-          <span class="hero__line hero__line--top">
-            <span>Edits that</span>
+        <h1 class="hero__headline" data-split-reveal="immediate">
+          <span class="hero__line">
+            <span data-split-text>Edits that</span>
             <span class="hero__pills" aria-hidden="true">
               <span class="hero__pills-row">
                 <span class="pill">Storytelling</span>
@@ -126,7 +116,7 @@
             </span>
           </span>
           <span class="hero__line">
-            <span>build</span>
+            <span data-split-text>build</span>
             <button class="hero__inline-media" id="hero-inline-media" type="button"
               aria-label="Play 2026 Showreel with sound" data-cursor="Play showreel">
               <span class="hero__inline-play" aria-hidden="true">
@@ -134,16 +124,14 @@
                   <path d="M8 5v14l11-7z" />
                 </svg>
               </span>
-              <span class="hero__inline-tag">REEL · 2026</span>
             </button>
-            <span>authority</span>
+            <span data-split-text>authority</span>
           </span>
           <span class="hero__line">
-            <span>and actually sell</span>
+            <span data-split-text>and actually sell</span>
           </span>
         </h1>
 
-        <!-- Mobile-only stacked pills -->
         <div class="hero__pills-mobile" aria-hidden="true">
           <span class="pill">Storytelling</span>
           <div class="hero__pills-row">
@@ -154,7 +142,7 @@
 
         <div class="hero__sub reveal">
           <p>Video editor &amp; motion designer for course creators, coaches &amp; brands.</p>
-          <p class="hero__sub-line2">
+          <p>
             <span class="accent-text">15M+ organic views generated</span> · 170+ videos delivered in 48–72h
           </p>
           <div class="hero__sub-cta">
@@ -174,7 +162,6 @@
       <div class="marquee-bar" aria-label="Clients and verified results">
         <div class="marquee-bar__label">
           <span class="marquee-bar__pixels" aria-hidden="true">
-            <!-- 3 pixel dot-matrix blocks (Shortscut motif) -->
             <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
               <circle cx="3" cy="3" r="1.5" /><circle cx="8" cy="3" r="1.5" /><circle cx="13" cy="3" r="1.5" />
               <circle cx="3" cy="8" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="13" cy="8" r="1.5" /><circle cx="18" cy="8" r="1.5" />
@@ -229,20 +216,22 @@
     </section>
 
     <!-- =======================================================================
-         SECTION 2: FEATURED PROJECTS (Cool stone #ECECE9 — Sticky Split-Screen)
+         SECTION 2: FEATURED PROJECTS (128px Title + 86px Brand + 46.5px KPIs)
          ======================================================================= -->
     <section class="projects" id="projects">
       <div class="container">
-        <div class="section-intro reveal">
+        <div class="section-intro">
           <span class="pill">Selected · Work</span>
-          <h2 class="section-intro__title">Featured projects<span class="sup-count">(05)</span></h2>
-          <p class="section-intro__sub">
+          <h2 class="section-intro__title" data-split-reveal>
+            <span data-split-text>Featured projects</span><span class="sup-count">(05)</span>
+          </h2>
+          <p class="section-intro__sub reveal">
             The views are nice. What matters is authority, watch-time, and turning passive scrollers into followers and customers.
           </p>
         </div>
 
         <div class="projects__split">
-          <!-- LEFT STICKY RAIL (Cross-fades active case study metadata + orange KPIs) -->
+          <!-- LEFT STICKY RAIL -->
           <aside class="projects__sticky" aria-label="Active project details">
             <div class="projects__nav" id="projects-nav">
               <button class="projects__nav-btn is-active" type="button" data-jump="vrss">01 · VRSS</button>
@@ -260,7 +249,7 @@
                     <img class="project-meta__logo" src="logos/vrss.png" alt="VRSS Fightgear" />
                     <span class="project-meta__wordmark">VRSS Fightgear</span>
                   </div>
-                  <h3 class="project-meta__title">VRSS Fightgear</h3>
+                  <h3 class="project-meta__title">VRSS</h3>
                   <p class="project-meta__desc">
                     Combat-sports brand selling training programs. Since April 2025 I've edited
                     <strong>80+ short-form videos</strong> mixing face-cam, B-roll and motion design around a consistent visual system and strong hooks.
@@ -279,16 +268,12 @@
                 </div>
                 <div class="project-meta__kpis">
                   <div>
-                    <span class="kpi__val">4K→140K</span>
+                    <span class="kpi__val"><span class="kpi__mask"><span class="kpi__roll" style="--k:0">4K→140K</span></span></span>
                     <span class="kpi__label">Instagram followers since Apr 2025</span>
                   </div>
                   <div>
-                    <span class="kpi__val">5.8M+</span>
+                    <span class="kpi__val"><span class="kpi__mask"><span class="kpi__roll" style="--k:1">5.8M+</span></span></span>
                     <span class="kpi__label">Views on top edited reels</span>
-                  </div>
-                  <div>
-                    <span class="kpi__val">80+</span>
-                    <span class="kpi__label">Shorts delivered</span>
                   </div>
                 </div>
               </div>
@@ -307,11 +292,11 @@
                 </div>
                 <div class="project-meta__kpis">
                   <div>
-                    <span class="kpi__val">16:9</span>
+                    <span class="kpi__val"><span class="kpi__mask"><span class="kpi__roll" style="--k:0">16:9</span></span></span>
                     <span class="kpi__label">Website hero explainer format</span>
                   </div>
                   <div>
-                    <span class="kpi__val">100%</span>
+                    <span class="kpi__val"><span class="kpi__mask"><span class="kpi__roll" style="--k:1">100%</span></span></span>
                     <span class="kpi__label">From-scratch UI motion design</span>
                   </div>
                 </div>
@@ -331,11 +316,11 @@
                 </div>
                 <div class="project-meta__kpis">
                   <div>
-                    <span class="kpi__val">9:16</span>
+                    <span class="kpi__val"><span class="kpi__mask"><span class="kpi__roll" style="--k:0">9:16</span></span></span>
                     <span class="kpi__label">Retention-first vertical essays</span>
                   </div>
                   <div>
-                    <span class="kpi__val">48–72h</span>
+                    <span class="kpi__val"><span class="kpi__mask"><span class="kpi__roll" style="--k:1">48–72h</span></span></span>
                     <span class="kpi__label">End-to-end editing turnaround</span>
                   </div>
                 </div>
@@ -360,11 +345,11 @@
                 </div>
                 <div class="project-meta__kpis">
                   <div>
-                    <span class="kpi__val">20</span>
+                    <span class="kpi__val"><span class="kpi__mask"><span class="kpi__roll" style="--k:0">20</span></span></span>
                     <span class="kpi__label">Educational videos delivered</span>
                   </div>
                   <div>
-                    <span class="kpi__val">16:9+9:16</span>
+                    <span class="kpi__val"><span class="kpi__mask"><span class="kpi__roll" style="--k:1">16:9+9:16</span></span></span>
                     <span class="kpi__label">Web &amp; social multi-format</span>
                   </div>
                 </div>
@@ -383,11 +368,11 @@
                 </div>
                 <div class="project-meta__kpis">
                   <div>
-                    <span class="kpi__val">18</span>
+                    <span class="kpi__val"><span class="kpi__mask"><span class="kpi__roll" style="--k:0">18</span></span></span>
                     <span class="kpi__label">Vertical shorts produced</span>
                   </div>
                   <div>
-                    <span class="kpi__val">10/10</span>
+                    <span class="kpi__val"><span class="kpi__mask"><span class="kpi__roll" style="--k:1">10/10</span></span></span>
                     <span class="kpi__label">Client service rating</span>
                   </div>
                 </div>
@@ -395,19 +380,18 @@
             </div>
           </aside>
 
-          <!-- RIGHT COLUMN: STACKED VISUAL SHOWCASES (populated from videos.js by app.js) -->
+          <!-- RIGHT COLUMN: BORDERLESS SHORTSCUT VISUAL SHOWCASES -->
           <div class="projects__cards" id="projects-cards">
-            <!-- 01 VRSS: Fanned 9:16 Vertical Arc Showcase -->
+            <!-- 01 VRSS: True Circular-Wheel Fanned 9:16 Arc (Buldak fidelity) -->
             <article class="project-card is-active" id="proj-vrss" data-project="vrss">
-              <div class="fan-stage" id="stage-vrss"></div>
-              <div class="stage-bar" id="bar-vrss"></div>
+              <div id="stage-vrss"></div>
               <div class="project-card__mobile-meta">
                 <div class="project-meta__brand">
                   <img class="project-meta__logo" src="logos/vrss.png" alt="VRSS Fightgear" />
                   <span class="project-meta__wordmark">01 · VRSS Fightgear</span>
                 </div>
-                <h3 class="project-meta__title">VRSS Fightgear</h3>
-                <p class="project-meta__desc">80+ short-form videos mixing face-cam, B-roll and motion design. Instagram grew from <strong>4K to 140K followers</strong> since April 2025.</p>
+                <h3 class="project-meta__title">VRSS</h3>
+                <p class="project-meta__desc">80+ short-form videos mixing face-cam, B-roll and motion design. Instagram grew from <strong>4K to 140K followers</strong>.</p>
                 <div class="project-meta__kpis">
                   <div><span class="kpi__val">4K→140K</span><span class="kpi__label">Followers</span></div>
                   <div><span class="kpi__val">5.8M+</span><span class="kpi__label">Views</span></div>
@@ -415,13 +399,13 @@
               </div>
             </article>
 
-            <!-- 02 Tadwin: Full-Bleed 16:9 Cinema Frame -->
+            <!-- 02 Tadwin: Full-Bleed Borderless 16:9 Cinema Frame -->
             <article class="project-card" id="proj-tadwin" data-project="tadwin">
               <div id="stage-tadwin"></div>
               <div class="project-card__mobile-meta">
                 <span class="pill">02 · SaaS Explainer</span>
                 <h3 class="project-meta__title">Tadwin</h3>
-                <p class="project-meta__desc">A 16:9 SaaS product explainer built from scratch with UI animation &amp; motion design.</p>
+                <p class="project-meta__desc">16:9 SaaS product explainer built from scratch with UI animation &amp; motion design.</p>
                 <div class="project-meta__kpis">
                   <div><span class="kpi__val">16:9</span><span class="kpi__label">Product Explainer</span></div>
                   <div><span class="kpi__val">100%</span><span class="kpi__label">Custom Motion</span></div>
@@ -429,13 +413,13 @@
               </div>
             </article>
 
-            <!-- 03 Humain Rapide: 3-Up Vertical Editorial Strip -->
+            <!-- 03 Humain Rapide: Borderless 3-Up Vertical Editorial Strip -->
             <article class="project-card" id="proj-humain" data-project="humain">
               <div class="triple-stage" id="stage-humain"></div>
               <div class="project-card__mobile-meta">
                 <span class="pill">03 · Educational Shorts</span>
                 <h3 class="project-meta__title">Humain Rapide</h3>
-                <p class="project-meta__desc">Cognitive psychology, future design and first-principles visual storytelling built for retention.</p>
+                <p class="project-meta__desc">Cognitive psychology, future design and first-principles visual storytelling.</p>
                 <div class="project-meta__kpis">
                   <div><span class="kpi__val">9:16</span><span class="kpi__label">Retention Shorts</span></div>
                   <div><span class="kpi__val">48–72h</span><span class="kpi__label">Turnaround</span></div>
@@ -443,7 +427,7 @@
               </div>
             </article>
 
-            <!-- 04 SCM: Asymmetric 16:9 + Dual 9:16 Studio Split -->
+            <!-- 04 SCM: Borderless 16:9 + Dual 9:16 Split -->
             <article class="project-card" id="proj-scm" data-project="scm">
               <div class="mixed-stage" id="stage-scm"></div>
               <div class="project-card__mobile-meta">
@@ -460,31 +444,13 @@
               </div>
             </article>
 
-            <!-- 05 Alex: Fanned Fashion Arc + Scrollable 12-Clip Mini Strip -->
+            <!-- 05 Alex: True Circular-Wheel 12-Reel Rotating Fan Arc -->
             <article class="project-card" id="proj-alex" data-project="alex">
-              <div class="fan-stage" id="stage-alex"></div>
-              <div class="alex-strip-wrap">
-                <div class="alex-strip-head">
-                  <span>All 12 Alex shorts — click any clip to watch</span>
-                  <div class="alex-strip-controls">
-                    <button class="sq-arrow" id="alex-prev" type="button" aria-label="Scroll previous Alex videos">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </button>
-                    <button class="sq-arrow" id="alex-next" type="button" aria-label="Scroll next Alex videos">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-                <div class="alex-strip" id="alex-strip"></div>
-              </div>
+              <div id="stage-alex"></div>
               <div class="project-card__mobile-meta">
                 <span class="pill">05 · Fashion Creator</span>
                 <h3 class="project-meta__title">Alex</h3>
-                <p class="project-meta__desc">18 vertical fashion shorts with bespoke kinetic pacing and clean typography.</p>
+                <p class="project-meta__desc">18 vertical fashion shorts with bespoke kinetic pacing. Rated 10/10 by the client.</p>
                 <div class="project-meta__kpis">
                   <div><span class="kpi__val">18</span><span class="kpi__label">Vertical Shorts</span></div>
                   <div><span class="kpi__val">10/10</span><span class="kpi__label">Client Rating</span></div>
@@ -510,7 +476,7 @@
                   <span class="btn-dot__square" aria-hidden="true"></span>
                 </button>
                 <a class="btn-dot btn-dot--white btn-dot--lg" href="#archive">
-                  <span class="btn-dot__label">Explore full archive</span>
+                  <span class="btn-dot__label">Explore archive</span>
                   <span class="btn-dot__square" aria-hidden="true"></span>
                 </a>
               </div>
@@ -521,23 +487,22 @@
     </section>
 
     <!-- =======================================================================
-         SECTION 3: SERVICES & INTERACTIVE NLE TIMELINE (Warm off-white #F9F8F5)
+         SECTION 3: SERVICES (128px) + VERTICAL 3-VIDEO FAN + NLE TIMELINE
          ======================================================================= -->
     <section class="services" id="services">
       <div class="services__gridlines" aria-hidden="true"></div>
-
-      <!-- Full-width NLE Timecode Ruler (1S — 10S) -->
       <div class="nle-ruler" id="nle-ruler" aria-hidden="true"></div>
 
       <div class="container services__body">
-        <span class="pill reveal">What · I · Do</span>
+        <span class="pill">What · I · Do</span>
 
-        <div class="services__list" id="services-list">
-          <div class="service-row is-active" data-service="0" data-preview="edu_1" tabindex="0" role="button" aria-expanded="true">
+        <div class="services__list" id="services-list" data-split-reveal>
+          <!-- (01) Short-form content -> VERTICAL 3-CARD FAN on active/hover -->
+          <div class="service-row is-active" data-service="0" tabindex="0" role="button" aria-expanded="true">
             <div class="service-row__trigger">
-              <span>Short-form</span>
-              <span class="service-row__thumb" data-service-thumb="edu_1" data-cursor="Watch sample"></span>
-              <span>content</span>
+              <span data-split-text>Short-form</span>
+              <span class="service-row__fan" data-service-fan="edu_1,ed_34,ed_30"></span>
+              <span data-split-text>content</span>
               <span class="sup-count">(01)</span>
             </div>
             <div class="service-row__desc-wrap">
@@ -547,11 +512,12 @@
             </div>
           </div>
 
-          <div class="service-row" data-service="1" data-preview="cor_4" tabindex="0" role="button" aria-expanded="false">
+          <!-- (02) Motion & explainers -> 16:9 horizontal preview -->
+          <div class="service-row" data-service="1" tabindex="0" role="button" aria-expanded="false">
             <div class="service-row__trigger">
-              <span>Motion &amp;</span>
+              <span data-split-text>Motion &amp;</span>
               <span class="service-row__thumb" data-service-thumb="cor_4" data-cursor="Watch sample"></span>
-              <span>explainers</span>
+              <span data-split-text>explainers</span>
               <span class="sup-count">(02)</span>
             </div>
             <div class="service-row__desc-wrap">
@@ -561,11 +527,12 @@
             </div>
           </div>
 
-          <div class="service-row" data-service="2" data-preview="edu_4" tabindex="0" role="button" aria-expanded="false">
+          <!-- (03) Long-form & ads -> 16:9 horizontal preview -->
+          <div class="service-row" data-service="2" tabindex="0" role="button" aria-expanded="false">
             <div class="service-row__trigger">
-              <span>Long-form</span>
+              <span data-split-text>Long-form</span>
               <span class="service-row__thumb" data-service-thumb="edu_4" data-cursor="Watch sample"></span>
-              <span>&amp; ads</span>
+              <span data-split-text>&amp; ads</span>
               <span class="sup-count">(03)</span>
             </div>
             <div class="service-row__desc-wrap">
@@ -592,14 +559,16 @@
     </section>
 
     <!-- =======================================================================
-         SECTION 4: FULL WORK ARCHIVE (Cool stone #ECECE9 — Filterable Grid)
+         SECTION 4: COMPACT CURATED ARCHIVE (6 cards default, borderless rounded)
          ======================================================================= -->
     <section class="archive" id="archive">
       <div class="container">
-        <div class="archive__head reveal">
+        <div class="archive__head">
           <div>
-            <span class="pill">Full · Library</span>
-            <h2 class="archive__title">Work by category<span class="sup-count" id="archive-count">(38)</span></h2>
+            <span class="pill">Curated · Library</span>
+            <h2 class="archive__title" data-split-reveal>
+              <span data-split-text>Work by category</span><span class="sup-count" id="archive-count">(38)</span>
+            </h2>
           </div>
 
           <div class="filters" id="filters" role="tablist" aria-label="Filter work by category">
@@ -613,8 +582,8 @@
         <div class="archive__grid" id="archive-grid"></div>
 
         <div class="archive__more" id="archive-more-wrap">
-          <button class="btn-dot btn-dot--white btn-dot--lg" id="archive-more-btn" type="button">
-            <span class="btn-dot__label">Show all edits</span>
+          <button class="btn-dot btn-dot--white" id="archive-more-btn" type="button">
+            <span class="btn-dot__label">Load more edits</span>
             <span class="btn-dot__square" aria-hidden="true"></span>
           </button>
         </div>
@@ -622,26 +591,28 @@
     </section>
 
     <!-- =======================================================================
-         SECTION 5: ABOUT & FREE 3-MIN AUDIT BAND (Warm off-white #F9F8F5)
+         SECTION 5: ABOUT & FREE 3-MIN AUDIT (Clean unboxed editorial layout)
          ======================================================================= -->
     <section class="about-band" id="about">
       <div class="container about-band__grid">
         <div class="reveal">
           <div class="author-pill">
-            <img src="photos/profile_picture.webp" alt="Jassem" width="46" height="46" loading="lazy" />
+            <img src="photos/profile_picture.webp" alt="Jassem" width="48" height="48" loading="lazy" />
             <div>
               <strong>Jassem</strong>
               <span>Video Editor &amp; Motion Designer</span>
             </div>
           </div>
 
-          <h2 class="about-band__headline">
-            I help creators &amp; brands make content that looks premium — and actually converts.
+          <h2 class="about-band__headline" data-split-reveal>
+            <span data-split-text>I help creators &amp; brands make content that looks premium — and actually converts.</span>
           </h2>
 
-          <div class="about-band__offer">
-            <span>Free · No-Strings Offer</span>
-            Not sure yet? Send me one of your current ads or videos — I'll reply with a free 3-minute Loom breakdown of the exact pacing, hooks &amp; visuals I'd upgrade.
+          <div class="about-band__note">
+            <span class="pill pill--muted">Free · 3-Min Video Audit</span>
+            <p class="about-band__note-copy">
+              <strong>Not sure yet?</strong> Send me one of your current ads or videos — I'll reply with a free 3-minute breakdown of the exact pacing, hooks &amp; visuals I'd upgrade.
+            </p>
           </div>
 
           <div class="about-band__actions">
@@ -660,26 +631,24 @@
         <div class="about-band__media reveal">
           <div class="workspace-frame workspace-frame--tall">
             <img src="photos/laptop.webp" alt="Editing setup" loading="lazy" />
-            <span class="workspace-frame__tag">SETUP · 01</span>
           </div>
           <div class="workspace-frame workspace-frame--wide">
             <video autoplay muted loop playsinline preload="none" poster="photos/premiere_laptop_poster.jpg"
               aria-label="Premiere Pro editing timeline">
               <source src="photos/premiere_laptop.mp4" type="video/mp4" />
             </video>
-            <span class="workspace-frame__tag">TIMELINE · LIVE</span>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =======================================================================
-         SECTION 6: TESTIMONIALS ("Hear what clients ♥ say" — Cool stone #ECECE9)
+         SECTION 6: TESTIMONIALS (128px + Autoplaying 9:16 Vertical Videos)
          ======================================================================= -->
     <section class="testimonials" id="testimonials">
       <div class="container">
-        <h2 class="testimonials__headline reveal">
-          Hear what clients
+        <h2 class="testimonials__headline" data-split-reveal>
+          <span data-split-text>Hear what clients</span>
           <svg class="pixel-heart" viewBox="0 0 22 20" fill="currentColor" aria-hidden="true">
             <circle cx="5" cy="3" r="1.5" /><circle cx="8" cy="3" r="1.5" /><circle cx="14" cy="3" r="1.5" /><circle cx="17" cy="3" r="1.5" />
             <circle cx="2" cy="6" r="1.5" /><circle cx="5" cy="6" r="1.5" /><circle cx="8" cy="6" r="1.5" /><circle cx="11" cy="6" r="1.5" /><circle cx="14" cy="6" r="1.5" /><circle cx="17" cy="6" r="1.5" /><circle cx="20" cy="6" r="1.5" />
@@ -688,7 +657,7 @@
             <circle cx="8" cy="15" r="1.5" /><circle cx="11" cy="15" r="1.5" /><circle cx="14" cy="15" r="1.5" />
             <circle cx="11" cy="18" r="1.5" />
           </svg>
-          say
+          <span data-split-text>say</span>
         </h2>
 
         <div class="testimonials__layout">
@@ -723,20 +692,21 @@
   </main>
 
   <!-- =========================================================================
-       SECTION 7: FINAL CTA & EDITORIAL FOOTER (Warm off-white #F9F8F5)
+       SECTION 7: FINAL CTA & EDITORIAL FOOTER (86px Shortscut Scale)
        ========================================================================= -->
   <footer class="footer" id="contact">
     <div class="container">
       <div class="footer__top">
-        <div class="reveal">
-          <h2 class="footer__headline">
-            Create content<br />
-            people want to<br />
+        <div>
+          <h2 class="footer__headline" data-split-reveal>
+            <span data-split-text>Create content</span><br />
+            <span data-split-text>people want to</span><br />
             <span class="footer__headline-row">
-              <span>watch</span>
-              <a class="photo-cta" href="https://cal.com/jassemmt/decouverte" target="_blank" rel="noopener">
-                <img src="photos/profile_picture.webp" alt="Jassem" width="46" height="46" loading="lazy" />
-                <span>Start a Project</span>
+              <span data-split-text>watch</span>
+              <a class="photo-cta char-roll-host" href="https://cal.com/jassemmt/decouverte" target="_blank"
+                rel="noopener">
+                <img src="photos/profile_picture.webp" alt="Jassem" width="48" height="48" loading="lazy" />
+                <span data-char-roll="Start a Project" data-char-roll-white="true">Start a Project</span>
               </a>
             </span>
           </h2>
@@ -750,16 +720,16 @@
           </div>
         </div>
 
-        <div class="footer__meta reveal">
+        <div class="footer__meta">
           <div class="footer__col">
             <span class="pill">Navigation</span>
             <ul class="footer__list">
-              <li><a href="#top">Home</a></li>
-              <li><a href="#projects">Featured projects</a></li>
-              <li><a href="#services">Services</a></li>
-              <li><a href="#archive">Work archive</a></li>
-              <li><a href="#about">Free 3-min audit</a></li>
-              <li><a href="#testimonials">Testimonials</a></li>
+              <li><a class="char-roll-host" href="#top" data-char-roll="Home">Home</a></li>
+              <li><a class="char-roll-host" href="#projects" data-char-roll="Featured projects">Featured projects</a></li>
+              <li><a class="char-roll-host" href="#services" data-char-roll="Services">Services</a></li>
+              <li><a class="char-roll-host" href="#archive" data-char-roll="Work archive">Work archive</a></li>
+              <li><a class="char-roll-host" href="#about" data-char-roll="Free 3-min audit">Free 3-min audit</a></li>
+              <li><a class="char-roll-host" href="#testimonials" data-char-roll="Testimonials">Testimonials</a></li>
             </ul>
           </div>
 
@@ -796,7 +766,6 @@
         </div>
       </div>
 
-      <!-- Oversized Full-Width Wordmark -->
       <div class="footer__wordmark" aria-hidden="true">
         <span class="footer__giant-mark">
           <svg viewBox="0 0 24 24" fill="none">
@@ -806,20 +775,15 @@
         <span class="footer__giant-name">jassem<sup>©</sup></span>
       </div>
 
-      <!-- Bottom Legal Bar -->
       <div class="footer__legal">
-        <div>
-          Portfolio v2.0 / <a href="#top">Back to top ↑</a>
-        </div>
+        <div>Portfolio v2.0 / <a href="#top">Back to top ↑</a></div>
         <div>© 2026 All rights reserved, Jassem.</div>
         <div class="status-dot">Available for Q1/Q2 retainers</div>
       </div>
     </div>
   </footer>
 
-  <!-- =========================================================================
-       VIDEO MODAL / LIGHTBOX
-       ========================================================================= -->
+  <!-- VIDEO MODAL / LIGHTBOX -->
   <div class="modal" id="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Video player">
     <div class="modal__backdrop" data-close></div>
     <div class="modal__dialog" id="modal-dialog">
@@ -842,7 +806,6 @@
     </div>
   </div>
 
-  <!-- Data Sources + Render Engine -->
   <script src="videos.js"></script>
   <script src="reviews.js"></script>
   <script src="app.js"></script>

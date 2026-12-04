@@ -6,12 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jassem — Layout Variant B (Split Hero + Magazine Grid)</title>
   <meta name="description"
-    content="Alternate Shortscut-inspired layout variant: asymmetric split hero with fanned vertical reels, top NLE timeline, and 2-column editorial magazine case studies." />
+    content="Alternate Shortscut-inspired layout variant: asymmetric split hero with circular wheel vertical reels, top NLE timeline, and 2-column magazine case studies." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
@@ -40,9 +40,7 @@
     <span id="cursor-bubble-text">Watch reel</span>
   </div>
 
-  <!-- =========================================================================
-       NAVBAR
-       ========================================================================= -->
+  <!-- NAVBAR -->
   <header class="nav" id="top">
     <div class="container nav__inner">
       <a class="nav__brand" href="#top" aria-label="Jassem — Home">
@@ -56,21 +54,11 @@
       </a>
 
       <nav class="nav__links" aria-label="Primary">
-        <a class="nav__link" href="#services">
-          <span class="nav__link-roll" data-text="Services"><span>Services</span></span>
-        </a>
-        <a class="nav__link" href="#projects">
-          <span class="nav__link-roll" data-text="Projects"><span>Projects</span></span>
-        </a>
-        <a class="nav__link" href="#archive">
-          <span class="nav__link-roll" data-text="Archive"><span>Archive</span></span>
-        </a>
-        <a class="nav__link" href="#testimonials">
-          <span class="nav__link-roll" data-text="Reviews"><span>Reviews</span></span>
-        </a>
-        <a class="nav__link" href="index.html">
-          <span class="nav__link-roll" data-text="Layout A"><span>Layout A</span></span>
-        </a>
+        <a class="nav__link char-roll-host" href="#services" data-char-roll="Services">Services</a>
+        <a class="nav__link char-roll-host" href="#projects" data-char-roll="Projects">Projects</a>
+        <a class="nav__link char-roll-host" href="#archive" data-char-roll="Archive">Archive</a>
+        <a class="nav__link char-roll-host" href="#testimonials" data-char-roll="Reviews">Reviews</a>
+        <a class="nav__link char-roll-host" href="index.html" data-char-roll="Layout A">Layout A</a>
       </nav>
 
       <div class="nav__actions">
@@ -103,27 +91,25 @@
 
   <main>
 
-    <!-- =======================================================================
-         SECTION 1 (VARIANT B): ASYMMETRIC SPLIT HERO + FANNED REELS ABOVE THE FOLD
-         ======================================================================= -->
+    <!-- ASYMMETRIC SPLIT HERO + BORDERLESS CIRCULAR WHEEL REELS -->
     <section class="hero hero--split" id="hero">
       <div class="container split-hero__grid">
-        <div class="reveal">
+        <div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <span class="pill">Short-Form</span>
             <span class="pill">Motion Design</span>
             <span class="pill">48–72h Delivery</span>
           </div>
 
-          <h1 class="split-hero__title">
-            Edits that build authority &amp; <span class="accent-text">sell.</span>
+          <h1 class="split-hero__title" data-split-reveal="immediate">
+            <span data-split-text>Edits that build authority &amp;</span> <span class="accent-text" data-split-text>sell.</span>
           </h1>
 
-          <p class="split-hero__sub">
+          <p class="split-hero__sub reveal">
             From face-cam reels to from-scratch SaaS motion explainers — I craft high-retention content, ads &amp; visual systems for course creators, coaches and brands.
           </p>
 
-          <div class="about-band__actions">
+          <div class="about-band__actions reveal">
             <a class="btn-dot btn-dot--dark btn-dot--lg"
               href="mailto:jassem@jassem-editing.com?subject=Free%203-min%20video%20audit">
               <span class="btn-dot__label">Get a free 3-min audit</span>
@@ -135,14 +121,14 @@
             </button>
           </div>
 
-          <div class="split-hero__kpis">
+          <div class="split-hero__kpis reveal">
             <div>
               <span class="kpi__val">15M+</span>
-              <span class="kpi__label">Views generated for clients</span>
+              <span class="kpi__label">Views generated</span>
             </div>
             <div>
               <span class="kpi__val">4K→140K</span>
-              <span class="kpi__label">VRSS Instagram growth</span>
+              <span class="kpi__label">VRSS IG growth</span>
             </div>
             <div>
               <span class="kpi__val">170+</span>
@@ -151,16 +137,9 @@
           </div>
         </div>
 
-        <div class="split-hero__fan reveal">
-          <div class="fan-stage" id="variant-b-hero-fan"></div>
-          <div class="stage-bar">
-            <span>Selected vertical reels · hover to preview</span>
-            <span class="pill pill--muted">9:16 · Click to play</span>
-          </div>
-        </div>
+        <div class="split-hero__fan reveal" id="variant-b-hero-fan"></div>
       </div>
 
-      <!-- Bottom Client Marquee -->
       <div class="marquee-bar" aria-label="Clients and verified results">
         <div class="marquee-bar__label">
           <span class="marquee-bar__txt">Trusted by creators &amp; brands</span>
@@ -190,50 +169,48 @@
       </div>
     </section>
 
-    <!-- =======================================================================
-         SECTION 2 (VARIANT B): NLE TIMELINE & SERVICES IMMEDIATELY UNDER HERO
-         ======================================================================= -->
+    <!-- SERVICES (128px + Vertical 3-Card Fan) & NLE TIMELINE -->
     <section class="services" id="services">
       <div class="services__gridlines" aria-hidden="true"></div>
       <div class="nle-ruler" id="nle-ruler" aria-hidden="true"></div>
 
       <div class="container services__body">
-        <span class="pill reveal">Interactive · Craft</span>
+        <span class="pill">Interactive · Craft</span>
 
-        <div class="services__list" id="services-list">
-          <div class="service-row is-active" data-service="0" data-preview="edu_1" tabindex="0" role="button" aria-expanded="true">
+        <div class="services__list" id="services-list" data-split-reveal>
+          <div class="service-row is-active" data-service="0" tabindex="0" role="button" aria-expanded="true">
             <div class="service-row__trigger">
-              <span>Short-form</span>
-              <span class="service-row__thumb" data-service-thumb="edu_1" data-cursor="Watch sample"></span>
-              <span>content</span>
+              <span data-split-text>Short-form</span>
+              <span class="service-row__fan" data-service-fan="edu_1,ed_34,ed_30"></span>
+              <span data-split-text>content</span>
               <span class="sup-count">(01)</span>
             </div>
             <div class="service-row__desc-wrap">
               <p class="service-row__desc">
-                Retention-engineered Reels, TikToks &amp; Shorts mixing face-cam, B-roll and bespoke motion design built on a repeatable brand language.
+                Retention-engineered Reels, TikToks &amp; Shorts mixing face-cam, B-roll and bespoke motion design.
               </p>
             </div>
           </div>
 
-          <div class="service-row" data-service="1" data-preview="cor_4" tabindex="0" role="button" aria-expanded="false">
+          <div class="service-row" data-service="1" tabindex="0" role="button" aria-expanded="false">
             <div class="service-row__trigger">
-              <span>Motion &amp;</span>
+              <span data-split-text>Motion &amp;</span>
               <span class="service-row__thumb" data-service-thumb="cor_4" data-cursor="Watch sample"></span>
-              <span>explainers</span>
+              <span data-split-text>explainers</span>
               <span class="sup-count">(02)</span>
             </div>
             <div class="service-row__desc-wrap">
               <p class="service-row__desc">
-                From-scratch SaaS explainers, UI animation, and launch films crafted directly from your brand guidelines.
+                From-scratch SaaS explainers, UI animation, and launch films crafted directly from brand guidelines.
               </p>
             </div>
           </div>
 
-          <div class="service-row" data-service="2" data-preview="edu_4" tabindex="0" role="button" aria-expanded="false">
+          <div class="service-row" data-service="2" tabindex="0" role="button" aria-expanded="false">
             <div class="service-row__trigger">
-              <span>Long-form</span>
+              <span data-split-text>Long-form</span>
               <span class="service-row__thumb" data-service-thumb="edu_4" data-cursor="Watch sample"></span>
-              <span>&amp; ads</span>
+              <span data-split-text>&amp; ads</span>
               <span class="sup-count">(03)</span>
             </div>
             <div class="service-row__desc-wrap">
@@ -254,21 +231,20 @@
       </div>
     </section>
 
-    <!-- =======================================================================
-         SECTION 3 (VARIANT B): 2-COLUMN EDITORIAL MAGAZINE CASE STUDY GRID
-         ======================================================================= -->
+    <!-- 2-COLUMN EDITORIAL MAGAZINE CASE STUDY GRID (BORDERLESS) -->
     <section class="projects" id="projects">
       <div class="container">
-        <div class="section-intro reveal">
+        <div class="section-intro">
           <span class="pill">Case · Studies</span>
-          <h2 class="section-intro__title">Selected projects<span class="sup-count">(05)</span></h2>
-          <p class="section-intro__sub">
-            Magazine grid disposition — every client showcase visible at a glance without sticky scroll lock.
+          <h2 class="section-intro__title" data-split-reveal>
+            <span data-split-text>Selected projects</span><span class="sup-count">(05)</span>
+          </h2>
+          <p class="section-intro__sub reveal">
+            Magazine grid disposition — every client showcase visible at a glance with borderless rounded media.
           </p>
         </div>
 
         <div class="mag-grid">
-          <!-- Full-width Feature Card: VRSS -->
           <article class="mag-card mag-card--wide">
             <div class="mag-card__info">
               <div>
@@ -290,13 +266,9 @@
                 <div><span class="kpi__val">5.8M+</span><span class="kpi__label">Top reel views</span></div>
               </div>
             </div>
-            <div>
-              <div class="fan-stage" id="stage-vrss"></div>
-              <div class="stage-bar" id="bar-vrss"></div>
-            </div>
+            <div id="stage-vrss"></div>
           </article>
 
-          <!-- Card 2: Tadwin -->
           <article class="mag-card">
             <div id="stage-tadwin"></div>
             <div class="mag-card__info">
@@ -308,9 +280,8 @@
             </div>
           </article>
 
-          <!-- Card 3: Humain Rapide -->
           <article class="mag-card">
-            <div class="triple-stage" id="stage-humain"></div>
+            <div class="triple-stage" id="stage-humain" style="padding:16px 16px 0;"></div>
             <div class="mag-card__info">
               <div>
                 <span class="pill">03 · Educational</span>
@@ -320,9 +291,8 @@
             </div>
           </article>
 
-          <!-- Card 4: SCM -->
           <article class="mag-card">
-            <div class="mixed-stage" id="stage-scm"></div>
+            <div class="mixed-stage" id="stage-scm" style="padding:16px 16px 0;"></div>
             <div class="mag-card__info">
               <div>
                 <div class="project-meta__brand">
@@ -335,23 +305,8 @@
             </div>
           </article>
 
-          <!-- Card 5: Alex -->
           <article class="mag-card">
-            <div class="fan-stage" id="stage-alex"></div>
-            <div class="alex-strip-wrap">
-              <div class="alex-strip-head">
-                <span>12 Alex fashion shorts</span>
-                <div class="alex-strip-controls">
-                  <button class="sq-arrow" id="alex-prev" type="button" aria-label="Previous">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                  </button>
-                  <button class="sq-arrow" id="alex-next" type="button" aria-label="Next">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                  </button>
-                </div>
-              </div>
-              <div class="alex-strip" id="alex-strip"></div>
-            </div>
+            <div id="stage-alex"></div>
             <div class="mag-card__info">
               <div>
                 <span class="pill">05 · Fashion Creator</span>
@@ -364,15 +319,15 @@
       </div>
     </section>
 
-    <!-- =======================================================================
-         SECTION 4: ARCHIVE + TESTIMONIALS + FOOTER
-         ======================================================================= -->
+    <!-- COMPACT CURATED ARCHIVE -->
     <section class="archive" id="archive" style="background:var(--bg);">
       <div class="container">
-        <div class="archive__head reveal">
+        <div class="archive__head">
           <div>
-            <span class="pill">Full · Library</span>
-            <h2 class="archive__title">Work by category<span class="sup-count" id="archive-count">(38)</span></h2>
+            <span class="pill">Curated · Library</span>
+            <h2 class="archive__title" data-split-reveal>
+              <span data-split-text>Work by category</span><span class="sup-count" id="archive-count">(38)</span>
+            </h2>
           </div>
           <div class="filters" id="filters" role="tablist" aria-label="Filter work by category">
             <button class="filter is-active" data-cat="all" role="tab" aria-selected="true">All</button>
@@ -383,18 +338,19 @@
         </div>
         <div class="archive__grid" id="archive-grid"></div>
         <div class="archive__more" id="archive-more-wrap">
-          <button class="btn-dot btn-dot--dark btn-dot--lg" id="archive-more-btn" type="button">
-            <span class="btn-dot__label">Show all edits</span>
+          <button class="btn-dot btn-dot--dark" id="archive-more-btn" type="button">
+            <span class="btn-dot__label">Load more edits</span>
             <span class="btn-dot__square" aria-hidden="true"></span>
           </button>
         </div>
       </div>
     </section>
 
+    <!-- TESTIMONIALS (AUTOPLAYING VERTICAL VIDEOS) -->
     <section class="testimonials" id="testimonials">
       <div class="container">
-        <h2 class="testimonials__headline reveal">
-          Hear what clients
+        <h2 class="testimonials__headline" data-split-reveal>
+          <span data-split-text>Hear what clients</span>
           <svg class="pixel-heart" viewBox="0 0 22 20" fill="currentColor" aria-hidden="true">
             <circle cx="5" cy="3" r="1.5" /><circle cx="8" cy="3" r="1.5" /><circle cx="14" cy="3" r="1.5" /><circle cx="17" cy="3" r="1.5" />
             <circle cx="2" cy="6" r="1.5" /><circle cx="5" cy="6" r="1.5" /><circle cx="8" cy="6" r="1.5" /><circle cx="11" cy="6" r="1.5" /><circle cx="14" cy="6" r="1.5" /><circle cx="17" cy="6" r="1.5" /><circle cx="20" cy="6" r="1.5" />
@@ -403,7 +359,7 @@
             <circle cx="8" cy="15" r="1.5" /><circle cx="11" cy="15" r="1.5" /><circle cx="14" cy="15" r="1.5" />
             <circle cx="11" cy="18" r="1.5" />
           </svg>
-          say
+          <span data-split-text>say</span>
         </h2>
 
         <div class="testimonials__layout">
@@ -428,13 +384,15 @@
     <div class="container">
       <div class="footer__top">
         <div>
-          <h2 class="footer__headline">
-            Create content<br />people want to<br />
+          <h2 class="footer__headline" data-split-reveal>
+            <span data-split-text>Create content</span><br />
+            <span data-split-text>people want to</span><br />
             <span class="footer__headline-row">
-              <span>watch</span>
-              <a class="photo-cta" href="https://cal.com/jassemmt/decouverte" target="_blank" rel="noopener">
-                <img src="photos/profile_picture.webp" alt="Jassem" width="46" height="46" loading="lazy" />
-                <span>Start a Project</span>
+              <span data-split-text>watch</span>
+              <a class="photo-cta char-roll-host" href="https://cal.com/jassemmt/decouverte" target="_blank"
+                rel="noopener">
+                <img src="photos/profile_picture.webp" alt="Jassem" width="48" height="48" loading="lazy" />
+                <span data-char-roll="Start a Project" data-char-roll-white="true">Start a Project</span>
               </a>
             </span>
           </h2>
@@ -451,8 +409,8 @@
           <div class="footer__col">
             <span class="pill">Layouts</span>
             <ul class="footer__list">
-              <li><a href="index.html">Layout A · Editorial Sticky</a></li>
-              <li><a href="variant-b.html">Layout B · Split Magazine</a></li>
+              <li><a class="char-roll-host" href="index.html" data-char-roll="Layout A · Editorial">Layout A · Editorial</a></li>
+              <li><a class="char-roll-host" href="variant-b.html" data-char-roll="Layout B · Magazine">Layout B · Magazine</a></li>
             </ul>
           </div>
           <div class="footer__col">
