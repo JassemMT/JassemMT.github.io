@@ -587,8 +587,9 @@
         let best = projectCards[0];
         let bestDist = Infinity;
 
-        projectCards.forEach((card) => {
-          const r = card.getBoundingClientRect();
+        const rects = projectCards.map(c => c.getBoundingClientRect());
+        projectCards.forEach((card, i) => {
+          const r = rects[i];
           const center = r.top + r.height * 0.5;
           const signed = center - focusY;
           const dist = Math.abs(signed);
@@ -605,9 +606,17 @@
             const py = Math.max(-18, Math.min(22, (signed / vh) * 32));
             card.style.setProperty("--focus", eased.toFixed(3));
             card.style.setProperty("--py", `${py.toFixed(1)}px`);
+            card.style.setProperty("--stack-cover", "0");
           } else {
             card.style.setProperty("--focus", "1");
             card.style.setProperty("--py", "0px");
+            // Sticky-stacking card depth: gently recede card i as card i+1 glides over it
+            const nextR = rects[i + 1];
+            let cover = 0;
+            if (nextR) {
+              cover = Math.max(0, Math.min(1, (r.bottom - nextR.top) / Math.max(140, r.height)));
+            }
+            card.style.setProperty("--stack-cover", cover.toFixed(3));
           }
         });
 
@@ -934,18 +943,7 @@
         if (READY) {
           const vid = el("video");
           vid.poster = posterPath(reelVideo);
-          vid.muted = true;
-          vid.loop = true;
-          vid.playsInline = true;
-          vid.autoplay = true;
-          vid.preload = "auto";
-          vid.setAttribute("muted", "");
-          vid.setAttribute("playsinline", "");
-          vid.setAttribute("webkit-playsinline", "");
-          vid.src = bunnyMp4(reelVideo, "480p") || mediaSrc(reelVideo);
-          const startPlay = () => { const p = vid.play(); if (p) p.catch(() => {}); };
-          vid.addEventListener("canplay", startPlay, { once: true });
-          startPlay();
+          attachLazyVideo(vid, bunnyMp4(reelVideo, "480p") || mediaSrc(reelVideo), 0);
           reelBtn.appendChild(vid);
         }
         reelBtn.appendChild(el("span", "t-card__reel-play", PLAY_SVG));
@@ -965,6 +963,7 @@
     const nextBtn = document.getElementById("t-next");
     const bar = document.getElementById("t-bar");
     let activeIdx = 0;
+    let programmaticUntil = 0;
 
     const setActiveCard = (nextIdx, scrollIntoView = false) => {
       if (!cardNodes.length) return;
@@ -982,7 +981,10 @@
 
       if (scrollIntoView && track.scrollWidth > track.clientWidth + 4) {
         const target = cardNodes[activeIdx];
-        if (target) track.scrollTo({ left: target.offsetLeft, behavior: "smooth" });
+        if (target) {
+          programmaticUntil = performance.now() + 500;
+          track.scrollTo({ left: target.offsetLeft, behavior: "smooth" });
+        }
       }
     };
 
@@ -993,6 +995,34 @@
 
     if (prevBtn) prevBtn.addEventListener("click", () => setActiveCard(activeIdx - 1, true));
     if (nextBtn) nextBtn.addEventListener("click", () => setActiveCard(activeIdx + 1, true));
+
+    // Sync active card & progress bar when swiping horizontally on touch devices
+    let scrollRaf = 0;
+    const syncFromScroll = () => {
+      if (performance.now() < programmaticUntil) return;
+      if (track.scrollWidth <= track.clientWidth + 4) return;
+      const center = track.scrollLeft + track.clientWidth * 0.45;
+      let closest = activeIdx;
+      let bestDist = Infinity;
+      cardNodes.forEach((c, i) => {
+        const cMid = c.offsetLeft + c.offsetWidth * 0.5;
+        const dist = Math.abs(cMid - center);
+        if (dist < bestDist) {
+          bestDist = dist;
+          closest = i;
+        }
+      });
+      if (closest !== activeIdx) setActiveCard(closest, false);
+    };
+    track.addEventListener("scroll", () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        syncFromScroll();
+      });
+    }, { passive: true });
+    window.addEventListener("resize", () => setActiveCard(activeIdx, false));
+
     requestAnimationFrame(() => setActiveCard(0, false));
   }
 
@@ -1075,7 +1105,8 @@
       const y = window.scrollY + 180;
       let current = null;
       sections.forEach(({ a, sec }) => {
-        if (sec.offsetTop <= y) current = a;
+        const top = sec.getBoundingClientRect().top + window.scrollY;
+        if (top <= y) current = a;
       });
       links.forEach(a => a.classList.toggle("is-active", a === current));
     };
@@ -1096,6 +1127,12 @@
       };
       menuBtn.addEventListener("click", () => toggle());
       drawer.querySelectorAll("a").forEach(a => a.addEventListener("click", () => toggle(false)));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && drawer.classList.contains("is-open")) {
+          toggle(false);
+          menuBtn.focus();
+        }
+      });
     }
 
     const bubble = document.getElementById("cursor-bubble");
@@ -1127,9 +1164,14 @@
 
     const updateScrollChoreography = () => {
       const vh = window.innerHeight || 900;
+      const isCompact = window.innerWidth <= 768;
 
       // 1. Halftone veils + Footer curtain reveal parallax (--veil: 1 peeking -> 0 fully revealed)
       veiledSections.forEach((sec) => {
+        if (isCompact) {
+          sec.style.setProperty("--veil", "0");
+          return;
+        }
         const rect = sec.getBoundingClientRect();
         const isFooter = sec.tagName === "FOOTER";
         const startOffset = isFooter ? vh * 0.14 : vh * 0.26;
@@ -1139,15 +1181,20 @@
         sec.style.setProperty("--veil", veil.toFixed(3));
       });
 
-      // 2. Subtle counter-sliding NLE timeline tracks linked to vertical scroll
-      if (!reducedMotion && nleStage && nleRow1 && nleRow2) {
-        const r = nleStage.getBoundingClientRect();
-        if (r.bottom > -120 && r.top < vh + 120) {
-          const center = r.top + r.height * 0.5;
-          const norm = ((center / vh) - 0.5) * 2; // -1 (top) to +1 (bottom)
-          const shift = Math.max(-1, Math.min(1, norm)) * 95;
-          nleRow1.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
-          nleRow2.style.transform = `translate3d(${(-shift).toFixed(1)}px, 0, 0)`;
+      // 2. Subtle counter-sliding NLE timeline tracks linked to vertical scroll (desktop only)
+      if (nleRow1 && nleRow2) {
+        if (reducedMotion || isCompact) {
+          nleRow1.style.transform = "";
+          nleRow2.style.transform = "";
+        } else if (nleStage) {
+          const r = nleStage.getBoundingClientRect();
+          if (r.bottom > -120 && r.top < vh + 120) {
+            const center = r.top + r.height * 0.5;
+            const norm = ((center / vh) - 0.5) * 2; // -1 (top) to +1 (bottom)
+            const shift = Math.max(-1, Math.min(1, norm)) * 95;
+            nleRow1.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+            nleRow2.style.transform = `translate3d(${(-shift).toFixed(1)}px, 0, 0)`;
+          }
         }
       }
     };
@@ -1293,12 +1340,16 @@
       if (typeof window.__updateHalftoneVeils === "function") {
         window.__updateHalftoneVeils();
       }
-      // Subtle depth parallax on Showreel banner video
+      // Subtle depth parallax on Showreel banner video (desktop/tablet only)
       if (bannerVid) {
-        const br = bannerVid.parentElement.getBoundingClientRect();
-        if (br.bottom > 0 && br.top < window.innerHeight) {
-          const prog = (br.top / window.innerHeight) - 0.5;
-          bannerVid.style.transform = `translate3d(0, ${(prog * 44).toFixed(1)}px, 0) scale(1.12)`;
+        if (window.innerWidth <= 720) {
+          bannerVid.style.transform = "";
+        } else {
+          const br = bannerVid.parentElement.getBoundingClientRect();
+          if (br.bottom > 0 && br.top < window.innerHeight) {
+            const prog = (br.top / window.innerHeight) - 0.5;
+            bannerVid.style.transform = `translate3d(0, ${(prog * 44).toFixed(1)}px, 0) scale(1.12)`;
+          }
         }
       }
       scheduleMagneticSettle();
