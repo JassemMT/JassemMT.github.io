@@ -54,10 +54,10 @@ const VIDEOS = [
   { cat: "educational", file: "ed_34", title: "The Southpaw Problem", client: "VRSS", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/008d3ecc-c808-43a8-8830-ae171dee91cb" },
 ];
 
-/* HIGHLIGHTED WORK — bento: Row 1 (big 16:9 + 2 verticals), Row 2 (3 verticals), Row 3 (2 verticals + big 16:9). */
+/* HIGHLIGHTED WORK — compact 2-row bento: Row 1 (16:9 + 4 verticals), Row 2 (4 verticals + 16:9). */
 const FEATURED_LAYOUT = {
   bigCard: "showreel_v1",
-  verticalCards: ["ed_27", "edu_1", "ent_9", "ed_30", "ed_33", "ed_32", "edu_6"],
+  verticalCards: ["ed_34", "ed_27", "edu_1", "ent_9", "ed_30", "ed_33", "ed_32", "edu_6"],
   bottomBigCard: "cor_4",
 };
 

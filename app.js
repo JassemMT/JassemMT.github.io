@@ -341,12 +341,13 @@
     card.dataset.file = v.file;
     card.dataset.cursor = "Watch edit";
 
+    const badgeLabel = v.file === "showreel_v1" ? "Showreel" : (CAT_LABEL[v.cat] || v.cat);
     const media = el("div", "mcard__media");
     const phClass = variant === "h" ? "ph ph--16x9" : "ph ph--9x16";
     const ph = el("div", phClass, '<div class="ph__grain"></div>' +
-      `<span class="ph__tag">${variant === "h" ? "16:9" : "9:16"} · ${(CAT_LABEL[v.cat] || v.cat)}</span>`);
+      `<span class="ph__tag">${variant === "h" ? "16:9" : "9:16"} · ${badgeLabel}</span>`);
     media.appendChild(ph);
-    media.appendChild(el("span", "mcard__badge", CAT_LABEL[v.cat] || v.cat));
+    media.appendChild(el("span", "mcard__badge", badgeLabel));
     media.appendChild(el("button", "mcard__corner", isImg ? EXPAND_SVG : PLAY_SVG));
 
     if (READY) {
@@ -354,14 +355,16 @@
       media.insertBefore(img, ph.nextSibling);
     }
 
-    if (READY && isAutoplayItem(v)) {
-      media.appendChild(el("span", "mcard__live", "● LIVE"));
+    if (READY && (isAutoplayItem(v) || BLACK_INTRO_IDS.has(v.file)) && !isImg) {
+      if (isAutoplayItem(v)) media.appendChild(el("span", "mcard__live", "● LIVE"));
       const avid = el("video", "vid");
       avid.poster = posterPath(v);
-      avid.addEventListener("playing", () => avid.classList.add("is-playing"));
+      const revealVid = () => avid.classList.add("is-playing");
+      avid.addEventListener("loadeddata", revealVid);
+      avid.addEventListener("playing", revealVid);
       avid.addEventListener("error", () => avid.remove());
       media.appendChild(avid);
-      attachLazyVideo(avid, bunnyMp4(v, "480p") || mediaSrc(v), BLACK_INTRO_IDS.has(v.file) ? 2.2 : 0);
+      attachLazyVideo(avid, bunnyMp4(v, "480p") || mediaSrc(v), BLACK_INTRO_IDS.has(v.file) ? 2.6 : 0);
     } else if (supportsHover && READY && !isImg) {
       let prevVid = null;
       card.addEventListener("mouseenter", () => {
@@ -395,7 +398,8 @@
 
     const meta = el("div", "mcard__meta");
     meta.appendChild(el("h3", "mcard__title", v.title));
-    if (v.client) meta.appendChild(el("p", "mcard__client", v.client));
+    const fallbackSub = v.file === "showreel_v1" ? "2026 Cut" : (CAT_LABEL[v.cat] || "");
+    meta.appendChild(el("p", "mcard__client", v.client || fallbackSub));
     card.appendChild(meta);
 
     const open = () => openModal(v, variant);
@@ -429,10 +433,12 @@
     if (READY && (v.autoplay || BLACK_INTRO_IDS.has(v.file)) && !isImageItem(v)) {
       const avid = el("video", "vid");
       avid.poster = posterPath(v);
-      avid.addEventListener("playing", () => avid.classList.add("is-playing"));
+      const revealVid = () => avid.classList.add("is-playing");
+      avid.addEventListener("loadeddata", revealVid);
+      avid.addEventListener("playing", revealVid);
       avid.addEventListener("error", () => avid.remove());
       media.appendChild(avid);
-      attachLazyVideo(avid, bunnyMp4(v, "480p") || mediaSrc(v), BLACK_INTRO_IDS.has(v.file) ? 2.2 : 0);
+      attachLazyVideo(avid, bunnyMp4(v, "480p") || mediaSrc(v), BLACK_INTRO_IDS.has(v.file) ? 2.6 : 0);
     } else if (supportsHover && READY && !isImageItem(v)) {
       let prevVid = null;
       card.addEventListener("mouseenter", () => {
@@ -524,35 +530,29 @@
   }
 
   /* ==========================================================================
-     2. HIGHLIGHTED WORK — BENTO (from main)
+     2. HIGHLIGHTED WORK — COMPACT 2-ROW BENTO
+        Row 1: 16:9 horizontal (left) + 4 verticals (right)
+        Row 2: 4 verticals (left) + 16:9 horizontal (right)
      ========================================================================== */
   function renderBento() {
     const root = document.getElementById("bento");
     if (!root) return;
     const L = DATA.FEATURED_LAYOUT || {};
     const big = byFile[L.bigCard];
+    const bottomBig = byFile[L.bottomBigCard || L.bigCard2] || byFile["cor_4"];
     const verticals = (L.verticalCards || []).map(f => byFile[f]).filter(Boolean);
 
-    const top = el("div", "bento__top");
-    if (big) top.appendChild(makeClassicCard(big, "h"));
-    const topRight = el("div", "bento__topright");
-    verticals.slice(0, 2).forEach(v => topRight.appendChild(makeClassicCard(v, "v")));
-    top.appendChild(topRight);
-    root.appendChild(top);
+    // ROW 1: 16:9 + 4 verticals
+    const row1 = el("div", "bento__row bento__row--top");
+    if (big) row1.appendChild(makeClassicCard(big, "h"));
+    verticals.slice(0, 4).forEach(v => row1.appendChild(makeClassicCard(v, "v")));
+    root.appendChild(row1);
 
-    const bottom = el("div", "bento__bottom");
-    verticals.slice(2, 5).forEach(v => bottom.appendChild(makeClassicCard(v, "v")));
-    root.appendChild(bottom);
-
-    const bottomBig = byFile[L.bottomBigCard || L.bigCard2] || byFile["cor_4"];
-    if (bottomBig || verticals.length > 5) {
-      const row3 = el("div", "bento__row3");
-      const row3Left = el("div", "bento__row3left");
-      verticals.slice(5, 7).forEach(v => row3Left.appendChild(makeClassicCard(v, "v")));
-      row3.appendChild(row3Left);
-      if (bottomBig) row3.appendChild(makeClassicCard(bottomBig, "h"));
-      root.appendChild(row3);
-    }
+    // ROW 2: 4 verticals + 16:9
+    const row2 = el("div", "bento__row bento__row--bottom");
+    verticals.slice(4, 8).forEach(v => row2.appendChild(makeClassicCard(v, "v")));
+    if (bottomBig) row2.appendChild(makeClassicCard(bottomBig, "h"));
+    root.appendChild(row2);
   }
 
   /* ==========================================================================

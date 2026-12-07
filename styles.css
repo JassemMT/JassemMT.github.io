@@ -903,45 +903,78 @@ button {
 
 .works {
   background: var(--bg);
-  padding-block: clamp(44px, 6.5vw, 96px);
+  padding-block: clamp(36px, 5vw, 72px);
 }
 
 .bento {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
-.bento__top {
+/* Compact 2-row mirror bento: exact 16:9 to 9:16 width ratio (256/81 ≈ 3.1605)
+   so all 5 cards in each row share the exact same height! */
+.bento__row {
   display: grid;
-  grid-template-columns: 1.6fr 1fr;
-  gap: 16px;
-  align-items: start;
+  gap: 12px;
+  align-items: stretch;
 }
 
-.bento__topright {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+.bento__row--top {
+  grid-template-columns: 3.1605fr repeat(4, minmax(0, 1fr));
 }
 
-.bento__bottom {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+.bento__row--bottom {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 3.1605fr;
 }
 
-.bento__row3 {
-  display: grid;
-  grid-template-columns: 1fr 1.6fr;
-  gap: 16px;
-  align-items: start;
+.bento .mcard {
+  border-radius: var(--r-md);
 }
 
-.bento__row3left {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+.bento .mcard__badge {
+  left: 8px;
+  top: 8px;
+  font-size: 0.6rem;
+  padding: 3px 7px;
+}
+
+.bento .mcard__live {
+  right: 8px;
+  top: 8px;
+  font-size: 0.54rem;
+  padding: 3px 6px;
+}
+
+.bento .mcard__corner {
+  right: 8px;
+  bottom: 8px;
+  width: 30px;
+  height: 30px;
+}
+
+.bento .mcard__corner svg {
+  width: 12px;
+  height: 12px;
+}
+
+.bento .mcard__meta {
+  padding: 9px 11px 10px;
+}
+
+.bento .mcard__title {
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bento .mcard__client {
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 1.25em;
 }
 
 /* Classic main video cards (.mcard) — used in Bento + Mobile Case Studies */
@@ -3322,6 +3355,13 @@ button {
    RESPONSIVE BREAKPOINTS
    ============================================================================ */
 @media (max-width: 1120px) {
+  .bento__row--top,
+  .bento__row--bottom {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .bento__row .mcard--h {
+    grid-column: 1 / -1;
+  }
   .projects__split {
     grid-template-columns: minmax(270px, 0.42fr) minmax(0, 0.58fr);
     gap: 28px;
@@ -3378,13 +3418,13 @@ button {
     -webkit-mask-image: linear-gradient(to right, black, black 92%, transparent);
   }
 
-  .bento__top,
-  .bento__row3 {
-    grid-template-columns: 1fr;
+  .bento__row--top,
+  .bento__row--bottom {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .bento__bottom {
-    grid-template-columns: repeat(2, 1fr);
+  .bento__row .mcard--h {
+    grid-column: 1 / -1;
   }
 
   /* Testimonials tablet stack */
@@ -3416,6 +3456,15 @@ button {
 
   .halftone-veil::after {
     display: none !important;
+  }
+
+  .bento {
+    gap: 10px;
+  }
+  .bento__row--top,
+  .bento__row--bottom {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .proof__item {
