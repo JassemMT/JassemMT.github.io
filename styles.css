@@ -1799,63 +1799,9 @@ button {
   max-width: 44ch;
 }
 
-/* Sticky horizontal 01..06 pill bar */
-.mproj__tabs-bar {
-  position: sticky;
-  top: var(--nav-h);
-  z-index: 40;
-  background: color-mix(in srgb, var(--bg-alt) 92%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid var(--line);
-  margin-bottom: 22px;
-}
-
+/* Category-style filter tabs (matching Work by category) */
 .mproj__tabs {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding-block: 11px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.mproj__tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.mproj__tab {
-  flex: none;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  padding: 6px 12px;
-  border-radius: var(--pill);
-  background: var(--chip-bg);
-  color: var(--muted);
-  white-space: nowrap;
-  transition: background 0.28s var(--ease), color 0.28s var(--ease), transform 0.22s var(--ease);
-}
-
-.mproj__tab.is-active {
-  background: var(--ink);
-  color: var(--bg);
-}
-
-.mproj__bar-track {
-  width: 100%;
-  height: 2px;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.mproj__bar-fill {
-  height: 100%;
-  width: calc(100% / 6);
-  background: var(--accent);
-  transition: transform 0.45s var(--ease);
-  will-change: transform;
+  margin-bottom: 24px;
 }
 
 /* Smooth directional slide viewport */
@@ -1978,6 +1924,39 @@ button {
   scroll-snap-align: start;
 }
 
+/* Subtle slider progress bar + compact slide arrows below mobile carousels */
+.mproj__slider-bar {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mproj__slider-bar.is-static {
+  display: none;
+}
+
+.mproj__slider-bar .case-slider__btns {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.mproj__slider-bar .sq-arrow {
+  width: 30px;
+  height: 30px;
+}
+
+.mproj__slider-bar .sq-arrow svg {
+  width: 13px;
+  height: 13px;
+}
+
+.mproj__slider-bar .case-slider__progress {
+  height: 2px;
+  opacity: 0.85;
+}
+
 .mproj__dual {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2066,56 +2045,9 @@ button {
   margin-top: 14px;
 }
 
-/* Bottom Prev / Next Pager */
-.mproj__pager {
-  margin-top: 22px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.mproj__pager-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 14px;
-  border-radius: var(--r-xs);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.84rem;
-  font-weight: 600;
-  transition: background 0.22s var(--ease), color 0.22s var(--ease), opacity 0.22s var(--ease);
-}
-
-.mproj__pager-btn svg {
-  width: 14px;
-  height: 14px;
-}
-
-.mproj__pager-btn:hover:not(:disabled) {
-  background: var(--accent);
-  color: #FFFFFF;
-}
-
-.mproj__pager-btn:disabled {
-  opacity: 0.36;
-  cursor: not-allowed;
-}
-
-.mproj__pager-count {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .mproj__stage,
-  .mproj__panel,
-  .mproj__bar-fill {
+  .mproj__panel {
     transition: none !important;
   }
 }

@@ -760,27 +760,84 @@
   }
 
   /* ==========================================================================
-     3B. MOBILE FEATURED PROJECTS — OPTION B (Sticky Tabs + Directional Slide)
+     3B. MOBILE FEATURED PROJECTS — FILTER PILLS + SMOOTH DIRECTIONAL SLIDE
      ========================================================================== */
   function renderMobileCaseStudies() {
     const mobileRoot = document.querySelector(".projects-mobile");
     if (!mobileRoot) return;
 
-    // 01: VRSS swipeable reels
-    const mVrss = document.getElementById("mstage-vrss");
+    const sliderUpdaters = [];
+
+    const buildMobileReelSlider = (container, ids, label) => {
+      if (!container) return;
+      const items = ids.map(id => byFile[id]).filter(Boolean);
+      if (!items.length) return;
+
+      const strip = el("div", "mproj__reels");
+      items.forEach((v) => {
+        const card = makeVideoCard(v, "v", "bare");
+        if (card) strip.appendChild(card);
+      });
+      container.appendChild(strip);
+
+      const bar = el("div", "mproj__slider-bar");
+      const btns = el("div", "case-slider__btns");
+      const prev = el("button", "sq-arrow", PREV_SVG);
+      prev.type = "button";
+      prev.setAttribute("aria-label", `Previous ${label} reel`);
+      const next = el("button", "sq-arrow", NEXT_SVG);
+      next.type = "button";
+      next.setAttribute("aria-label", `Next ${label} reel`);
+      btns.appendChild(prev);
+      btns.appendChild(next);
+
+      const prog = el("div", "case-slider__progress");
+      const fill = el("div", "case-slider__fill");
+      prog.appendChild(fill);
+
+      bar.appendChild(btns);
+      bar.appendChild(prog);
+      container.appendChild(bar);
+
+      wireDragScroll(strip);
+
+      const update = () => {
+        const max = Math.max(0, strip.scrollWidth - strip.clientWidth);
+        bar.classList.toggle("is-static", max <= 4);
+        prev.disabled = strip.scrollLeft <= 4;
+        next.disabled = max <= 4 || strip.scrollLeft >= max - 4;
+        if (max <= 4) {
+          fill.style.width = "100%";
+          fill.style.transform = "translateX(0)";
+        } else {
+          const ratio = Math.max(0.18, strip.clientWidth / strip.scrollWidth);
+          const pct = ratio * 100;
+          const p = strip.scrollLeft / max;
+          fill.style.width = `${pct}%`;
+          fill.style.transform = `translateX(${((100 - pct) * p / pct) * 100}%)`;
+        }
+      };
+
+      const step = (dir) => {
+        const card = strip.querySelector(".vcard");
+        const delta = card ? (card.getBoundingClientRect().width + 10) : 170;
+        strip.scrollBy({ left: dir * delta, behavior: "smooth" });
+      };
+
+      prev.addEventListener("click", () => step(-1));
+      next.addEventListener("click", () => step(1));
+      strip.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
+      sliderUpdaters.push(update);
+      requestAnimationFrame(update);
+    };
+
+    // 01: VRSS swipeable reels + subtle slider bar
     const vrssPool = [
       ...(CASES.vrss || []),
       "edu_2", "ent_14", "ent_19", "ent_24", "ed_27"
     ].filter((id, i, arr) => arr.indexOf(id) === i && byFile[id]);
-    if (mVrss) {
-      const strip = el("div", "mproj__reels");
-      vrssPool.forEach((id) => {
-        const card = makeVideoCard(byFile[id], "v", "bare");
-        if (card) strip.appendChild(card);
-      });
-      mVrss.appendChild(strip);
-      wireDragScroll(strip);
-    }
+    buildMobileReelSlider(document.getElementById("mstage-vrss"), vrssPool, "VRSS");
 
     // 02: Tadwin 16:9 Cinema Frame
     const mTadwin = document.getElementById("mstage-tadwin");
@@ -806,17 +863,12 @@
       mTadwin.appendChild(frame);
     }
 
-    // 03: Humain Rapide swipeable reels
-    const mHumain = document.getElementById("mstage-humain");
-    if (mHumain) {
-      const strip = el("div", "mproj__reels");
-      (CASES.humain || ["ed_30", "ed_32", "ed_31"]).forEach((id) => {
-        const card = makeVideoCard(byFile[id], "v", "bare");
-        if (card) strip.appendChild(card);
-      });
-      mHumain.appendChild(strip);
-      wireDragScroll(strip);
-    }
+    // 03: Humain Rapide swipeable reels + subtle slider bar
+    buildMobileReelSlider(
+      document.getElementById("mstage-humain"),
+      CASES.humain || ["ed_30", "ed_32", "ed_31"],
+      "Humain Rapide"
+    );
 
     // 04: Bionic Rocket Woman 2-up vertical showcase
     const mFiona = document.getElementById("mstage-fiona");
@@ -845,49 +897,27 @@
       mScm.appendChild(wrap);
     }
 
-    // 06: Alex swipeable reels
-    const mAlex = document.getElementById("mstage-alex");
-    if (mAlex) {
-      const strip = el("div", "mproj__reels");
-      (CASES.alex || []).forEach((id) => {
-        const card = makeVideoCard(byFile[id], "v", "bare");
-        if (card) strip.appendChild(card);
-      });
-      mAlex.appendChild(strip);
-      wireDragScroll(strip);
-    }
+    // 06: Alex swipeable reels + subtle slider bar
+    buildMobileReelSlider(document.getElementById("mstage-alex"), CASES.alex || [], "Alex");
 
-    // Wire Tabs + Prev/Next + Smooth Directional Slide Choreography
+    // Wire Category-Style Tabs + Smooth Directional Slide Choreography
     const tabs = Array.from(mobileRoot.querySelectorAll("[data-mproj-tab]"));
     const panels = Array.from(mobileRoot.querySelectorAll("[data-mproj-panel]"));
     const stage = document.getElementById("mproj-stage");
-    const bar = document.getElementById("mproj-bar");
-    const prevBtn = document.getElementById("mproj-prev");
-    const nextBtn = document.getElementById("mproj-next");
-    const countEl = document.getElementById("mproj-count");
     if (!tabs.length || !panels.length || !stage) return;
 
     let currentIdx = 0;
     let cleanupTimer = null;
 
-    const syncChrome = (idx) => {
+    const syncTabs = (idx) => {
       tabs.forEach((t, i) => {
         const active = i === idx;
         t.classList.toggle("is-active", active);
         t.setAttribute("aria-selected", String(active));
       });
-      if (bar) bar.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
-      if (prevBtn) prevBtn.disabled = idx <= 0;
-      if (nextBtn) nextBtn.disabled = idx >= panels.length - 1;
-      if (countEl) countEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(panels.length).padStart(2, "0")}`;
-
-      const activeTab = tabs[idx];
-      if (activeTab && typeof activeTab.scrollIntoView === "function") {
-        activeTab.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-      }
     };
 
-    const goTo = (nextIdx, scrollToSection = false) => {
+    const goTo = (nextIdx) => {
       const targetIdx = Math.max(0, Math.min(panels.length - 1, nextIdx));
       if (targetIdx === currentIdx) return;
 
@@ -902,7 +932,6 @@
         cleanupTimer = null;
       }
 
-      // Reset any other mid-transition panels immediately
       panels.forEach((p, i) => {
         if (i !== prevIdx && i !== targetIdx) {
           p.classList.remove("is-active", "is-leaving");
@@ -913,11 +942,9 @@
         }
       });
 
-      // Lock stage height to old panel before swapping
       const startH = oldPanel.offsetHeight;
       stage.style.height = `${startH}px`;
 
-      // Position incoming panel off to the side without animating yet
       newPanel.style.transition = "none";
       newPanel.style.transform = `translate3d(${dir * 48}px, 0, 0)`;
       newPanel.style.opacity = "0";
@@ -925,7 +952,6 @@
       newPanel.classList.add("is-active");
       newPanel.setAttribute("aria-hidden", "false");
 
-      // Keep outgoing panel overlapping smoothly during glide
       oldPanel.classList.remove("is-active");
       oldPanel.classList.add("is-leaving");
       oldPanel.style.transition = "none";
@@ -933,10 +959,11 @@
       oldPanel.style.opacity = "1";
       oldPanel.setAttribute("aria-hidden", "true");
 
-      // Pause videos in outgoing panel
       oldPanel.querySelectorAll("video").forEach(v => v.pause());
 
-      // Force reflow then trigger synchronized directional glide + height ease
+      // Refresh slider bars now that newPanel has layout width
+      sliderUpdaters.forEach(fn => fn());
+
       void newPanel.offsetWidth;
       const endH = newPanel.offsetHeight;
 
@@ -951,7 +978,6 @@
         newPanel.style.transform = "translate3d(0, 0, 0)";
         newPanel.style.opacity = "1";
 
-        // Wake lazy videos inside the newly visible panel
         newPanel.querySelectorAll("video").forEach((v) => {
           if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src;
           const p = v.play();
@@ -959,16 +985,7 @@
         });
       });
 
-      syncChrome(targetIdx);
-
-      if (scrollToSection) {
-        const tabsBar = mobileRoot.querySelector(".mproj__tabs-bar");
-        const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 60;
-        if (tabsBar && tabsBar.getBoundingClientRect().top < navH + 4) {
-          const top = mobileRoot.getBoundingClientRect().top + window.scrollY - navH - 8;
-          window.scrollTo({ top, behavior: "smooth" });
-        }
-      }
+      syncTabs(targetIdx);
 
       cleanupTimer = setTimeout(() => {
         oldPanel.classList.remove("is-leaving");
@@ -982,12 +999,10 @@
     };
 
     tabs.forEach((tab) => {
-      tab.addEventListener("click", () => goTo(parseInt(tab.dataset.mprojTab, 10), false));
+      tab.addEventListener("click", () => goTo(parseInt(tab.dataset.mprojTab, 10)));
     });
-    if (prevBtn) prevBtn.addEventListener("click", () => goTo(currentIdx - 1, true));
-    if (nextBtn) nextBtn.addEventListener("click", () => goTo(currentIdx + 1, true));
 
-    syncChrome(0);
+    syncTabs(0);
   }
 
   /* ==========================================================================
