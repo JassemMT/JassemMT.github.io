@@ -760,78 +760,234 @@
   }
 
   /* ==========================================================================
-     3B. MOBILE CASE STUDIES (from main, visible <= 960px)
+     3B. MOBILE FEATURED PROJECTS — OPTION B (Sticky Tabs + Directional Slide)
      ========================================================================== */
   function renderMobileCaseStudies() {
-    const sections = document.querySelectorAll(".cases-mobile .case__videos");
-    sections.forEach((root) => {
-      const key = root.dataset.case;
-      const limit = root.dataset.limit ? parseInt(root.dataset.limit, 10) : 0;
-      let files = key ? (CASES[key] || []) : [];
-      if (limit > 0) files = files.slice(0, limit);
+    const mobileRoot = document.querySelector(".projects-mobile");
+    if (!mobileRoot) return;
 
-      files.forEach((tok) => {
-        const [id, variant] = tok.split(":").map(s => s.trim());
-        const v = byFile[id];
-        if (v) root.appendChild(makeClassicCard(v, variant === "h" ? "h" : "v"));
+    // 01: VRSS swipeable reels
+    const mVrss = document.getElementById("mstage-vrss");
+    const vrssPool = [
+      ...(CASES.vrss || []),
+      "edu_2", "ent_14", "ent_19", "ent_24", "ed_27"
+    ].filter((id, i, arr) => arr.indexOf(id) === i && byFile[id]);
+    if (mVrss) {
+      const strip = el("div", "mproj__reels");
+      vrssPool.forEach((id) => {
+        const card = makeVideoCard(byFile[id], "v", "bare");
+        if (card) strip.appendChild(card);
       });
-    });
+      mVrss.appendChild(strip);
+      wireDragScroll(strip);
+    }
 
-    // Wire mobile Alex horizontal carousel
-    document.querySelectorAll(".cases-mobile .case-carousel").forEach((wrapper) => {
-      const key = wrapper.dataset.carousel;
-      const track = wrapper.querySelector(".case__videos--gallery");
-      if (!track) return;
+    // 02: Tadwin 16:9 Cinema Frame
+    const mTadwin = document.getElementById("mstage-tadwin");
+    const tadwinVid = byFile["cor_4"];
+    if (mTadwin && tadwinVid) {
+      const frame = el("div", "cinema-stage");
+      frame.setAttribute("tabindex", "0");
+      frame.setAttribute("role", "button");
+      frame.setAttribute("aria-label", `Play ${tadwinVid.title}`);
+      frame.appendChild(makePosterImg(tadwinVid, ""));
+      if (READY) {
+        const liveVid = el("video");
+        liveVid.poster = posterPath(tadwinVid);
+        attachLazyVideo(liveVid, bunnyMp4(tadwinVid, "480p") || mediaSrc(tadwinVid), 2.6);
+        frame.appendChild(liveVid);
+      }
+      frame.appendChild(el("span", "cinema-stage__play", PLAY_SVG));
+      const open = () => openModal(tadwinVid, "h");
+      frame.addEventListener("click", open);
+      frame.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      });
+      mTadwin.appendChild(frame);
+    }
 
-      const controls = key ? document.querySelector(`[data-carousel-controls="${key}"]`) : null;
-      const prevBtn = controls && controls.querySelector('[data-dir="-1"]');
-      const nextBtn = controls && controls.querySelector('[data-dir="1"]');
-      const countEl = controls && controls.querySelector(".case-carousel__count");
-      const progressBar = wrapper.querySelector(".case-carousel__bar");
+    // 03: Humain Rapide swipeable reels
+    const mHumain = document.getElementById("mstage-humain");
+    if (mHumain) {
+      const strip = el("div", "mproj__reels");
+      (CASES.humain || ["ed_30", "ed_32", "ed_31"]).forEach((id) => {
+        const card = makeVideoCard(byFile[id], "v", "bare");
+        if (card) strip.appendChild(card);
+      });
+      mHumain.appendChild(strip);
+      wireDragScroll(strip);
+    }
 
-      const update = () => {
-        const cards = track.querySelectorAll(".mcard");
-        const total = cards.length;
-        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-        const scrollLeft = track.scrollLeft;
+    // 04: Bionic Rocket Woman 2-up vertical showcase
+    const mFiona = document.getElementById("mstage-fiona");
+    if (mFiona) {
+      const grid = el("div", "mproj__dual");
+      (CASES.fiona || ["ed_33", "ed_35"]).forEach((id) => {
+        const card = makeVideoCard(byFile[id], "v", "bare");
+        if (card) grid.appendChild(card);
+      });
+      mFiona.appendChild(grid);
+    }
 
-        if (prevBtn) prevBtn.disabled = scrollLeft <= 2;
-        if (nextBtn) nextBtn.disabled = maxScroll <= 2 || scrollLeft >= maxScroll - 2;
+    // 05: SCM 16:9 + 2 verticals
+    const mScm = document.getElementById("mstage-scm");
+    if (mScm) {
+      const wrap = el("div", "mproj__mixed");
+      const tokens = CASES.scm || ["cor_1:h", "cor_2", "cor_3"];
+      const mainTok = tokens[0] ? tokens[0].split(":")[0] : "cor_1";
+      const sideToks = tokens.slice(1, 3).map(t => t.split(":")[0]);
+      if (byFile[mainTok]) wrap.appendChild(makeVideoCard(byFile[mainTok], "h", "bare"));
+      const sub = el("div", "mproj__mixed-sub");
+      sideToks.forEach((id) => {
+        if (byFile[id]) sub.appendChild(makeVideoCard(byFile[id], "v", "bare"));
+      });
+      wrap.appendChild(sub);
+      mScm.appendChild(wrap);
+    }
 
-        if (progressBar && maxScroll > 2) {
-          const visibleRatio = Math.min(1, track.clientWidth / track.scrollWidth);
-          const barWidthPct = Math.max(14, visibleRatio * 100);
-          const progress = scrollLeft / maxScroll;
-          const travelPct = (100 - barWidthPct) * progress;
-          progressBar.style.width = `${barWidthPct}%`;
-          progressBar.style.transform = `translateX(${(travelPct / barWidthPct) * 100}%)`;
+    // 06: Alex swipeable reels
+    const mAlex = document.getElementById("mstage-alex");
+    if (mAlex) {
+      const strip = el("div", "mproj__reels");
+      (CASES.alex || []).forEach((id) => {
+        const card = makeVideoCard(byFile[id], "v", "bare");
+        if (card) strip.appendChild(card);
+      });
+      mAlex.appendChild(strip);
+      wireDragScroll(strip);
+    }
+
+    // Wire Tabs + Prev/Next + Smooth Directional Slide Choreography
+    const tabs = Array.from(mobileRoot.querySelectorAll("[data-mproj-tab]"));
+    const panels = Array.from(mobileRoot.querySelectorAll("[data-mproj-panel]"));
+    const stage = document.getElementById("mproj-stage");
+    const bar = document.getElementById("mproj-bar");
+    const prevBtn = document.getElementById("mproj-prev");
+    const nextBtn = document.getElementById("mproj-next");
+    const countEl = document.getElementById("mproj-count");
+    if (!tabs.length || !panels.length || !stage) return;
+
+    let currentIdx = 0;
+    let cleanupTimer = null;
+
+    const syncChrome = (idx) => {
+      tabs.forEach((t, i) => {
+        const active = i === idx;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      if (bar) bar.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+      if (prevBtn) prevBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx >= panels.length - 1;
+      if (countEl) countEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(panels.length).padStart(2, "0")}`;
+
+      const activeTab = tabs[idx];
+      if (activeTab && typeof activeTab.scrollIntoView === "function") {
+        activeTab.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      }
+    };
+
+    const goTo = (nextIdx, scrollToSection = false) => {
+      const targetIdx = Math.max(0, Math.min(panels.length - 1, nextIdx));
+      if (targetIdx === currentIdx) return;
+
+      const prevIdx = currentIdx;
+      const dir = targetIdx > prevIdx ? 1 : -1;
+      const oldPanel = panels[prevIdx];
+      const newPanel = panels[targetIdx];
+      currentIdx = targetIdx;
+
+      if (cleanupTimer) {
+        clearTimeout(cleanupTimer);
+        cleanupTimer = null;
+      }
+
+      // Reset any other mid-transition panels immediately
+      panels.forEach((p, i) => {
+        if (i !== prevIdx && i !== targetIdx) {
+          p.classList.remove("is-active", "is-leaving");
+          p.style.transition = "";
+          p.style.transform = "";
+          p.style.opacity = "";
+          p.setAttribute("aria-hidden", "true");
         }
+      });
 
-        if (countEl && total > 0 && cards[0]) {
-          const gap = parseFloat(getComputedStyle(track).gap) || 12;
-          const step = cards[0].getBoundingClientRect().width + gap;
-          if (step > 0) {
-            const firstIdx = Math.min(total, Math.floor((scrollLeft + step * 0.35) / step) + 1);
-            const visibleCount = Math.max(1, Math.round((track.clientWidth + gap) / step));
-            const lastIdx = Math.min(total, firstIdx + visibleCount - 1);
-            countEl.textContent = `${firstIdx}–${lastIdx} / ${total}`;
-          }
+      // Lock stage height to old panel before swapping
+      const startH = oldPanel.offsetHeight;
+      stage.style.height = `${startH}px`;
+
+      // Position incoming panel off to the side without animating yet
+      newPanel.style.transition = "none";
+      newPanel.style.transform = `translate3d(${dir * 48}px, 0, 0)`;
+      newPanel.style.opacity = "0";
+      newPanel.classList.remove("is-leaving");
+      newPanel.classList.add("is-active");
+      newPanel.setAttribute("aria-hidden", "false");
+
+      // Keep outgoing panel overlapping smoothly during glide
+      oldPanel.classList.remove("is-active");
+      oldPanel.classList.add("is-leaving");
+      oldPanel.style.transition = "none";
+      oldPanel.style.transform = "translate3d(0, 0, 0)";
+      oldPanel.style.opacity = "1";
+      oldPanel.setAttribute("aria-hidden", "true");
+
+      // Pause videos in outgoing panel
+      oldPanel.querySelectorAll("video").forEach(v => v.pause());
+
+      // Force reflow then trigger synchronized directional glide + height ease
+      void newPanel.offsetWidth;
+      const endH = newPanel.offsetHeight;
+
+      requestAnimationFrame(() => {
+        stage.style.height = `${endH}px`;
+
+        oldPanel.style.transition = "";
+        oldPanel.style.transform = `translate3d(${-dir * 48}px, 0, 0)`;
+        oldPanel.style.opacity = "0";
+
+        newPanel.style.transition = "";
+        newPanel.style.transform = "translate3d(0, 0, 0)";
+        newPanel.style.opacity = "1";
+
+        // Wake lazy videos inside the newly visible panel
+        newPanel.querySelectorAll("video").forEach((v) => {
+          if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src;
+          const p = v.play();
+          if (p) p.catch(() => {});
+        });
+      });
+
+      syncChrome(targetIdx);
+
+      if (scrollToSection) {
+        const tabsBar = mobileRoot.querySelector(".mproj__tabs-bar");
+        const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 60;
+        if (tabsBar && tabsBar.getBoundingClientRect().top < navH + 4) {
+          const top = mobileRoot.getBoundingClientRect().top + window.scrollY - navH - 8;
+          window.scrollTo({ top, behavior: "smooth" });
         }
-      };
+      }
 
-      const stepBy = (dir) => {
-        const card = track.querySelector(".mcard");
-        const delta = card ? (card.getBoundingClientRect().width + 12) * 1.4 : track.clientWidth * 0.75;
-        track.scrollBy({ left: dir * delta, behavior: "smooth" });
-      };
+      cleanupTimer = setTimeout(() => {
+        oldPanel.classList.remove("is-leaving");
+        oldPanel.style.transform = "";
+        oldPanel.style.opacity = "";
+        newPanel.style.transform = "";
+        newPanel.style.opacity = "";
+        stage.style.height = "";
+        cleanupTimer = null;
+      }, 480);
+    };
 
-      if (prevBtn) prevBtn.addEventListener("click", () => stepBy(-1));
-      if (nextBtn) nextBtn.addEventListener("click", () => stepBy(1));
-      wireDragScroll(track);
-      track.addEventListener("scroll", update, { passive: true });
-      window.addEventListener("resize", update);
-      requestAnimationFrame(update);
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => goTo(parseInt(tab.dataset.mprojTab, 10), false));
     });
+    if (prevBtn) prevBtn.addEventListener("click", () => goTo(currentIdx - 1, true));
+    if (nextBtn) nextBtn.addEventListener("click", () => goTo(currentIdx + 1, true));
+
+    syncChrome(0);
   }
 
   /* ==========================================================================
