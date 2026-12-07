@@ -3458,6 +3458,63 @@ button {
     display: none !important;
   }
 
+  /* Hero mobile polish */
+  .hero {
+    padding-top: calc(var(--nav-h) + 20px);
+    padding-bottom: 28px;
+  }
+  .hero__grid {
+    gap: 24px;
+  }
+  .eyebrow {
+    margin-bottom: 0.85rem;
+    font-size: 0.82rem;
+  }
+  .hero__title {
+    font-size: clamp(2.2rem, 9.6vw, 3rem);
+    line-height: 0.98;
+  }
+  .hero__sub {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    line-height: 1.48;
+  }
+  .hero__cta {
+    margin-top: 1.4rem;
+    gap: 10px;
+  }
+  .hero-carousel {
+    --gap: 10px;
+    --c-height: clamp(190px, 30vh, 250px);
+    border-radius: var(--r-md);
+  }
+  .hero-carousel__item {
+    border-radius: var(--r-md);
+  }
+
+  /* Proof strip mobile polish */
+  .proof {
+    padding-block: 4px 28px;
+  }
+  .proof__list {
+    border-radius: var(--r-md);
+  }
+
+  /* Highlighted work mobile polish */
+  .works {
+    padding-block: 36px 46px;
+  }
+  .section-head {
+    margin-bottom: 22px;
+  }
+  .section-title {
+    font-size: clamp(1.85rem, 8.2vw, 2.4rem);
+  }
+  .section-note {
+    font-size: 0.92rem;
+    margin-top: 0.45rem;
+  }
+
   .bento {
     gap: 10px;
   }
@@ -3467,15 +3524,60 @@ button {
     gap: 10px;
   }
 
+  /* Contact band mobile polish */
+  .band {
+    padding-block: 48px;
+  }
+  .band__grid {
+    gap: 28px;
+  }
+  .band__author-card {
+    padding: 8px 18px 8px 8px;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .band__author-img {
+    width: 46px;
+    height: 46px;
+  }
+  .band__author-info strong {
+    font-size: 0.98rem;
+  }
+  .band__author-info span {
+    font-size: 0.8rem;
+  }
+  .band__msg {
+    font-size: clamp(1.3rem, 5.8vw, 1.7rem);
+    line-height: 1.24;
+  }
+  .band__offer {
+    margin-top: 1rem;
+    font-size: 0.92rem;
+  }
+  .band__contacts {
+    margin-top: 1.35rem;
+  }
+  .band__actions {
+    margin-top: 1.4rem;
+    gap: 10px;
+  }
+  .band__photos {
+    gap: 12px;
+  }
+  .photo--a {
+    margin-top: 14px;
+  }
+
   .proof__item {
-    padding: 16px 12px;
+    padding: 14px 10px;
   }
   .proof__num {
-    font-size: 1.15rem;
+    font-size: clamp(1rem, 4.2vw, 1.25rem);
     white-space: nowrap;
   }
   .proof__label {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
+    line-height: 1.25;
   }
 
   /* Showreel mobile */
@@ -3491,6 +3593,11 @@ button {
   }
   .halftone-banner__word {
     font-size: clamp(2.15rem, 10vw, 3rem);
+  }
+  .hero__cta .btn,
+  .band__actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
   .halftone-banner__actions {
     width: 100%;
@@ -3691,6 +3798,11 @@ button {
   }
   .mobile-drawer__foot .btn-dot {
     width: 100%;
+  }
+  .hero__cta .btn,
+  .band__actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
   .halftone-banner__actions {
     flex-direction: column;
