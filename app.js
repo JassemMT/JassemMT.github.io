@@ -1,22 +1,25 @@
 /* ============================================================================
-   APP.JS — render engine + interactions
-   Builds all video cards from videos.js, handles hover-preview, the modal
-   lightbox, category filtering, sticky nav and scroll reveals.
-   No real .mp4 files are required: cards fall back to neutral placeholders.
+   APP.JS — Portfolio v3 Render Engine, Text Animations & Guided Glide
+   Base: main (Hero Carousel, Bento, Mobile Case Studies, Theme Toggle)
+   + v2 (Text Animations, Desktop Featured Projects + Lenis Guided Glide,
+         Desktop-Only What I Do, Showreel Banner, Testimonials, Work by
+         Category Slider, Editorial Footer & Clock)
    ============================================================================ */
 (function () {
   "use strict";
 
-  const DATA = window.PORTFOLIO_DATA || { VIDEOS: [], FEATURED_LAYOUT: {}, VRSS_VIDEOS: [] };
-  const READY = !!DATA.MEDIA_READY;   // false → placeholder mode, no media requests
-  const byFile = Object.fromEntries(DATA.VIDEOS.map(v => [v.file, v]));
-  const CAT_LABEL = { entertainment: "Lifestyle", educational: "Educational", corporate: "Corporate", showreel: "Showreel" };
+  const DATA = window.PORTFOLIO_DATA || { VIDEOS: [], FEATURED_LAYOUT: {}, CASE_STUDIES: {}, MEDIA_READY: true };
+  const VIDEOS = DATA.VIDEOS || [];
+  const CASES = DATA.CASE_STUDIES || {};
+  const READY = !!DATA.MEDIA_READY;
+  const byFile = Object.fromEntries(VIDEOS.map(v => [v.file, v]));
+  const CAT_LABEL = {
+    entertainment: "Lifestyle",
+    educational: "Educational",
+    corporate: "Corporate & SaaS",
+    showreel: "Showreel"
+  };
   const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-  /* ---- path conventions ---- */
-  const videoPath = v => `videos/${v.cat}/${v.file}.mp4`;
-  const posterPath = v => v.customThumb ? v.customThumb : (v.bunny ? bunnyThumb(v) : `videos/${v.cat}/${v.file}.jpg`);
-  const isImagePath = p => /\.(jpe?g|png|webp|gif|avif|svg)$/i.test(p || "");
 
   const BUNNY_CDN = "vz-0cb7ad4b-add.b-cdn.net";
   const getBunnyId = (url) => {
@@ -26,229 +29,470 @@
     const parts = url.split("?")[0].split("/");
     return parts[parts.length - 1];
   };
-  const bunnyPreview = (v) => v.bunny ? `https://${BUNNY_CDN}/${getBunnyId(v.bunny)}/play_720p.mp4` : null;
-  const bunnyThumb = (v) => v.bunny ? `https://${BUNNY_CDN}/${getBunnyId(v.bunny)}/thumbnail.jpg` : null;
-
-  /* ---- per-item media: an entry is an IMAGE/GIF when `src` is an image file,
-         otherwise it's a VIDEO (custom `src`, else the default <file>.mp4). ---- */
-  const isImageItem = v => !!(v && v.src) && isImagePath(v.src);
-  const mediaSrc = v => v && v.src ? `videos/${v.cat}/${v.src}` : videoPath(v);
-
-  /* ---- Autoplay items: compilations / highlight reels that loop muted in the
-         card itself (not just on hover). Set `autoplay: true` on the entry. ---- */
-  const isAutoplayItem = v => !!(v && v.autoplay) && !isImageItem(v);
-
-  /* Lazy autoplay: a muted loop only downloads (data-src → src) the first time
-     it comes near the viewport, and pauses when it leaves (perf + battery + data). */
-  const autoplayObserver = ("IntersectionObserver" in window)
-    ? new IntersectionObserver((entries) => {
-      entries.forEach(en => {
-        const vid = en.target;
-        if (en.isIntersecting) {
-          if (!vid.getAttribute("src") && vid.dataset.src) vid.src = vid.dataset.src;
-          const p = vid.play(); if (p) p.catch(() => { });
-        }
-        else vid.pause();
-      });
-    }, { threshold: 0.01, rootMargin: "200px 0px" })
-    : null;
-
-  /* Attach a lazy source: deferred when IntersectionObserver exists, immediate otherwise. */
-  function lazySource(vid, src) {
-    vid.preload = "none";
-    if (autoplayObserver) { vid.dataset.src = src; autoplayObserver.observe(vid); }
-    else { vid.src = src; const p = vid.play(); if (p) p.catch(() => { }); }
-  }
-
-  /* ---- tiny DOM helper ---- */
-  function el(tag, cls, html) {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (html != null) n.innerHTML = html;
-    return n;
-  }
-
-  /* ---- First-frame thumbnail: when a video has no poster .jpg, decode its
-         opening frame to a canvas and hand back a JPEG data-URL. Same-origin
-         local files are not tainted, so toDataURL works. Fails silently. ---- */
-  function captureFirstFrame(videoSrc, onFrame) {
-    const probe = document.createElement("video");
-    probe.muted = true; probe.playsInline = true; probe.preload = "auto";
-    probe.crossOrigin = "anonymous";
-    let done = false;
-    const cleanup = () => { try { probe.removeAttribute("src"); probe.load(); } catch (e) { } };
-    const grab = () => {
-      if (done) return; done = true;
-      try {
-        const c = document.createElement("canvas");
-        c.width = probe.videoWidth || 720;
-        c.height = probe.videoHeight || 1280;
-        c.getContext("2d").drawImage(probe, 0, 0, c.width, c.height);
-        onFrame(c.toDataURL("image/jpeg", 0.82));
-      } catch (e) { /* decode/taint failure — keep the placeholder */ }
-      cleanup();
-    };
-    // Nudge past 0 so a real frame is painted, then capture once seeked.
-    probe.addEventListener("loadeddata", () => { try { probe.currentTime = 0.1; } catch (e) { grab(); } }, { once: true });
-    probe.addEventListener("seeked", grab, { once: true });
-    probe.addEventListener("error", cleanup, { once: true });
-    probe.src = videoSrc;
-  }
+  const bunnyThumb = (v) => v && v.bunny ? `https://${BUNNY_CDN}/${getBunnyId(v.bunny)}/thumbnail.jpg` : null;
+  const bunnyMp4 = (v, res = "720p") => v && v.bunny ? `https://${BUNNY_CDN}/${getBunnyId(v.bunny)}/play_${res}.mp4` : null;
+  const posterPath = (v) => v.customThumb || bunnyThumb(v) || `videos/${v.cat}/${v.file}.jpg`;
+  const mediaSrc = (v) => v.src ? `videos/${v.cat}/${v.src}` : `videos/${v.cat}/${v.file}.mp4`;
+  const isImagePath = (p) => /\.(jpe?g|png|webp|gif|avif|svg)$/i.test(p || "");
+  const isImageItem = (v) => !!(v && v.src) && isImagePath(v.src);
+  const isAutoplayItem = (v) => !!(v && v.autoplay) && !isImageItem(v);
 
   const PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   const EXPAND_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const ARROW_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const PREV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const NEXT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  /* ========================================================================
-     VIDEO CARD
-     variant: "v" (vertical 9:16) | "h" (horizontal 16:9)
-     ======================================================================== */
-  function makeCard(v, variant) {
+  const BLACK_INTRO_IDS = new Set(["cor_4", "showreel_v1", "edu_27"]);
+  let lenis = null;
+
+  function scrollToY(y, duration = 1.1) {
+    if (lenis) {
+      lenis.scrollTo(y, {
+        duration,
+        easing: (t) => 1 - Math.pow(1 - t, 4)
+      });
+    } else {
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+  }
+
+  function el(tag, cls, html) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (html != null) node.innerHTML = html;
+    return node;
+  }
+
+  /* ---- Drag-to-scroll helper for horizontal sliders ---- */
+  function wireDragScroll(track) {
+    if (!track) return;
+    let down = false, startX = 0, startScroll = 0, dragged = false;
+    track.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      down = true;
+      dragged = false;
+      startX = e.clientX;
+      startScroll = track.scrollLeft;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) dragged = true;
+      if (dragged) track.scrollLeft = startScroll - dx;
+    });
+    const stopDrag = () => {
+      if (!down) return;
+      down = false;
+      if (dragged) {
+        const block = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+        track.addEventListener("click", block, { capture: true, once: true });
+        setTimeout(() => track.removeEventListener("click", block, { capture: true }), 0);
+      }
+    };
+    window.addEventListener("pointerup", stopDrag);
+    window.addEventListener("pointercancel", stopDrag);
+  }
+
+  /* ---- Lazy Autoplay Observer for muted background/card loops ---- */
+  const autoplayObserver = ("IntersectionObserver" in window)
+    ? new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const vid = en.target;
+        if (en.isIntersecting) {
+          if (!vid.getAttribute("src") && vid.dataset.src) vid.src = vid.dataset.src;
+          const p = vid.play();
+          if (p) p.catch(() => {});
+        } else {
+          vid.pause();
+        }
+      });
+    }, { threshold: 0.05, rootMargin: "220px 0px" })
+    : null;
+
+  function attachLazyVideo(vid, src, startAtSec = 0, loopEndSec = 0) {
+    vid.muted = true;
+    vid.loop = true;
+    vid.playsInline = true;
+    vid.preload = "none";
+    vid.setAttribute("muted", "");
+    vid.setAttribute("playsinline", "");
+    vid.setAttribute("webkit-playsinline", "");
+
+    if (startAtSec > 0) {
+      vid.addEventListener("loadedmetadata", () => {
+        try {
+          if (vid.duration && vid.duration > startAtSec + 1) vid.currentTime = startAtSec;
+        } catch (e) {}
+      }, { once: true });
+    }
+
+    if (loopEndSec > 0) {
+      vid.addEventListener("timeupdate", () => {
+        if (vid.currentTime >= loopEndSec) {
+          vid.currentTime = startAtSec || 0;
+        }
+      });
+    }
+
+    if (autoplayObserver) {
+      vid.dataset.src = src;
+      autoplayObserver.observe(vid);
+    } else {
+      vid.src = src;
+      const p = vid.play();
+      if (p) p.catch(() => {});
+    }
+  }
+
+  function makePosterImg(v, cls = "poster") {
+    const img = new Image();
+    img.className = cls;
+    img.loading = "lazy";
+    img.alt = v.title || "";
+    img.onerror = () => {
+      const fallback = bunnyThumb(v);
+      if (fallback && img.src !== fallback) {
+        img.src = fallback;
+      } else {
+        img.style.opacity = "0";
+      }
+    };
+    img.src = posterPath(v);
+    return img;
+  }
+
+  /* ==========================================================================
+     THEME TOGGLE (Light default, optional Dark toggle)
+     ========================================================================== */
+  function wireThemeToggle() {
+    const btn = document.getElementById("theme-toggle");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+    });
+  }
+
+  /* ==========================================================================
+     TEXT ANIMATIONS (from v2: Split-Word Masked Reveal + Split-Char Hover Roll)
+     ========================================================================== */
+  function initTextAnimations() {
+    document.querySelectorAll("[data-char-roll]").forEach((host) => {
+      const text = host.dataset.charRoll || host.textContent || "";
+      const isWhite = host.dataset.charRollWhite === "true";
+      const wrap = el("span", `char-roll ${isWhite ? "char-roll--white" : ""}`);
+      wrap.setAttribute("aria-label", text);
+      Array.from(text).forEach((ch, idx) => {
+        const span = el("span", "char-roll__c");
+        span.setAttribute("aria-hidden", "true");
+        span.style.setProperty("--c", idx);
+        span.textContent = ch === " " ? "\u00A0" : ch;
+        wrap.appendChild(span);
+      });
+      host.textContent = "";
+      host.appendChild(wrap);
+    });
+
+    const revealHosts = Array.from(document.querySelectorAll("[data-split-reveal]"));
+    revealHosts.forEach((host) => {
+      const textNodes = host.querySelectorAll("[data-split-text]");
+      let wordIndex = 0;
+      textNodes.forEach((node) => {
+        const raw = (node.textContent || "").trim();
+        if (!raw) return;
+        const words = raw.split(/\s+/);
+        node.textContent = "";
+        words.forEach((word, i) => {
+          const mask = el("span", "split-word-mask");
+          const inner = el("span", "split-word");
+          inner.style.setProperty("--w", wordIndex++);
+          inner.textContent = word;
+          mask.appendChild(inner);
+          node.appendChild(mask);
+          if (i < words.length - 1) node.appendChild(document.createTextNode(" "));
+        });
+      });
+
+      if (host.dataset.splitReveal === "immediate") {
+        requestAnimationFrame(() => requestAnimationFrame(() => host.classList.add("is-revealed")));
+      }
+    });
+
+    const scrollSplits = revealHosts.filter(h => h.dataset.splitReveal !== "immediate");
+    if ("IntersectionObserver" in window && scrollSplits.length) {
+      const so = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add("is-revealed");
+            so.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.05, rootMargin: "0px 0px -24px 0px" });
+      scrollSplits.forEach(h => so.observe(h));
+    } else {
+      scrollSplits.forEach(h => h.classList.add("is-revealed"));
+    }
+  }
+
+  /* ==========================================================================
+     MODAL / LIGHTBOX (from v2)
+     ========================================================================== */
+  const modal = document.getElementById("modal");
+  const modalDialog = document.getElementById("modal-dialog");
+  const modalStage = document.getElementById("modal-stage");
+  let lastFocus = null;
+
+  function isHorizontal(v, forcedVariant) {
+    if (forcedVariant === "h") return true;
+    if (forcedVariant === "v") return false;
+    if (v && v.horizontal != null) return !!v.horizontal;
+    if (v && (v.file === "showreel_v1" || v.cat === "showreel" || /showreel/i.test(v.title || ""))) return true;
+    return false;
+  }
+
+  function openModal(v, forcedVariant) {
+    if (!v || !modal || !modalStage) return;
+    lastFocus = document.activeElement;
+    const vertical = !isHorizontal(v, forcedVariant);
+    modalDialog.classList.toggle("modal__dialog--vertical", vertical);
+    modalStage.innerHTML = "";
+
+    if (v.bunny) {
+      const bId = getBunnyId(v.bunny);
+      const embedSrc = v.bunny.includes("player.mediadelivery.net")
+        ? v.bunny
+        : `https://player.mediadelivery.net/play/680325/${bId}`;
+      const sep = embedSrc.includes("?") ? "&" : "?";
+      const iframe = document.createElement("iframe");
+      iframe.src = `${embedSrc}${sep}autoplay=true`;
+      iframe.allow = "accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;";
+      iframe.allowFullscreen = true;
+      iframe.setAttribute("frameborder", "0");
+      modalStage.appendChild(iframe);
+    } else if (isImageItem(v)) {
+      const img = el("img");
+      img.src = mediaSrc(v);
+      img.alt = v.title || "";
+      modalStage.appendChild(img);
+    } else {
+      const vid = el("video");
+      vid.controls = true;
+      vid.autoplay = true;
+      vid.playsInline = true;
+      vid.poster = posterPath(v);
+      vid.src = mediaSrc(v);
+      modalStage.appendChild(vid);
+    }
+
+    const titleEl = document.getElementById("modal-title");
+    const clientEl = document.getElementById("modal-client");
+    const igEl = document.getElementById("modal-ig");
+    if (titleEl) titleEl.textContent = v.title || "";
+    if (clientEl) clientEl.textContent = v.client || CAT_LABEL[v.cat] || "";
+    if (igEl) {
+      if (v.instagram) {
+        igEl.href = v.instagram;
+        igEl.hidden = false;
+      } else {
+        igEl.hidden = true;
+      }
+    }
+
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    if (lenis) lenis.stop();
+    const closeBtn = modal.querySelector(".modal__close");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeModal() {
+    if (!modal || !modal.classList.contains("is-open")) return;
+    modalStage.innerHTML = "";
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if (lenis) lenis.start();
+    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+  }
+
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target.closest("[data-close]")) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+  }
+
+  /* ==========================================================================
+     CLASSIC CARD (.mcard — main Bento & Mobile Case Studies)
+     ========================================================================== */
+  function makeClassicCard(v, variant = "v") {
     if (!v) return null;
     const isImg = isImageItem(v);
-    const card = el("article", `vcard vcard--${variant}`);
+    const card = el("article", `mcard mcard--${variant}`);
     card.setAttribute("tabindex", "0");
     card.setAttribute("role", "button");
     card.setAttribute("aria-label", `${isImg ? "Enlarge" : "Play"}: ${v.title}`);
     card.dataset.cat = v.cat;
     card.dataset.file = v.file;
+    card.dataset.cursor = "Watch edit";
 
-    const media = el("div", "vcard__media");
+    const media = el("div", "mcard__media");
     const phClass = variant === "h" ? "ph ph--16x9" : "ph ph--9x16";
     const ph = el("div", phClass, '<div class="ph__grain"></div>' +
       `<span class="ph__tag">${variant === "h" ? "16:9" : "9:16"} · ${(CAT_LABEL[v.cat] || v.cat)}</span>`);
     media.appendChild(ph);
+    media.appendChild(el("span", "mcard__badge", CAT_LABEL[v.cat] || v.cat));
+    media.appendChild(el("button", "mcard__corner", isImg ? EXPAND_SVG : PLAY_SVG));
 
-    // category badge
-    media.appendChild(el("span", "vcard__badge", CAT_LABEL[v.cat] || v.cat));
-    // corner affordance: play (video) or enlarge (image/gif)
-    media.appendChild(el("button", "vcard__corner", isImg ? EXPAND_SVG : PLAY_SVG));
-
-    // Load the real media over the placeholder (only when files exist).
-    // Image/GIF items show the image itself (a GIF animates); videos show a poster.
     if (READY) {
-      const img = new Image();
-      img.className = "poster";
-      img.loading = "lazy";
-      img.alt = v.title;
+      const img = makePosterImg(v, "poster");
       media.insertBefore(img, ph.nextSibling);
+    }
 
-      if (isImg) {
-        // Image/GIF item: show the file itself; no first-frame fallback.
-        img.onerror = () => { img.style.display = "none"; };
-        img.src = mediaSrc(v);
-      } else {
-        // Video item: try the local poster .jpg; if missing, try Bunny thumbnail,
-        // then decode the video's first frame using the Bunny MP4 stream.
-        img.onerror = () => {
-          const bThumb = bunnyThumb(v);
-          const bMp4 = v.bunny ? `https://${BUNNY_CDN}/${getBunnyId(v.bunny)}/play_720p.mp4` : mediaSrc(v);
-
-          if (bThumb) {
-            img.onerror = () => {
-              img.style.display = "none";
-              captureFirstFrame(bMp4, (url) => {
-                img.onerror = null; img.style.display = ""; img.src = url;
-              });
-            };
-            img.src = bThumb;
-          } else {
-            img.style.display = "none";
-            captureFirstFrame(bMp4, (url) => {
-              img.onerror = null; img.style.display = ""; img.src = url;
-            });
-          }
-        };
-        img.src = posterPath(v);
-      }
+    if (READY && isAutoplayItem(v)) {
+      media.appendChild(el("span", "mcard__live", "● LIVE"));
+      const avid = el("video", "vid");
+      avid.poster = posterPath(v);
+      avid.addEventListener("playing", () => avid.classList.add("is-playing"));
+      avid.addEventListener("error", () => avid.remove());
+      media.appendChild(avid);
+      attachLazyVideo(avid, bunnyMp4(v, "480p") || mediaSrc(v), BLACK_INTRO_IDS.has(v.file) ? 2.2 : 0);
+    } else if (supportsHover && READY && !isImg) {
+      let prevVid = null;
+      card.addEventListener("mouseenter", () => {
+        if (!prevVid) {
+          prevVid = el("video", "vid");
+          prevVid.muted = true;
+          prevVid.loop = true;
+          prevVid.playsInline = true;
+          prevVid.preload = "auto";
+          prevVid.setAttribute("muted", "");
+          prevVid.setAttribute("playsinline", "");
+          prevVid.addEventListener("playing", () => prevVid.classList.add("is-playing"));
+          prevVid.addEventListener("error", () => { prevVid && prevVid.remove(); prevVid = null; });
+          prevVid.src = bunnyMp4(v, "480p") || mediaSrc(v);
+          media.appendChild(prevVid);
+        } else {
+          prevVid.classList.add("is-playing");
+        }
+        const p = prevVid && prevVid.play();
+        if (p) p.catch(() => {});
+      });
+      card.addEventListener("mouseleave", () => {
+        if (prevVid) {
+          prevVid.pause();
+          prevVid.classList.remove("is-playing");
+        }
+      });
     }
 
     card.appendChild(media);
 
-    // Autoplay items (compilations / highlight reels): loop muted right in the
-    // card, paused when off-screen. A small "tag" marks them; click still opens
-    // the full video with sound in the lightbox.
-    if (READY && isAutoplayItem(v)) {
-      media.appendChild(el("span", "vcard__live", "● LIVE"));
-      const bPrev = bunnyPreview(v);
-
-      const avid = el("video", "vid");
-      avid.muted = true; avid.loop = true; avid.playsInline = true;
-      avid.setAttribute("muted", "");
-      avid.setAttribute("playsinline", "");
-      avid.setAttribute("webkit-playsinline", "");
-      avid.poster = v.customThumb || bunnyThumb(v) || posterPath(v);
-      avid.addEventListener("playing", () => avid.classList.add("is-playing"));
-      avid.addEventListener("error", () => {
-        if (bPrev && avid.src.includes("720p")) {
-          avid.src = `https://${BUNNY_CDN}/${getBunnyId(v.bunny)}/play_480p.mp4`;
-        } else {
-          avid.remove();
-        }
-      });
-      media.appendChild(avid);
-      lazySource(avid, bPrev || mediaSrc(v));
-    }
-
-    // text strip (vertical cards keep a little room for it — see CSS)
-    const meta = el("div", "vcard__meta");
-    meta.appendChild(el("h3", "vcard__title", v.title));
-    if (v.client) meta.appendChild(el("p", "vcard__client", v.client));
+    const meta = el("div", "mcard__meta");
+    meta.appendChild(el("h3", "mcard__title", v.title));
+    if (v.client) meta.appendChild(el("p", "mcard__client", v.client));
     card.appendChild(meta);
 
-    // hover preview (desktop only, VIDEO items only) — attempts the .mp4, stays on poster if missing
-    // Autoplay items already loop on their own, so they skip the hover handler.
-    if (supportsHover && READY && !isImg && !isAutoplayItem(v)) {
-      const bPrev = bunnyPreview(v);
-      let previewEl = null;
-      card.addEventListener("mouseenter", () => {
-        if (!previewEl) {
-          previewEl = el("video", "vid");
-          previewEl.muted = true; previewEl.loop = true; previewEl.playsInline = true; previewEl.preload = "auto";
-          previewEl.setAttribute("muted", "");
-          previewEl.setAttribute("playsinline", "");
-          previewEl.setAttribute("webkit-playsinline", "");
-          previewEl.addEventListener("playing", () => previewEl.classList.add("is-playing"));
-          previewEl.addEventListener("error", () => {
-            if (bPrev && previewEl.src.includes("720p")) {
-              previewEl.src = `https://${BUNNY_CDN}/${getBunnyId(v.bunny)}/play_480p.mp4`;
-            } else {
-              previewEl && previewEl.remove(); previewEl = null;
-            }
-          });
-          previewEl.src = bPrev || mediaSrc(v);
-          media.appendChild(previewEl);
-        } else {
-          previewEl.classList.add("is-playing");
-        }
-        const p = previewEl && previewEl.play(); if (p) p.catch(() => { });
-      });
-      card.addEventListener("mouseleave", () => {
-        if (previewEl) {
-          previewEl.pause();
-          previewEl.classList.remove("is-playing");
-        }
-      });
-    }
-
-    // click / keyboard → modal
     const open = () => openModal(v, variant);
     card.addEventListener("click", open);
-    card.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        open();
+      }
     });
-
     return card;
   }
 
-  /* ========================================================================
-     HERO CAROUSEL
-     ======================================================================== */
+  /* ==========================================================================
+     EDITORIAL BORDERLESS CARD (.vcard — v2 Desktop Featured Projects & Archive)
+     ========================================================================== */
+  function makeVideoCard(v, variant = "v", styleMode = "overlay") {
+    if (!v) return null;
+    const card = el("article", `vcard vcard--${variant} vcard--${styleMode}`);
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", `Play ${v.title}`);
+    card.dataset.cat = v.cat;
+    card.dataset.file = v.file;
+    card.dataset.cursor = "Watch edit";
+
+    const media = el("div", "vcard__media");
+    media.appendChild(makePosterImg(v));
+    media.appendChild(el("span", "vcard__play", PLAY_SVG));
+
+    if (READY && (v.autoplay || BLACK_INTRO_IDS.has(v.file)) && !isImageItem(v)) {
+      const avid = el("video", "vid");
+      avid.poster = posterPath(v);
+      avid.addEventListener("playing", () => avid.classList.add("is-playing"));
+      avid.addEventListener("error", () => avid.remove());
+      media.appendChild(avid);
+      attachLazyVideo(avid, bunnyMp4(v, "480p") || mediaSrc(v), BLACK_INTRO_IDS.has(v.file) ? 2.2 : 0);
+    } else if (supportsHover && READY && !isImageItem(v)) {
+      let prevVid = null;
+      card.addEventListener("mouseenter", () => {
+        if (!prevVid) {
+          prevVid = el("video", "vid");
+          prevVid.muted = true;
+          prevVid.loop = true;
+          prevVid.playsInline = true;
+          prevVid.preload = "auto";
+          prevVid.setAttribute("muted", "");
+          prevVid.setAttribute("playsinline", "");
+          prevVid.addEventListener("playing", () => prevVid.classList.add("is-playing"));
+          prevVid.addEventListener("error", () => { prevVid && prevVid.remove(); prevVid = null; });
+          prevVid.src = bunnyMp4(v, "480p") || mediaSrc(v);
+          media.appendChild(prevVid);
+        } else {
+          prevVid.classList.add("is-playing");
+        }
+        const p = prevVid && prevVid.play();
+        if (p) p.catch(() => {});
+      });
+      card.addEventListener("mouseleave", () => {
+        if (prevVid) {
+          prevVid.pause();
+          prevVid.classList.remove("is-playing");
+        }
+      });
+    }
+
+    const meta = el("div", "vcard__meta");
+    const cleanTitle = (v.title || "").replace(/^(VRSS|Alex|SCM|Fiona|Bionic Rocket Woman)\s*-\s*/i, "").replace(/^Short video\s*-\s*/i, "");
+    meta.appendChild(el("h3", "vcard__title", cleanTitle));
+    if (v.client) meta.appendChild(el("span", "vcard__client", v.client));
+
+    if (styleMode === "overlay") {
+      media.appendChild(meta);
+      card.appendChild(media);
+    } else {
+      card.appendChild(media);
+      card.appendChild(meta);
+    }
+
+    const open = () => openModal(v, variant);
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        open();
+      }
+    });
+    return card;
+  }
+
+  /* ==========================================================================
+     1. HERO CAROUSEL (from main)
+     ========================================================================== */
   function renderHeroCarousel() {
     const track = document.getElementById("hero-carousel-track");
     if (!track) return;
 
-    // 5 vertical videos — target niche first (educational / authority content)
     const carouselIds = ["ed_34", "ed_30", "ed_33", "ed_32"];
     const videos = carouselIds.map(id => byFile[id]).filter(Boolean);
     if (!videos.length) return;
@@ -256,31 +500,21 @@
     const group1 = el("div", "hero-carousel__group");
     const group2 = el("div", "hero-carousel__group");
 
-    videos.forEach(v => {
+    videos.forEach((v) => {
       const makeItem = () => {
         const item = el("div", "hero-carousel__item");
-        // Small cards → 480p is plenty (half the bytes of 720p).
-        const bPrev = v.bunny ? `https://${BUNNY_CDN}/${getBunnyId(v.bunny)}/play_480p.mp4` : null;
-        const vsrc = bPrev || mediaSrc(v);
-
+        const vsrc = bunnyMp4(v, "480p") || mediaSrc(v);
         const vid = el("video");
-        vid.muted = true; vid.loop = true; vid.playsInline = true;
-        vid.setAttribute("muted", "");
-        vid.setAttribute("playsinline", "");
-        vid.setAttribute("webkit-playsinline", "");
-        vid.poster = v.customThumb || bunnyThumb(v) || posterPath(v);
-
+        vid.poster = posterPath(v);
         vid.addEventListener("error", () => {
-          if (bPrev && vid.src.includes("480p")) {
-            vid.src = `https://${BUNNY_CDN}/${getBunnyId(v.bunny)}/play_720p.mp4`;
+          if (v.bunny && vid.src.includes("480p")) {
+            vid.src = bunnyMp4(v, "720p");
           }
         });
-
         item.appendChild(vid);
-        lazySource(vid, vsrc);
+        attachLazyVideo(vid, vsrc, 0);
         return item;
       };
-
       group1.appendChild(makeItem());
       group2.appendChild(makeItem());
     });
@@ -289,12 +523,9 @@
     track.appendChild(group2);
   }
 
-  /* ========================================================================
-     HIGHLIGHTED WORK (bento)
-     Row 1 (top)    : big 16:9 horizontal (left) + 2 verticals (right)
-     Row 2 (middle) : 3 vertical cards, equal columns
-     Row 3 (bottom) : 2 verticals (left) + big 16:9 horizontal (right)
-     ======================================================================== */
+  /* ==========================================================================
+     2. HIGHLIGHTED WORK — BENTO (from main)
+     ========================================================================== */
   function renderBento() {
     const root = document.getElementById("bento");
     if (!root) return;
@@ -302,92 +533,252 @@
     const big = byFile[L.bigCard];
     const verticals = (L.verticalCards || []).map(f => byFile[f]).filter(Boolean);
 
-    if ((L.verticalCards || []).length > 7) {
-      console.warn(`[bento] ${L.verticalCards.length} verticalCards provided; only the first 7 fit the 3-row layout — extras ignored.`);
-    }
-
-    // ROW 1: big 16:9 horizontal (left) + two vertical cards (right)
     const top = el("div", "bento__top");
-    if (big) top.appendChild(makeCard(big, "h"));
+    if (big) top.appendChild(makeClassicCard(big, "h"));
     const topRight = el("div", "bento__topright");
-    verticals.slice(0, 2).forEach(v => topRight.appendChild(makeCard(v, "v")));
+    verticals.slice(0, 2).forEach(v => topRight.appendChild(makeClassicCard(v, "v")));
     top.appendChild(topRight);
     root.appendChild(top);
 
-    // ROW 2: three vertical cards (middle)
     const bottom = el("div", "bento__bottom");
-    verticals.slice(2, 5).forEach(v => bottom.appendChild(makeCard(v, "v")));
+    verticals.slice(2, 5).forEach(v => bottom.appendChild(makeClassicCard(v, "v")));
     root.appendChild(bottom);
 
-    // ROW 3: two vertical cards (left) + big 16:9 horizontal (right)
     const bottomBig = byFile[L.bottomBigCard || L.bigCard2] || byFile["cor_4"];
     if (bottomBig || verticals.length > 5) {
       const row3 = el("div", "bento__row3");
       const row3Left = el("div", "bento__row3left");
-      verticals.slice(5, 7).forEach(v => row3Left.appendChild(makeCard(v, "v")));
+      verticals.slice(5, 7).forEach(v => row3Left.appendChild(makeClassicCard(v, "v")));
       row3.appendChild(row3Left);
-      if (bottomBig) row3.appendChild(makeCard(bottomBig, "h"));
+      if (bottomBig) row3.appendChild(makeClassicCard(bottomBig, "h"));
       root.appendChild(row3);
     }
   }
 
-  /* ========================================================================
-     WORK BY CATEGORY (filterable gallery)
-     ======================================================================== */
-  function renderGallery() {
-    const grid = document.getElementById("gallery-grid");
-    if (!grid) return;
-    DATA.VIDEOS
-      .filter(v => v.cat !== "showreel")
-      .forEach(v => grid.appendChild(makeCard(v, v.horizontal ? "h" : "v")));
+  /* ==========================================================================
+     3A. DESKTOP FEATURED PROJECTS (from v2) + STICKY SCROLL-SPY
+     ========================================================================== */
+  function buildCaseSlider(container, ids, label = "project") {
+    if (!container) return;
+    const items = ids.map(id => byFile[id]).filter(Boolean);
+    if (!items.length) return;
 
-    const filters = document.querySelectorAll("#filters .filter");
-    filters.forEach(btn => {
-      btn.addEventListener("click", () => {
-        filters.forEach(b => { b.classList.remove("is-active"); b.setAttribute("aria-selected", "false"); });
-        btn.classList.add("is-active");
-        btn.setAttribute("aria-selected", "true");
-        const cat = btn.dataset.cat;
-        grid.querySelectorAll(".vcard").forEach(card => {
-          const show = cat === "all" || card.dataset.cat === cat;
-          card.classList.toggle("is-hidden", !show);
-          if (show) { card.style.animation = "none"; void card.offsetWidth; card.style.animation = ""; }
+    const wrap = el("div", "case-slider-stage");
+    const track = el("div", "case-slider__track");
+    items.forEach((v) => {
+      const card = makeVideoCard(v, "v", "bare");
+      if (card) track.appendChild(card);
+    });
+    wrap.appendChild(track);
+
+    const bar = el("div", "case-slider__bar");
+    const btns = el("div", "case-slider__btns");
+    const prev = el("button", "sq-arrow", PREV_SVG);
+    prev.type = "button";
+    prev.setAttribute("aria-label", `Previous ${label} reel`);
+    const next = el("button", "sq-arrow", NEXT_SVG);
+    next.type = "button";
+    next.setAttribute("aria-label", `Next ${label} reel`);
+    btns.appendChild(prev);
+    btns.appendChild(next);
+
+    const prog = el("div", "case-slider__progress");
+    const fill = el("div", "case-slider__fill");
+    prog.appendChild(fill);
+
+    bar.appendChild(btns);
+    bar.appendChild(prog);
+    wrap.appendChild(bar);
+    container.appendChild(wrap);
+
+    wireDragScroll(track);
+
+    const update = () => {
+      const max = Math.max(0, track.scrollWidth - track.clientWidth);
+      prev.disabled = track.scrollLeft <= 4;
+      next.disabled = max <= 4 || track.scrollLeft >= max - 4;
+      if (max <= 4) {
+        fill.style.width = "100%";
+        fill.style.transform = "translateX(0)";
+      } else {
+        const ratio = Math.max(0.2, track.clientWidth / track.scrollWidth);
+        const pct = ratio * 100;
+        const p = track.scrollLeft / max;
+        fill.style.width = `${pct}%`;
+        fill.style.transform = `translateX(${((100 - pct) * p / pct) * 100}%)`;
+      }
+    };
+
+    const step = (dir) => {
+      const card = track.querySelector(".vcard");
+      const delta = card ? (card.getBoundingClientRect().width + 14) : 260;
+      track.scrollBy({ left: dir * delta, behavior: "smooth" });
+    };
+
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    track.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    requestAnimationFrame(update);
+  }
+
+  function renderFeaturedProjects() {
+    // 01: VRSS Horizontal 3-Up Borderless Slider
+    const vrssStage = document.getElementById("stage-vrss");
+    const vrssPool = [
+      ...(CASES.vrss || []),
+      "edu_2", "ent_14", "ent_19", "ent_24", "ed_27"
+    ].filter((id, i, arr) => arr.indexOf(id) === i && byFile[id]);
+    if (vrssStage) buildCaseSlider(vrssStage, vrssPool, "VRSS");
+
+    // 02: Tadwin 16:9 Cinema Frame
+    const tadwinStage = document.getElementById("stage-tadwin");
+    const tadwinVid = byFile["cor_4"];
+    if (tadwinStage && tadwinVid) {
+      const frame = el("div", "cinema-stage");
+      frame.setAttribute("tabindex", "0");
+      frame.setAttribute("role", "button");
+      frame.setAttribute("aria-label", `Play ${tadwinVid.title}`);
+      frame.dataset.cursor = "Play explainer";
+      frame.appendChild(makePosterImg(tadwinVid, ""));
+      if (READY) {
+        const liveVid = el("video");
+        liveVid.poster = posterPath(tadwinVid);
+        attachLazyVideo(liveVid, bunnyMp4(tadwinVid, "720p") || mediaSrc(tadwinVid), 2.8);
+        frame.appendChild(liveVid);
+      }
+      frame.appendChild(el("span", "cinema-stage__play", PLAY_SVG));
+
+      const open = () => openModal(tadwinVid, "h");
+      frame.addEventListener("click", open);
+      frame.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      });
+      tadwinStage.appendChild(frame);
+    }
+
+    // 03: Humain Rapide 3-Up Vertical Strip
+    const humainStage = document.getElementById("stage-humain");
+    if (humainStage) {
+      (CASES.humain || ["ed_30", "ed_32", "ed_31"]).forEach((id) => {
+        const v = byFile[id];
+        if (v) humainStage.appendChild(makeVideoCard(v, "v", "bare"));
+      });
+    }
+
+    // 04: Bionic Rocket Woman 2-Up Vertical Showcase
+    const fionaStage = document.getElementById("stage-fiona");
+    if (fionaStage) {
+      (CASES.fiona || ["ed_33", "ed_35"]).forEach((id) => {
+        const v = byFile[id];
+        if (v) fionaStage.appendChild(makeVideoCard(v, "v", "bare"));
+      });
+    }
+
+    // 05: SCM Asymmetric 16:9 + Dual 9:16 Split
+    const scmStage = document.getElementById("stage-scm");
+    if (scmStage) {
+      const tokens = CASES.scm || ["cor_1:h", "cor_2", "cor_3"];
+      const mainTok = tokens[0] ? tokens[0].split(":")[0] : "cor_1";
+      const sideToks = tokens.slice(1, 3).map(t => t.split(":")[0]);
+      if (byFile[mainTok]) scmStage.appendChild(makeVideoCard(byFile[mainTok], "h", "bare"));
+      const side = el("div", "mixed-stage__side");
+      sideToks.forEach((id) => {
+        if (byFile[id]) side.appendChild(makeVideoCard(byFile[id], "v", "bare"));
+      });
+      scmStage.appendChild(side);
+    }
+
+    // 06: Alex Horizontal 3-Up Borderless Slider
+    const alexStage = document.getElementById("stage-alex");
+    if (alexStage) buildCaseSlider(alexStage, CASES.alex || [], "Alex");
+
+    // Sticky Scroll-Spy + Continuous Scroll-Scrubbed Focus & Parallax (Desktop > 960px)
+    const projectCards = Array.from(document.querySelectorAll(".project-card[data-project]"));
+    const metaPanels = Array.from(document.querySelectorAll(".project-meta[data-project-meta]"));
+    const navBtns = Array.from(document.querySelectorAll(".projects__nav-btn[data-jump]"));
+
+    if (projectCards.length && metaPanels.length) {
+      const setActive = (key) => {
+        projectCards.forEach(c => c.classList.toggle("is-active", c.dataset.project === key));
+        metaPanels.forEach(m => m.classList.toggle("is-active", m.dataset.projectMeta === key));
+        navBtns.forEach(b => b.classList.toggle("is-active", b.dataset.jump === key));
+      };
+
+      navBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(`proj-${btn.dataset.jump}`);
+          if (target) {
+            setActive(btn.dataset.jump);
+            const top = target.getBoundingClientRect().top + window.scrollY - Math.max(96, (window.innerHeight - target.offsetHeight) * 0.45);
+            scrollToY(top, 1.05);
+          }
         });
       });
-    });
+
+      const updateProjectScrollEffects = () => {
+        if (window.innerWidth <= 960) return;
+        const vh = window.innerHeight;
+        const focusY = vh * 0.48;
+        let best = projectCards[0];
+        let bestDist = Infinity;
+
+        projectCards.forEach((card) => {
+          const r = card.getBoundingClientRect();
+          const center = r.top + r.height * 0.5;
+          const signed = center - focusY;
+          const dist = Math.abs(signed);
+
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = card;
+          }
+
+          const norm = Math.max(0, Math.min(1, 1 - dist / (vh * 0.62)));
+          const eased = norm * norm * (3 - 2 * norm);
+          const py = Math.max(-18, Math.min(22, (signed / vh) * 32));
+          card.style.setProperty("--focus", eased.toFixed(3));
+          card.style.setProperty("--py", `${py.toFixed(1)}px`);
+        });
+
+        if (best) setActive(best.dataset.project);
+      };
+
+      let raf = 0;
+      const onScroll = () => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          updateProjectScrollEffects();
+        });
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      window.__updateProjectScrollEffects = updateProjectScrollEffects;
+      updateProjectScrollEffects();
+    }
   }
 
-  /* ========================================================================
-     VRSS CASE STUDY videos
-     ======================================================================== */
-  function renderCaseVideos() {
-    const sections = document.querySelectorAll(".case__videos");
-    if (!sections.length) return;
-    sections.forEach(root => {
-      // Resolution order:
-      //  1. data-case="vrss|alex|scm"  → CASE_STUDIES[key]  (managed from the admin)
-      //  2. data-files="id, id, id"     → inline list (legacy)
-      //  3. otherwise                   → VRSS_VIDEOS  (legacy default)
-      const CASES = DATA.CASE_STUDIES || {};
-      const files = root.dataset.case
-        ? (CASES[root.dataset.case] || [])
-        : root.dataset.files
-          ? root.dataset.files.split(",").map(s => s.trim()).filter(Boolean)
-          : (DATA.VRSS_VIDEOS || []);
-      // Each token is "id" (vertical) or "id:h" / "id:v" to force orientation.
-      files.forEach(tok => {
+  /* ==========================================================================
+     3B. MOBILE CASE STUDIES (from main, visible <= 960px)
+     ========================================================================== */
+  function renderMobileCaseStudies() {
+    const sections = document.querySelectorAll(".cases-mobile .case__videos");
+    sections.forEach((root) => {
+      const key = root.dataset.case;
+      const limit = root.dataset.limit ? parseInt(root.dataset.limit, 10) : 0;
+      let files = key ? (CASES[key] || []) : [];
+      if (limit > 0) files = files.slice(0, limit);
+
+      files.forEach((tok) => {
         const [id, variant] = tok.split(":").map(s => s.trim());
         const v = byFile[id];
-        if (v) root.appendChild(makeCard(v, variant === "h" ? "h" : "v"));
+        if (v) root.appendChild(makeClassicCard(v, variant === "h" ? "h" : "v"));
       });
     });
-  }
 
-  /* ========================================================================
-     CASE CAROUSEL (horizontal scrollable gallery with arrows, progress & drag)
-     ======================================================================== */
-  function wireCaseCarousels() {
-    document.querySelectorAll(".case-carousel").forEach(wrapper => {
+    // Wire mobile Alex horizontal carousel
+    document.querySelectorAll(".cases-mobile .case-carousel").forEach((wrapper) => {
       const key = wrapper.dataset.carousel;
       const track = wrapper.querySelector(".case__videos--gallery");
       if (!track) return;
@@ -396,536 +787,677 @@
       const prevBtn = controls && controls.querySelector('[data-dir="-1"]');
       const nextBtn = controls && controls.querySelector('[data-dir="1"]');
       const countEl = controls && controls.querySelector(".case-carousel__count");
-      const progressWrap = wrapper.querySelector(".case-carousel__progress");
       const progressBar = wrapper.querySelector(".case-carousel__bar");
 
       const update = () => {
-        const cards = track.querySelectorAll(".vcard");
+        const cards = track.querySelectorAll(".mcard");
         const total = cards.length;
         const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
         const scrollLeft = track.scrollLeft;
-        const atStart = scrollLeft <= 2;
-        const atEnd = maxScroll <= 2 || scrollLeft >= maxScroll - 2;
 
-        if (prevBtn) prevBtn.disabled = atStart;
-        if (nextBtn) nextBtn.disabled = atEnd;
-        wrapper.classList.toggle("has-left", !atStart);
-        wrapper.classList.toggle("has-right", !atEnd);
+        if (prevBtn) prevBtn.disabled = scrollLeft <= 2;
+        if (nextBtn) nextBtn.disabled = maxScroll <= 2 || scrollLeft >= maxScroll - 2;
 
-        if (progressWrap && progressBar) {
-          if (maxScroll <= 2) {
-            progressWrap.style.display = "none";
-          } else {
-            progressWrap.style.display = "";
-            const visibleRatio = Math.min(1, track.clientWidth / track.scrollWidth);
-            const barWidthPct = Math.max(14, visibleRatio * 100);
-            const progress = scrollLeft / maxScroll;
-            const travelPct = (100 - barWidthPct) * progress;
-            progressBar.style.width = `${barWidthPct}%`;
-            progressBar.style.transform = `translateX(${(travelPct / barWidthPct) * 100}%)`;
-          }
+        if (progressBar && maxScroll > 2) {
+          const visibleRatio = Math.min(1, track.clientWidth / track.scrollWidth);
+          const barWidthPct = Math.max(14, visibleRatio * 100);
+          const progress = scrollLeft / maxScroll;
+          const travelPct = (100 - barWidthPct) * progress;
+          progressBar.style.width = `${barWidthPct}%`;
+          progressBar.style.transform = `translateX(${(travelPct / barWidthPct) * 100}%)`;
         }
 
-        if (countEl && total > 0) {
-          const card = cards[0];
-          const gap = parseFloat(getComputedStyle(track).gap) || 14;
-          const step = card.getBoundingClientRect().width + gap;
-          const firstIdx = Math.min(total, Math.floor((scrollLeft + step * 0.35) / step) + 1);
-          const visibleCount = Math.max(1, Math.round((track.clientWidth + gap) / step));
-          const lastIdx = Math.min(total, firstIdx + visibleCount - 1);
-          countEl.textContent = `${firstIdx}–${lastIdx} / ${total}`;
+        if (countEl && total > 0 && cards[0]) {
+          const gap = parseFloat(getComputedStyle(track).gap) || 12;
+          const step = cards[0].getBoundingClientRect().width + gap;
+          if (step > 0) {
+            const firstIdx = Math.min(total, Math.floor((scrollLeft + step * 0.35) / step) + 1);
+            const visibleCount = Math.max(1, Math.round((track.clientWidth + gap) / step));
+            const lastIdx = Math.min(total, firstIdx + visibleCount - 1);
+            countEl.textContent = `${firstIdx}–${lastIdx} / ${total}`;
+          }
         }
       };
 
       const stepBy = (dir) => {
-        const card = track.querySelector(".vcard");
-        const gap = parseFloat(getComputedStyle(track).gap) || 14;
-        const cardStep = card ? card.getBoundingClientRect().width + gap : track.clientWidth * 0.75;
-        const visible = Math.max(1, Math.floor(track.clientWidth / cardStep));
-        const delta = Math.max(cardStep, visible * cardStep * 0.75);
+        const card = track.querySelector(".mcard");
+        const delta = card ? (card.getBoundingClientRect().width + 12) * 1.4 : track.clientWidth * 0.75;
         track.scrollBy({ left: dir * delta, behavior: "smooth" });
       };
 
       if (prevBtn) prevBtn.addEventListener("click", () => stepBy(-1));
       if (nextBtn) nextBtn.addEventListener("click", () => stepBy(1));
-
-      // Mouse drag-to-scroll on desktop (keeps normal card clicks working)
-      let isDown = false;
-      let startX = 0;
-      let startScroll = 0;
-      let dragged = false;
-
-      track.addEventListener("pointerdown", (e) => {
-        if (e.pointerType !== "mouse" || e.button !== 0) return;
-        isDown = true;
-        dragged = false;
-        startX = e.clientX;
-        startScroll = track.scrollLeft;
-      });
-
-      window.addEventListener("pointermove", (e) => {
-        if (!isDown) return;
-        const dx = e.clientX - startX;
-        if (!dragged && Math.abs(dx) > 6) {
-          dragged = true;
-          track.classList.add("is-dragging");
-        }
-        if (dragged) {
-          track.scrollLeft = startScroll - dx;
-        }
-      });
-
-      const endDrag = () => {
-        if (!isDown) return;
-        isDown = false;
-        if (dragged) {
-          track.classList.remove("is-dragging");
-          // Suppress the synthetic click right after a drag
-          const blockClick = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
-          track.addEventListener("click", blockClick, { capture: true, once: true });
-          setTimeout(() => track.removeEventListener("click", blockClick, { capture: true }), 0);
-        }
-      };
-      window.addEventListener("pointerup", endDrag);
-      window.addEventListener("pointercancel", endDrag);
-
-      let raf = 0;
-      const onScroll = () => {
-        if (raf) return;
-        raf = requestAnimationFrame(() => { update(); raf = 0; });
-      };
-      track.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
+      wireDragScroll(track);
+      track.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
       requestAnimationFrame(update);
     });
   }
 
-  /* ========================================================================
-     MODAL / LIGHTBOX
-     ======================================================================== */
-  const modal = document.getElementById("modal");
-  const stage = document.getElementById("modal-stage");
-  let lastFocus = null;
-
-  function isHorizontalVideo(v, variant) {
-    if (variant === "h") return true;
-    if (variant === "v") return false;
-    if (v && v.horizontal != null) return !!v.horizontal;
-    if (v && (v.file === "showreel_v1" || v.cat === "showreel" || (v.title && /showreel/i.test(v.title)))) return true;
-    return false;
-  }
-
-  function openModal(v, variant) {
-    const vertical = !isHorizontalVideo(v, variant);
-    if (v.bunny) {
-      openMediaModal({
-        bunny: v.bunny, vertical,
-        title: v.title, client: v.client, instagram: v.instagram
-      });
-    } else if (isImageItem(v)) {
-      openMediaModal({
-        src: mediaSrc(v), image: true, vertical,
-        title: v.title, client: v.client, instagram: v.instagram
-      });
-    } else {
-      openMediaModal({
-        src: mediaSrc(v), poster: posterPath(v), image: false, vertical,
-        title: v.title, client: v.client, instagram: v.instagram
-      });
-    }
-  }
-
-  // Generic opener — plays a Bunny Stream embed, a local video, OR shows an image.
-  function openMediaModal({ src, poster, image, bunny, title, client, instagram, vertical }) {
-    lastFocus = document.activeElement;
-    const dialog = document.querySelector(".modal__dialog");
-    dialog.classList.toggle("modal__dialog--vertical", !!vertical);
-    stage.innerHTML = "";
-
-    const showPlaceholder = () => {
-      stage.innerHTML = "";
-      const ph = el("div", "ph ph--16x9",
-        '<div class="ph__grain"></div>' + `<span class="ph__tag ph__tag--light">PREVIEW · ${title || ""}</span>`);
-      const play = el("div", "reel__play reel__play--lg", PLAY_SVG);
-      play.style.cursor = "default";
-      ph.appendChild(play);
-      stage.appendChild(ph);
-    };
-
-    if (bunny) {
-      // Bunny Stream embed — remote, so it plays regardless of MEDIA_READY.
-      const bId = getBunnyId(bunny);
-      const embedSrc = bunny.includes("player.mediadelivery.net") ? bunny : `https://player.mediadelivery.net/play/680325/${bId}`;
-      const sep = embedSrc.includes("?") ? "&" : "?";
-      const iframe = document.createElement("iframe");
-      iframe.src = embedSrc + sep + "autoplay=true";
-      iframe.loading = "lazy";
-      iframe.allow = "accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;";
-      iframe.allowFullscreen = true;
-      iframe.setAttribute("frameborder", "0");
-      stage.appendChild(iframe);
-    } else if (!READY) {
-      // Placeholder mode — show the enlarged neutral poster, no network request.
-      showPlaceholder();
-    } else if (image) {
-      const img = el("img");
-      img.alt = title || "";
-      img.addEventListener("error", showPlaceholder);
-      img.src = src;
-      stage.appendChild(img);
-    } else {
-      const vid = el("video");
-      vid.controls = true; vid.autoplay = true; vid.playsInline = true; vid.preload = "auto";
-      vid.setAttribute("playsinline", "");
-      vid.setAttribute("webkit-playsinline", "");
-      if (poster) vid.poster = poster;
-      let fellBack = false;
-      vid.addEventListener("error", () => { if (!fellBack) { fellBack = true; showPlaceholder(); } });
-      vid.src = src;
-      stage.appendChild(vid);
-    }
-
-    document.getElementById("modal-title").textContent = title || "";
-    document.getElementById("modal-client").textContent = client || "";
-    const ig = document.getElementById("modal-ig");
-    if (ig) {
-      if (instagram) { ig.href = instagram; ig.hidden = false; } else { ig.hidden = true; }
-    }
-
-    modal.classList.add("is-open");
-    modal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    document.querySelector(".modal__close").focus();
-  }
-
-  function closeModal() {
-    const vid = stage.querySelector("video");
-    if (vid) { vid.pause(); }
-    stage.innerHTML = "";
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    if (lastFocus) lastFocus.focus();
-  }
-
-  modal.addEventListener("click", e => { if (e.target.closest("[data-close]")) closeModal(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal(); });
-
-  /* ========================================================================
-     SHOWREEL (hero teaser + full section)
-     Teaser: muted autoplay loop (placeholder until media exists).
-     Full:   click to play with sound.
-     ======================================================================== */
-  function wireReels() {
-    const showreels = DATA.VIDEOS.filter(v => v.cat === "showreel");
-    const hasShowreel = showreels.length > 0;
-
-    const showreelSection = document.getElementById("showreel");
-    if (showreelSection) {
-      showreelSection.style.display = hasShowreel ? "" : "none";
-    }
-
-    document.querySelectorAll('a[href="#showreel"]').forEach(link => {
-      link.style.display = hasShowreel ? "" : "none";
-    });
-
-    document.querySelectorAll(".reel").forEach(reel => {
-      let path = reel.dataset.reel; // e.g. "showreel/reel_main"
-      const mode = reel.dataset.mode;
-
-      // Update path to the actual showreel if one exists
-      if (mode === "full" && hasShowreel) {
-        path = `showreel/${showreels[0].file}`;
-      }
-      const ph = reel.querySelector(".ph");
-      const src = `videos/${path}.mp4`;
-
-      const tryVideo = (muted) => {
-        const vid = el("video", "vid");
-        vid.muted = muted; vid.loop = mode === "teaser"; vid.playsInline = true;
-        vid.controls = mode === "full"; vid.preload = "auto";
-        if (mode === "teaser") vid.autoplay = true;
-        vid.poster = `videos/${path}.jpg`;
-        vid.addEventListener("playing", () => vid.classList.add("is-playing"));
-        vid.addEventListener("error", () => vid.remove());
-        vid.src = src;
-        ph.appendChild(vid);
-        const p = vid.play(); if (p) p.catch(() => { });
-        return vid;
-      };
-
-      if (mode === "teaser") {
-        // The hero area is driven by HERO_MEDIA (videos.js) — image OR video.
-        const file = (DATA.HERO_MEDIA || "").trim();
-        const soundBtn = reel.querySelector(".reel__sound");
-        const playBtn = reel.querySelector(".reel__play");
-        const tag = reel.querySelector(".ph__tag");
-
-        if (isImagePath(file)) {
-          // ── IMAGE: just display it; strip the player chrome ──
-          if (soundBtn) soundBtn.remove();
-          if (playBtn) playBtn.remove();
-          if (tag) tag.textContent = "SHOWREEL · IMAGE";
-
-          const grain = ph.querySelector(".ph__grain");
-          if (grain) grain.remove();
-
-          if (READY && file) {
-            const img = new Image();
-            img.alt = "Showreel";
-            img.style.width = "100%";
-            img.style.height = "auto";
-            img.style.display = "block";
-
-            img.onload = () => {
-              ph.appendChild(img);
-              ph.style.background = "none";
-              ph.classList.remove("ph--16x9");
-              reel.style.boxShadow = "none";
-            };
-            img.onerror = () => { };
-            img.src = "videos/" + file;
-            reel.style.cursor = "zoom-in";
-            ph.addEventListener("click", () =>
-              openMediaModal({ src: "videos/" + file, image: true, title: "Showreel" }));
-          }
-        } else {
-          // ── VIDEO: muted autoplay teaser + click to play with sound ──
-          const vsrc = file ? "videos/" + file : `videos/${path}.mp4`;
-          const vposter = file ? "videos/" + file.replace(/\.[^.]+$/, ".jpg") : `videos/${path}.jpg`;
+  /* ==========================================================================
+     4. WHAT I DO (from v2, WITHOUT NLE timeline, DESKTOP ONLY)
+     ========================================================================== */
+  function renderServices() {
+    const rows = Array.from(document.querySelectorAll(".service-row"));
+    rows.forEach((row) => {
+      const fanEl = row.querySelector("[data-service-fan]");
+      if (fanEl) {
+        const ids = (fanEl.dataset.serviceFan || "").split(",").map(s => s.trim()).filter(Boolean);
+        ids.map(id => byFile[id]).filter(Boolean).forEach((v) => {
+          const fc = el("span", "service-fan-card");
+          fc.dataset.cursor = "Watch reel";
+          fc.appendChild(makePosterImg(v, ""));
           if (READY) {
-            const vid = el("video", "vid");
-            vid.muted = true; vid.loop = true; vid.playsInline = true; vid.autoplay = true; vid.preload = "auto";
-            vid.poster = vposter;
-            vid.addEventListener("playing", () => vid.classList.add("is-playing"));
-            vid.addEventListener("error", () => vid.remove());
-            vid.src = vsrc;
-            ph.appendChild(vid);
-            const p = vid.play(); if (p) p.catch(() => { });
+            const vid = el("video");
+            vid.poster = posterPath(v);
+            attachLazyVideo(vid, bunnyMp4(v, "480p") || mediaSrc(v), BLACK_INTRO_IDS.has(v.file) ? 2.0 : 0);
+            fc.appendChild(vid);
           }
-          if (soundBtn) soundBtn.addEventListener("click", (e) => {
+          fc.addEventListener("click", (e) => {
             e.stopPropagation();
-            const vid = ph.querySelector("video");
-            if (!vid) return;
-            vid.muted = !vid.muted;
-            soundBtn.dataset.state = vid.muted ? "muted" : "on";
+            openModal(v, "v");
           });
-          if (playBtn) playBtn.addEventListener("click", () =>
-            openMediaModal({ src: vsrc, poster: vposter, image: false, title: "Showreel 2026", client: "Jassem" }));
-        }
-      } else {
-        const playBtn = reel.querySelector(".reel__play");
-        if (playBtn) playBtn.addEventListener("click", () => {
-          if (!READY) { openReelModal(path); return; }
-          const existing = ph.querySelector("video");
-          if (existing) return;
-          tryVideo(false);
+          fanEl.appendChild(fc);
         });
       }
-    });
-  }
 
-  function openReelModal(path) {
-    const v = { cat: path.split("/")[0], file: path.split("/")[1], title: "Showreel 2026", client: "Jassem", instagram: "", horizontal: true };
-    openModal(v, "h");
-  }
-
-  /* ========================================================================
-     REVIEWS / TESTIMONIALS ("What clients say")
-     Built from reviews.js — one <figure.t-card> per entry.
-     ======================================================================== */
-  function renderReviews() {
-    const grid = document.getElementById("reviews-grid");
-    if (!grid) return;
-    const R = window.REVIEWS_DATA || { REVIEWS: [], AVATARS_READY: false };
-    const list = R.REVIEWS || [];
-    const avatarsReady = !!R.AVATARS_READY;
-
-    const hasTestimonials = list.length > 0;
-    const testimonialsSection = document.getElementById("testimonials");
-    if (testimonialsSection) {
-      testimonialsSection.style.display = hasTestimonials ? "" : "none";
-    }
-    document.querySelectorAll('a[href="#testimonials"]').forEach(link => {
-      link.style.display = hasTestimonials ? "" : "none";
-    });
-
-    list.forEach(r => {
-      if (!r || !r.quote) return;
-      const card = el("figure", "t-card reveal");
-
-      // stars (default 5, clamped 1–5)
-      const n = Math.max(1, Math.min(5, r.stars == null ? 5 : r.stars));
-      card.appendChild(el("div", "t-stars", "★".repeat(n)))
-        .setAttribute("aria-hidden", "true");
-
-      // quote (quotation marks added automatically)
-      const q = el("blockquote");
-      q.textContent = `"${r.quote}"`;
-      card.appendChild(q);
-
-      // figcaption: avatar + name/role
-      const cap = el("figcaption");
-      const avatar = el("span", "t-avatar");
-      avatar.setAttribute("aria-hidden", "true");
-      if (avatarsReady && r.avatar && isImagePath(r.avatar)) {
-        const img = new Image();
-        img.loading = "lazy";
-        img.alt = r.name || "";
-        img.onload = () => { avatar.style.background = "none"; avatar.appendChild(img); };
-        img.onerror = () => { };
-        img.src = `reviews/${r.avatar}`;
+      const thumbEl = row.querySelector("[data-service-thumb]");
+      const vidId = thumbEl && thumbEl.dataset.serviceThumb;
+      const v = byFile[vidId];
+      if (thumbEl && v) {
+        thumbEl.appendChild(makePosterImg(v, ""));
+        if (READY) {
+          const vid = el("video");
+          vid.poster = posterPath(v);
+          attachLazyVideo(vid, bunnyMp4(v, "480p") || mediaSrc(v), BLACK_INTRO_IDS.has(v.file) ? 2.8 : 0);
+          thumbEl.appendChild(vid);
+        }
+        thumbEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openModal(v, v.horizontal ? "h" : "v");
+        });
       }
-      cap.appendChild(avatar);
 
-      const meta = el("span", "t-meta");
-      if (r.name) meta.appendChild(el("b", null, r.name));
-      if (r.role) meta.appendChild(el("small", null, r.role));
-      cap.appendChild(meta);
+      const activate = () => {
+        rows.forEach((r) => {
+          const active = r === row;
+          r.classList.toggle("is-active", active);
+          r.setAttribute("aria-expanded", String(active));
+        });
+      };
 
-      card.appendChild(cap);
-      grid.appendChild(card);
-    });
-  }
-
-  /* ========================================================================
-     SECTION RAIL  (scroll-spy navigator)
-     Highlights the section nearest the top of the viewport and lets you
-     jump to any section. Smooth-scroll is handled by CSS (html scroll-behavior).
-     ======================================================================== */
-  function wireRailNav() {
-    const items = Array.from(document.querySelectorAll(".railnav__item"));
-    if (!items.length) return;
-    const targets = items
-      .map(a => ({ a, sec: document.querySelector(a.getAttribute("href")) }))
-      .filter(t => t.sec);
-    if (!targets.length) return;
-
-    let current = null;
-    const setCurrent = (a) => {
-      if (a === current) return;
-      current = a;
-      items.forEach(i => i.classList.toggle("is-current", i === a));
-    };
-
-    const spy = () => {
-      // Section whose top is the last one above the 38% viewport line.
-      const line = (window.innerHeight || 800) * 0.38;
-      let best = targets[0];
-      for (const t of targets) {
-        if (t.sec.getBoundingClientRect().top <= line) best = t;
-      }
-      // Near page bottom → force the last section active.
-      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
-        best = targets[targets.length - 1];
-      }
-      setCurrent(best.a);
-    };
-
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return; ticking = true;
-      requestAnimationFrame(() => { spy(); ticking = false; });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    spy();
-  }
-
-  /* ========================================================================
-     STICKY NAV + MOBILE MENU
-     ======================================================================== */
-  function wireNav() {
-    const nav = document.querySelector(".nav");
-    const onScroll = () => nav.classList.toggle("is-stuck", window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    const burger = document.querySelector(".nav__burger");
-    const links = document.querySelector(".nav__links");
-    if (burger && links) {
-      burger.addEventListener("click", () => {
-        const open = links.classList.toggle("is-open");
-        burger.setAttribute("aria-expanded", String(open));
+      row.addEventListener("click", activate);
+      if (supportsHover) row.addEventListener("mouseenter", activate);
+      row.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          activate();
+        }
       });
-      links.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
-        links.classList.remove("is-open");
-        burger.setAttribute("aria-expanded", "false");
-      }));
+    });
+  }
+
+  /* ==========================================================================
+     5. SHOWREEL BANNER (from v2)
+     ========================================================================== */
+  function renderShowreelBanner() {
+    const showreel = byFile["showreel_v1"] || VIDEOS.find(v => /showreel/i.test(v.title || "")) || byFile["ed_34"];
+    const bannerVid = document.getElementById("banner-bg-video");
+    if (bannerVid && showreel && READY) {
+      bannerVid.poster = posterPath(showreel);
+      attachLazyVideo(bannerVid, bunnyMp4(showreel, "480p") || mediaSrc(showreel), 4.0);
+    }
+    const bannerBtn = document.getElementById("banner-play-reel");
+    if (bannerBtn && showreel) {
+      bannerBtn.addEventListener("click", () => openModal(showreel, "h"));
     }
   }
 
-  /* ========================================================================
-     SCROLL REVEAL
-     ======================================================================== */
-  function wireReveal() {
-    const items = Array.from(document.querySelectorAll(".reveal"));
-    if (!items.length) return;
+  /* ==========================================================================
+     6. HEAR WHAT CLIENTS SAY — TESTIMONIALS (from v2)
+     ========================================================================== */
+  function renderTestimonials() {
+    const track = document.getElementById("testimonials-track");
+    if (!track) return;
 
-    // Reveal anything whose top has entered the lower ~92% of the viewport.
-    const check = () => {
-      const vh = window.innerHeight || document.documentElement.clientHeight || 800;
-      for (let i = items.length - 1; i >= 0; i--) {
-        const el = items[i];
-        const r = el.getBoundingClientRect();
-        if (r.top < vh * 0.95 && r.bottom > -40) {
-          el.classList.add("in");
-          items.splice(i, 1);
+    const baseTestimonials = [
+      {
+        quote: "Jassem has been a major factor in our social media growth! With his very rational and simultaneously creative approach he helped us find our brand language with edits — he truly thinks along instead of just trying to get the job done.",
+        name: "Florent Beqiri",
+        role: "Founder, VRSS Fightgear",
+        initials: "FB",
+        logo: "logos/vrss.png",
+        brandText: "VRSS",
+        reelId: "edu_1"
+      },
+      {
+        quote: "The quality is amazing and I'm really happy with it (...) 10/10 service. He built an entire vertical editing identity from scratch that matches my channel perfectly.",
+        name: "Alex",
+        role: "Fashion Content Creator · Australia",
+        initials: "AL",
+        logo: "",
+        brandText: "ALEX",
+        reelId: "ent_9"
+      }
+    ];
+
+    const extra = (window.REVIEWS_DATA && Array.isArray(window.REVIEWS_DATA.REVIEWS))
+      ? window.REVIEWS_DATA.REVIEWS.filter(r => r && r.quote).map(r => ({
+        quote: r.quote,
+        name: r.name || "Client",
+        role: r.role || "",
+        initials: (r.name || "CL").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase(),
+        logo: "",
+        brandText: r.role || "",
+        reelId: "ed_30"
+      }))
+      : [];
+
+    const cardNodes = [];
+
+    [...baseTestimonials, ...extra].forEach((item, idx) => {
+      const card = el("figure", `t-card${idx === 0 ? " is-active" : ""}`);
+
+      const top = el("div", "t-card__top");
+      const q = el("blockquote", "t-card__quote");
+      q.textContent = item.quote;
+      top.appendChild(q);
+      top.appendChild(el("span", "t-card__mark", "”"));
+
+      const author = el("div", "t-card__author");
+      author.appendChild(el("span", "t-card__avatar", item.initials));
+      const aInfo = el("div");
+      aInfo.appendChild(el("div", "t-card__name", item.name));
+      if (item.role) aInfo.appendChild(el("div", "t-card__role", item.role));
+      author.appendChild(aInfo);
+
+      const headerWrap = el("div");
+      headerWrap.appendChild(top);
+      headerWrap.appendChild(author);
+      card.appendChild(headerWrap);
+
+      const bottom = el("div", "t-card__bottom");
+      const brand = el("div", "t-card__brand");
+      if (item.logo) {
+        const img = el("img");
+        img.src = item.logo;
+        img.alt = item.brandText;
+        img.loading = "lazy";
+        brand.appendChild(img);
+      } else {
+        brand.textContent = item.brandText;
+      }
+      bottom.appendChild(brand);
+
+      const reelVideo = byFile[item.reelId];
+      if (reelVideo) {
+        const reelBtn = el("button", "t-card__reel");
+        reelBtn.type = "button";
+        reelBtn.setAttribute("aria-label", `Play ${reelVideo.title}`);
+        reelBtn.dataset.cursor = "Watch with sound";
+        reelBtn.appendChild(makePosterImg(reelVideo, ""));
+        if (READY) {
+          const vid = el("video");
+          vid.poster = posterPath(reelVideo);
+          attachLazyVideo(vid, bunnyMp4(reelVideo, "480p") || mediaSrc(reelVideo), 0);
+          reelBtn.appendChild(vid);
+        }
+        reelBtn.appendChild(el("span", "t-card__reel-play", PLAY_SVG));
+        reelBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openModal(reelVideo, "v");
+        });
+        bottom.appendChild(reelBtn);
+      }
+
+      card.appendChild(bottom);
+      track.appendChild(card);
+      cardNodes.push(card);
+    });
+
+    const prevBtn = document.getElementById("t-prev");
+    const nextBtn = document.getElementById("t-next");
+    const bar = document.getElementById("t-bar");
+    let activeIdx = 0;
+    let programmaticUntil = 0;
+
+    const setActiveCard = (nextIdx, scrollIntoView = false) => {
+      if (!cardNodes.length) return;
+      activeIdx = Math.max(0, Math.min(cardNodes.length - 1, nextIdx));
+      cardNodes.forEach((c, i) => c.classList.toggle("is-active", i === activeIdx));
+
+      if (prevBtn) prevBtn.disabled = activeIdx <= 0;
+      if (nextBtn) nextBtn.disabled = activeIdx >= cardNodes.length - 1;
+
+      if (bar) {
+        const segPct = 100 / cardNodes.length;
+        bar.style.width = `${segPct}%`;
+        bar.style.transform = `translateX(${activeIdx * 100}%)`;
+      }
+
+      if (scrollIntoView && track.scrollWidth > track.clientWidth + 4) {
+        const target = cardNodes[activeIdx];
+        if (target) {
+          programmaticUntil = performance.now() + 500;
+          track.scrollTo({ left: target.offsetLeft, behavior: "smooth" });
         }
       }
-      if (!items.length) {
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onScroll);
+    };
+
+    cardNodes.forEach((c, i) => {
+      c.addEventListener("click", () => setActiveCard(i, true));
+      if (supportsHover) c.addEventListener("mouseenter", () => setActiveCard(i, false));
+    });
+
+    if (prevBtn) prevBtn.addEventListener("click", () => setActiveCard(activeIdx - 1, true));
+    if (nextBtn) nextBtn.addEventListener("click", () => setActiveCard(activeIdx + 1, true));
+
+    let scrollRaf = 0;
+    const syncFromScroll = () => {
+      if (performance.now() < programmaticUntil) return;
+      if (track.scrollWidth <= track.clientWidth + 4) return;
+      const center = track.scrollLeft + track.clientWidth * 0.45;
+      let closest = activeIdx;
+      let bestDist = Infinity;
+      cardNodes.forEach((c, i) => {
+        const cMid = c.offsetLeft + c.offsetWidth * 0.5;
+        const dist = Math.abs(cMid - center);
+        if (dist < bestDist) {
+          bestDist = dist;
+          closest = i;
+        }
+      });
+      if (closest !== activeIdx) setActiveCard(closest, false);
+    };
+    track.addEventListener("scroll", () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        syncFromScroll();
+      });
+    }, { passive: true });
+    window.addEventListener("resize", () => setActiveCard(activeIdx, false));
+    requestAnimationFrame(() => setActiveCard(0, false));
+  }
+
+  /* ==========================================================================
+     7. WORK BY CATEGORY — UNIFORM-HEIGHT HORIZONTAL SLIDER (from v2)
+     ========================================================================== */
+  function renderArchive() {
+    const slider = document.getElementById("archive-grid");
+    if (!slider) return;
+
+    const curatedFirst = ["ed_34", "edu_3", "ed_30", "ed_33", "ent_9", "cor_4", "ed_35", "edu_6"];
+    const rest = VIDEOS.filter(v => v.cat !== "showreel" && !curatedFirst.includes(v.file));
+    const list = [...curatedFirst.map(id => byFile[id]).filter(Boolean), ...rest];
+
+    const countEl = document.getElementById("archive-count");
+    if (countEl) countEl.textContent = `(${String(list.length).padStart(2, "0")})`;
+
+    const cards = list.map((v) => {
+      const card = makeVideoCard(v, v.horizontal ? "h" : "v", "overlay");
+      if (card) slider.appendChild(card);
+      return card;
+    }).filter(Boolean);
+
+    const prevBtn = document.getElementById("archive-prev");
+    const nextBtn = document.getElementById("archive-next");
+    const bar = document.getElementById("archive-bar");
+    const showingEl = document.getElementById("archive-showing");
+
+    wireDragScroll(slider);
+
+    const updateProgress = () => {
+      const max = Math.max(0, slider.scrollWidth - slider.clientWidth);
+      if (prevBtn) prevBtn.disabled = slider.scrollLeft <= 4;
+      if (nextBtn) nextBtn.disabled = max <= 4 || slider.scrollLeft >= max - 4;
+      if (bar) {
+        if (max <= 4) {
+          bar.style.width = "100%";
+          bar.style.transform = "translateX(0)";
+        } else {
+          const ratio = Math.max(0.14, slider.clientWidth / slider.scrollWidth);
+          const pct = ratio * 100;
+          const p = slider.scrollLeft / max;
+          bar.style.width = `${pct}%`;
+          bar.style.transform = `translateX(${((100 - pct) * p / pct) * 100}%)`;
+        }
       }
     };
-    let ticking = false;
+
+    const applyFilter = (cat) => {
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const show = cat === "all" || card.dataset.cat === cat;
+        if (show) visibleCount++;
+        card.classList.toggle("is-hidden", !show);
+      });
+      if (showingEl) showingEl.textContent = `${visibleCount} edits`;
+      slider.scrollTo({ left: 0, behavior: "smooth" });
+      requestAnimationFrame(updateProgress);
+    };
+
+    const filterBtns = document.querySelectorAll("#filters .filter");
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach((b) => {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("is-active");
+        btn.setAttribute("aria-selected", "true");
+        applyFilter(btn.dataset.cat);
+      });
+    });
+
+    if (prevBtn) prevBtn.addEventListener("click", () => slider.scrollBy({ left: -540, behavior: "smooth" }));
+    if (nextBtn) nextBtn.addEventListener("click", () => slider.scrollBy({ left: 540, behavior: "smooth" }));
+    slider.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+
+    applyFilter("all");
+  }
+
+  /* ==========================================================================
+     8. LIVE ANALOG CLOCK & COPY EMAIL (from v2)
+     ========================================================================== */
+  function wireClockAndFooter() {
+    const hEl = document.getElementById("clock-h");
+    const mEl = document.getElementById("clock-m");
+    const sEl = document.getElementById("clock-s");
+    const textEl = document.getElementById("clock-text");
+
+    if (hEl && mEl && sEl && textEl) {
+      const tick = () => {
+        const now = new Date();
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Europe/Paris",
+            hour: "numeric",
+            minute: "numeric",
+            second: "numeric",
+            hour12: false
+          }).formatToParts(now);
+          const get = (type) => parseInt(parts.find(p => p.type === type)?.value || "0", 10);
+          const h = get("hour") % 12;
+          const m = get("minute");
+          const s = get("second");
+
+          hEl.setAttribute("transform", `rotate(${(h + m / 60) * 30} 30 30)`);
+          mEl.setAttribute("transform", `rotate(${(m + s / 60) * 6} 30 30)`);
+          sEl.setAttribute("transform", `rotate(${s * 6} 30 30)`);
+
+          textEl.textContent = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Europe/Paris",
+            hour: "2-digit",
+            minute: "2-digit",
+            weekday: "long",
+            month: "short",
+            day: "numeric",
+            timeZoneName: "short"
+          }).format(now);
+        } catch (err) {
+          textEl.textContent = "Paris, France (CET)";
+        }
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    const copyBtn = document.getElementById("copy-email");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText("jassem@jassem-editing.com");
+          copyBtn.textContent = "Copied!";
+          copyBtn.classList.add("is-copied");
+          setTimeout(() => {
+            copyBtn.textContent = "Copy";
+            copyBtn.classList.remove("is-copied");
+          }, 1800);
+        } catch (e) {
+          window.location.href = "mailto:jassem@jassem-editing.com";
+        }
+      });
+    }
+  }
+
+  /* ==========================================================================
+     9. NAVBAR SPY, MOBILE DRAWER, CURSOR BUBBLE, HALFTONE VEILS & REVEALS
+     ========================================================================== */
+  function wireChrome() {
+    const nav = document.querySelector(".nav");
+    const links = Array.from(document.querySelectorAll(".nav__link"));
+    const sections = links
+      .map(a => ({ a, sec: document.querySelector(a.getAttribute("href")) }))
+      .filter(x => x.sec);
+
     const onScroll = () => {
-      if (ticking) return; ticking = true;
-      requestAnimationFrame(() => { check(); ticking = false; });
+      if (nav) nav.classList.toggle("is-stuck", window.scrollY > 18);
+      const y = window.scrollY + 180;
+      let current = null;
+      sections.forEach(({ a, sec }) => {
+        if (sec.offsetParent === null) return; // skip display:none sections
+        const top = sec.getBoundingClientRect().top + window.scrollY;
+        if (top <= y) current = a;
+      });
+      links.forEach(a => a.classList.toggle("is-active", a === current));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    window.addEventListener("load", check);
-    requestAnimationFrame(check);   // after first paint (viewport sized)
-    check();                        // initial pass
-    // Failsafe: never leave content hidden if no scroll/resize ever fires.
-    setTimeout(() => { items.slice().forEach(el => el.classList.add("in")); }, 500);
+    onScroll();
+
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    const drawer = document.getElementById("mobile-drawer");
+    if (menuBtn && drawer) {
+      const toggle = (force) => {
+        const open = force != null ? force : !drawer.classList.contains("is-open");
+        drawer.classList.toggle("is-open", open);
+        drawer.setAttribute("aria-hidden", String(!open));
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.textContent = open ? "Close" : "Menu";
+        document.body.style.overflow = open ? "hidden" : "";
+        if (lenis) open ? lenis.stop() : lenis.start();
+      };
+      menuBtn.addEventListener("click", () => toggle());
+      drawer.querySelectorAll("a").forEach(a => a.addEventListener("click", () => toggle(false)));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && drawer.classList.contains("is-open")) {
+          toggle(false);
+          menuBtn.focus();
+        }
+      });
+    }
+
+    const bubble = document.getElementById("cursor-bubble");
+    const bubbleText = document.getElementById("cursor-bubble-text");
+    if (bubble && bubbleText && supportsHover) {
+      document.addEventListener("mousemove", (e) => {
+        const bx = e.clientX + 16;
+        const by = e.clientY + 16;
+        const target = e.target.closest("[data-cursor]");
+        if (target) {
+          bubbleText.textContent = target.dataset.cursor || "Watch reel";
+          bubble.classList.add("is-visible");
+          bubble.style.transform = `translate3d(${bx}px, ${by}px, 0) scale(1)`;
+        } else {
+          bubble.classList.remove("is-visible");
+          bubble.style.transform = `translate3d(${bx}px, ${by}px, 0) scale(0.86)`;
+        }
+      }, { passive: true });
+      document.addEventListener("mouseleave", () => bubble.classList.remove("is-visible"));
+      window.addEventListener("scroll", () => bubble.classList.remove("is-visible"), { passive: true });
+    }
+
+    // Halftone veil + Footer curtain parallax on desktop
+    const veiledSections = Array.from(document.querySelectorAll(".halftone-veil"));
+    const updateScrollChoreography = () => {
+      const vh = window.innerHeight || 900;
+      const isCompact = window.innerWidth <= 720;
+
+      veiledSections.forEach((sec) => {
+        if (isCompact) {
+          sec.style.setProperty("--veil", "0");
+          return;
+        }
+        const rect = sec.getBoundingClientRect();
+        const isFooter = sec.tagName === "FOOTER";
+        const startOffset = isFooter ? vh * 0.14 : vh * 0.26;
+        const range = isFooter ? vh * 0.62 : vh * 0.42;
+        const raw = (rect.top - startOffset) / range;
+        const veil = Math.max(0, Math.min(1, raw));
+        sec.style.setProperty("--veil", veil.toFixed(3));
+      });
+    };
+
+    window.addEventListener("scroll", updateScrollChoreography, { passive: true });
+    window.addEventListener("resize", updateScrollChoreography);
+    window.__updateHalftoneVeils = updateScrollChoreography;
+    updateScrollChoreography();
+
+    const reveals = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window && reveals.length) {
+      const ro = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add("is-in");
+            ro.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.01, rootMargin: "220px 0px 220px 0px" });
+      reveals.forEach(node => ro.observe(node));
+    } else {
+      reveals.forEach(node => node.classList.add("is-in"));
+    }
   }
 
-  /* ========================================================================
-     THEME TOGGLE
-     ======================================================================== */
-  function wireThemeToggle() {
-    const btn = document.getElementById("theme-toggle");
-    if (!btn) return;
+  /* ==========================================================================
+     10. LENIS INERTIAL SMOOTH SCROLL + GUIDED GLIDE ON FEATURED PROJECTS (Desktop)
+     ========================================================================== */
+  function initSmoothScroll() {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || typeof window.Lenis !== "function") return;
 
-    btn.addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme") || "dark";
-      const next = current === "light" ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("theme", next);
+    const projectCards = Array.from(document.querySelectorAll(".project-card[data-project]"));
+    const bannerVid = document.getElementById("banner-bg-video");
+    let settleTimer = null;
+    let isSettling = false;
+
+    const getDampeningFactor = () => {
+      if (window.innerWidth <= 960 || !projectCards.length) return 1;
+      const vh = window.innerHeight;
+      const focusY = vh * 0.48;
+      let minDist = Infinity;
+      for (let i = 0; i < projectCards.length; i++) {
+        const r = projectCards[i].getBoundingClientRect();
+        const d = Math.abs((r.top + r.height * 0.5) - focusY);
+        if (d < minDist) minDist = d;
+      }
+      const proximity = Math.max(0, 1 - minDist / (vh * 0.24));
+      return 1 - proximity * proximity * 0.32;
+    };
+
+    lenis = new window.Lenis({
+      lerp: 0.082,
+      wheelMultiplier: 0.92,
+      smoothWheel: true,
+      syncTouch: false,
+      virtualScroll: (e) => {
+        if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
+        isSettling = false;
+        if (Math.abs(e.deltaY) > 0 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.deltaY *= getDampeningFactor();
+        }
+        return true;
+      }
     });
+
+    const scheduleMagneticSettle = () => {
+      if (window.innerWidth <= 960 || isSettling) return;
+      if (settleTimer) clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        if (!lenis || Math.abs(lenis.velocity) > 0.35) return;
+        const vh = window.innerHeight;
+        const focusY = vh * 0.48;
+        let closest = null;
+        let closestSigned = Infinity;
+        projectCards.forEach((card) => {
+          const r = card.getBoundingClientRect();
+          const signed = (r.top + r.height * 0.5) - focusY;
+          if (Math.abs(signed) < Math.abs(closestSigned)) {
+            closestSigned = signed;
+            closest = card;
+          }
+        });
+        if (closest && Math.abs(closestSigned) > 14 && Math.abs(closestSigned) < 125) {
+          isSettling = true;
+          lenis.scrollTo(window.scrollY + closestSigned, {
+            duration: 0.72,
+            easing: (t) => 1 - Math.pow(1 - t, 3),
+            onComplete: () => { isSettling = false; }
+          });
+        }
+      }, 160);
+    };
+
+    lenis.on("scroll", () => {
+      if (typeof window.__updateProjectScrollEffects === "function") {
+        window.__updateProjectScrollEffects();
+      }
+      if (typeof window.__updateHalftoneVeils === "function") {
+        window.__updateHalftoneVeils();
+      }
+      if (bannerVid) {
+        if (window.innerWidth <= 720) {
+          bannerVid.style.transform = "";
+        } else {
+          const br = bannerVid.parentElement.getBoundingClientRect();
+          if (br.bottom > 0 && br.top < window.innerHeight) {
+            const prog = (br.top / window.innerHeight) - 0.5;
+            bannerVid.style.transform = `translate3d(0, ${(prog * 44).toFixed(1)}px, 0) scale(1.12)`;
+          }
+        }
+      }
+      scheduleMagneticSettle();
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener("click", (e) => {
+        const id = link.getAttribute("href");
+        if (!id || id === "#") return;
+        const target = id === "#top" ? document.body : document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
+        lenis.scrollTo(id === "#top" ? 0 : target, {
+          offset: id === "#top" ? 0 : -68,
+          duration: 1.18,
+          easing: (t) => 1 - Math.pow(1 - t, 4)
+        });
+      });
+    });
+
+    const rafLoop = (time) => {
+      lenis.raf(time);
+      requestAnimationFrame(rafLoop);
+    };
+    requestAnimationFrame(rafLoop);
   }
 
-  /* ========================================================================
-     INIT
-     ======================================================================== */
-  function init() {
-    wireThemeToggle();
-    renderHeroCarousel();
-    renderBento();
-    renderGallery();
-    renderCaseVideos();
-    wireCaseCarousels();
-    renderReviews();
-    wireReels();
-    wireNav();
-    wireRailNav();
-    wireReveal();
-    const y = document.getElementById("year");
-    if (y) y.textContent = new Date().getFullYear();
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
+  /* ==========================================================================
+     BOOT
+     ========================================================================== */
+  wireThemeToggle();
+  initTextAnimations();
+  renderHeroCarousel();
+  renderBento();
+  renderFeaturedProjects();
+  renderMobileCaseStudies();
+  renderServices();
+  renderShowreelBanner();
+  renderTestimonials();
+  renderArchive();
+  wireClockAndFooter();
+  wireChrome();
+  initSmoothScroll();
 })();

@@ -15,10 +15,10 @@ const VIDEOS = [
   { cat: "educational", file: "edu_1", title: "VRSS - Highlight clip compilation", client: "VRSS", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/56661d87-4066-4cab-a968-1681c85ac209", autoplay: true },
   { cat: "educational", file: "edu_2", title: "VRSS - Podcast trailer", client: "VRSS", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/2cabf19a-c03c-4e19-9fc7-934d630fb23b" },
   { cat: "educational", file: "edu_3", title: "VRSS - Product Ad", client: "VRSS", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/73249e25-6d51-483c-9e3f-f76298420e57", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/d8020bd7-a3a0-4122-85f4-312263e8fdd7/thumbnail_81e2c6ed.jpg" },
-  { cat: "educational", file: "edu_4", title: "Video essay - minimalist editing style", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/1cabd9f9-9ebe-4717-a6f4-a9941a6fea16" },
+  { cat: "educational", file: "edu_4", title: "Video essay - minimalist editing style", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/1cabd9f9-9ebe-4717-a6f4-a9941a6fea16", horizontal: true },
   { cat: "educational", file: "edu_5", title: "Canada thrift store", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/e4c96fab-a1d2-4ccd-b352-1b3e27b54351" },
   { cat: "educational", file: "edu_27", title: "Short video - Empathy in combat sports", client: "VRSS", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/fa73620c-c8d0-40db-8977-f6fa9841f2c8", autoplay: true },
-  { cat: "corporate", file: "edu_6", title: "Interview - ORA outlet", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/387c6fb2-438a-4c2c-9fa2-75a67cfa521d" },
+  { cat: "corporate", file: "edu_6", title: "Interview - Raise", client: "Raise", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/387c6fb2-438a-4c2c-9fa2-75a67cfa521d" },
   { cat: "entertainment", file: "edu_7", title: "Self improvement", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/6b1adf18-b3b9-456c-b3ab-ceb296f65e3a" },
   { cat: "educational", file: "edu_8", title: "Training montage - Self Improvement ", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/03617199-be09-4c0a-99f1-9c1a4058ae77" },
   { cat: "corporate", file: "cor_1", title: "SCM - Product Educational Presentation", client: "SCM", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/abd5fa04-ef8c-402c-bd05-cd378fb3869f" },
@@ -49,7 +49,8 @@ const VIDEOS = [
   { cat: "educational", file: "ed_31", title: "Future Design", client: "Humain Rapide", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/62541cb0-0d66-43ef-8c47-00515a768d7b", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/62541cb0-0d66-43ef-8c47-00515a768d7b/thumbnail.jpg", autoplay: true },
   { cat: "corporate", file: "showreel_v1", title: "Showreel", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/af5f5dab-9fd8-4252-9f0b-ee669342edba", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/af5f5dab-9fd8-4252-9f0b-ee669342edba/thumbnail.jpg" },
   { cat: "educational", file: "ed_32", title: "First principles", client: "Humain Rapide", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/585fa581-5b88-4caf-b0c1-0ada155b3e00", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/585fa581-5b88-4caf-b0c1-0ada155b3e00/thumbnail.jpg", autoplay: true },
-  { cat: "educational", file: "ed_33", title: "Fiona - Educational", client: "Fiona", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/cf53d764-5d00-4292-a958-407b7ed1f853", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/cf53d764-5d00-4292-a958-407b7ed1f853/thumbnail_ee816b93.jpg" },
+  { cat: "educational", file: "ed_33", title: "Bionic Rocket Woman - Calisthenics & Sports", client: "Bionic Rocket Woman", instagram: "https://www.instagram.com/bionic_rocket_woman/", bunny: "https://player.mediadelivery.net/play/680325/cf53d764-5d00-4292-a958-407b7ed1f853", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/cf53d764-5d00-4292-a958-407b7ed1f853/thumbnail_ee816b93.jpg" },
+  { cat: "educational", file: "ed_35", title: "Bionic Rocket Woman - Educational Reel 2", client: "Bionic Rocket Woman", instagram: "https://www.instagram.com/bionic_rocket_woman/", bunny: "https://player.mediadelivery.net/play/680325/981d81e5-0bde-4864-b13f-960f9e58ba36" },
   { cat: "educational", file: "ed_34", title: "The Southpaw Problem", client: "VRSS", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/008d3ecc-c808-43a8-8830-ae171dee91cb" },
 ];
 
@@ -63,10 +64,11 @@ const FEATURED_LAYOUT = {
 /* CASE STUDIES — ordered file ids per section (data-case="<key>" in index.html).
    Tokens may force orientation: "id:h" (horizontal) or "id:v". */
 const CASE_STUDIES = {
-  vrss: ["ed_34", "edu_1", "edu_27", "edu_3"],
+  vrss: ["ed_34", "edu_1", "edu_27", "edu_3", "edu_2", "ent_14", "ent_19"],
   alex: ["ent_11", "ent_9", "ent_6", "ent_1", "ent_2", "ent_4", "ent_5", "ent_8", "ent_10", "ent_3", "ent_7", "ent_12"],
   scm: ["cor_1:h", "cor_2", "cor_3"],
   humain: ["ed_30", "ed_32", "ed_31"],
+  fiona: ["ed_33", "ed_35"],
   tadwin: ["cor_4:h"],
 };
 const VRSS_VIDEOS = CASE_STUDIES.vrss; // legacy alias
