@@ -469,7 +469,7 @@
     }
 
     const meta = el("div", "vcard__meta");
-    const cleanTitle = (v.title || "").replace(/^(VRSS|Alex|SCM|Fiona|Bionic Rocket Woman)\s*-\s*/i, "").replace(/^Short video\s*-\s*/i, "");
+    const cleanTitle = (v.title || "").replace(/^(VRSS|Alex|SCM|Fiona|Bionic Rocket Woman|Adrien Ninet)\s*-\s*/i, "").replace(/^Short video\s*-\s*/i, "");
     meta.appendChild(el("h3", "vcard__title", cleanTitle));
     if (v.client) meta.appendChild(el("span", "vcard__client", v.client));
 
@@ -499,7 +499,7 @@
     const track = document.getElementById("hero-carousel-track");
     if (!track) return;
 
-    const carouselIds = ["ed_34", "ed_30", "ed_33", "ed_32"];
+    const carouselIds = ["ed_34", "ed_30", "ed_33", "adr_2"];
     const videos = carouselIds.map(id => byFile[id]).filter(Boolean);
     if (!videos.length) return;
 
@@ -541,17 +541,22 @@
     const big = byFile[L.bigCard];
     const bottomBig = byFile[L.bottomBigCard || L.bigCard2] || byFile["cor_4"];
     const verticals = (L.verticalCards || []).map(f => byFile[f]).filter(Boolean);
+    const bentoAutoplay = new Set(L.autoplayCards || []);
+    const bentoCard = (v, variant) => makeClassicCard(
+      bentoAutoplay.has(v.file) && !v.autoplay ? Object.assign({}, v, { autoplay: true }) : v,
+      variant
+    );
 
     // ROW 1: 16:9 + 4 verticals
     const row1 = el("div", "bento__row bento__row--top");
-    if (big) row1.appendChild(makeClassicCard(big, "h"));
-    verticals.slice(0, 4).forEach(v => row1.appendChild(makeClassicCard(v, "v")));
+    if (big) row1.appendChild(bentoCard(big, "h"));
+    verticals.slice(0, 4).forEach(v => row1.appendChild(bentoCard(v, "v")));
     root.appendChild(row1);
 
     // ROW 2: 4 verticals + 16:9
     const row2 = el("div", "bento__row bento__row--bottom");
-    verticals.slice(4, 8).forEach(v => row2.appendChild(makeClassicCard(v, "v")));
-    if (bottomBig) row2.appendChild(makeClassicCard(bottomBig, "h"));
+    verticals.slice(4, 8).forEach(v => row2.appendChild(bentoCard(v, "v")));
+    if (bottomBig) row2.appendChild(bentoCard(bottomBig, "h"));
     root.appendChild(row2);
   }
 
@@ -692,6 +697,15 @@
     // 06: Alex Horizontal 3-Up Borderless Slider
     const alexStage = document.getElementById("stage-alex");
     if (alexStage) buildCaseSlider(alexStage, CASES.alex || [], "Alex");
+
+    // 07: Adrien Ninet 2-Up Vertical Showcase
+    const adrienStage = document.getElementById("stage-adrien");
+    if (adrienStage) {
+      (CASES.adrien || ["adr_1", "adr_2"]).forEach((id) => {
+        const v = byFile[id];
+        if (v) adrienStage.appendChild(makeVideoCard(v, "v", "bare"));
+      });
+    }
 
     // Sticky Scroll-Spy + Continuous Scroll-Scrubbed Focus & Parallax (Desktop > 960px)
     const projectCards = Array.from(document.querySelectorAll(".project-card[data-project]"));
@@ -899,6 +913,17 @@
 
     // 06: Alex swipeable reels + subtle slider bar
     buildMobileReelSlider(document.getElementById("mstage-alex"), CASES.alex || [], "Alex");
+
+    // 07: Adrien Ninet 2-up vertical showcase
+    const mAdrien = document.getElementById("mstage-adrien");
+    if (mAdrien) {
+      const grid = el("div", "mproj__dual");
+      (CASES.adrien || ["adr_1", "adr_2"]).forEach((id) => {
+        const card = makeVideoCard(byFile[id], "v", "bare");
+        if (card) grid.appendChild(card);
+      });
+      mAdrien.appendChild(grid);
+    }
 
     // Wire Category-Style Tabs + Smooth Directional Slide Choreography
     const tabs = Array.from(mobileRoot.querySelectorAll("[data-mproj-tab]"));

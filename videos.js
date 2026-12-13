@@ -52,13 +52,17 @@ const VIDEOS = [
   { cat: "educational", file: "ed_33", title: "Bionic Rocket Woman - Calisthenics & Sports", client: "Bionic Rocket Woman", instagram: "https://www.instagram.com/bionic_rocket_woman/", bunny: "https://player.mediadelivery.net/play/680325/cf53d764-5d00-4292-a958-407b7ed1f853", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/cf53d764-5d00-4292-a958-407b7ed1f853/thumbnail_ee816b93.jpg" },
   { cat: "educational", file: "ed_35", title: "Bionic Rocket Woman - Educational Reel 2", client: "Bionic Rocket Woman", instagram: "https://www.instagram.com/bionic_rocket_woman/", bunny: "https://player.mediadelivery.net/play/680325/981d81e5-0bde-4864-b13f-960f9e58ba36" },
   { cat: "educational", file: "ed_34", title: "The Southpaw Problem", client: "VRSS", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/008d3ecc-c808-43a8-8830-ae171dee91cb" },
+  { cat: "educational", file: "adr_1", title: "Adrien Ninet - Gestalt A", client: "Adrien Ninet", instagram: "https://www.instagram.com/adrien.ninet/", bunny: "https://player.mediadelivery.net/play/680325/6ac689f2-7f93-4c35-94cf-88ecf9e399c6", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/6ac689f2-7f93-4c35-94cf-88ecf9e399c6/thumbnail.jpg" },
+  { cat: "educational", file: "adr_2", title: "Adrien Ninet - Gestalt B", client: "Adrien Ninet", instagram: "https://www.instagram.com/adrien.ninet/", bunny: "https://player.mediadelivery.net/play/680325/2e52711d-33b3-4c2b-89a6-3546b9acf8d7", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/2e52711d-33b3-4c2b-89a6-3546b9acf8d7/thumbnail_1.jpg" },
 ];
 
 /* HIGHLIGHTED WORK — compact 2-row bento: Row 1 (16:9 + 4 verticals), Row 2 (4 verticals + 16:9). */
 const FEATURED_LAYOUT = {
   bigCard: "showreel_v1",
-  verticalCards: ["ed_34", "ed_27", "edu_1", "ent_9", "ed_30", "ed_33", "ed_32", "edu_6"],
+  verticalCards: ["ed_34", "adr_1", "edu_1", "ent_9", "ed_30", "ed_33", "ed_32", "edu_6"],
   bottomBigCard: "cor_4",
+  /* Cards that loop muted right inside the Bento, without affecting their other sections. */
+  autoplayCards: ["adr_1"],
 };
 
 /* CASE STUDIES — ordered file ids per section (data-case="<key>" in index.html).
@@ -70,6 +74,7 @@ const CASE_STUDIES = {
   humain: ["ed_30", "ed_32", "ed_31"],
   fiona: ["ed_33", "ed_35"],
   tadwin: ["cor_4:h"],
+  adrien: ["adr_1", "adr_2"],
 };
 const VRSS_VIDEOS = CASE_STUDIES.vrss; // legacy alias
 
