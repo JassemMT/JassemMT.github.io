@@ -636,30 +636,13 @@
     ].filter((id, i, arr) => arr.indexOf(id) === i && byFile[id]);
     if (vrssStage) buildCaseSlider(vrssStage, vrssPool, "VRSS");
 
-    // 02: Tadwin 16:9 Cinema Frame
-    const tadwinStage = document.getElementById("stage-tadwin");
-    const tadwinVid = byFile["cor_4"];
-    if (tadwinStage && tadwinVid) {
-      const frame = el("div", "cinema-stage");
-      frame.setAttribute("tabindex", "0");
-      frame.setAttribute("role", "button");
-      frame.setAttribute("aria-label", `Play ${tadwinVid.title}`);
-      frame.dataset.cursor = "Play explainer";
-      frame.appendChild(makePosterImg(tadwinVid, ""));
-      if (READY) {
-        const liveVid = el("video");
-        liveVid.poster = posterPath(tadwinVid);
-        attachLazyVideo(liveVid, bunnyMp4(tadwinVid, "720p") || mediaSrc(tadwinVid), 2.8);
-        frame.appendChild(liveVid);
-      }
-      frame.appendChild(el("span", "cinema-stage__play", PLAY_SVG));
-
-      const open = () => openModal(tadwinVid, "h");
-      frame.addEventListener("click", open);
-      frame.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    // 02: Adrien Ninet 2-Up Vertical Showcase
+    const adrienStage = document.getElementById("stage-adrien");
+    if (adrienStage) {
+      (CASES.adrien || ["adr_1", "adr_2"]).forEach((id) => {
+        const v = byFile[id];
+        if (v) adrienStage.appendChild(makeVideoCard(v, "v", "bare"));
       });
-      tadwinStage.appendChild(frame);
     }
 
     // 03: Humain Rapide 3-Up Vertical Strip
@@ -698,13 +681,30 @@
     const alexStage = document.getElementById("stage-alex");
     if (alexStage) buildCaseSlider(alexStage, CASES.alex || [], "Alex");
 
-    // 07: Adrien Ninet 2-Up Vertical Showcase
-    const adrienStage = document.getElementById("stage-adrien");
-    if (adrienStage) {
-      (CASES.adrien || ["adr_1", "adr_2"]).forEach((id) => {
-        const v = byFile[id];
-        if (v) adrienStage.appendChild(makeVideoCard(v, "v", "bare"));
+    // 07: Tadwin 16:9 Cinema Frame
+    const tadwinStage = document.getElementById("stage-tadwin");
+    const tadwinVid = byFile["cor_4"];
+    if (tadwinStage && tadwinVid) {
+      const frame = el("div", "cinema-stage");
+      frame.setAttribute("tabindex", "0");
+      frame.setAttribute("role", "button");
+      frame.setAttribute("aria-label", `Play ${tadwinVid.title}`);
+      frame.dataset.cursor = "Play explainer";
+      frame.appendChild(makePosterImg(tadwinVid, ""));
+      if (READY) {
+        const liveVid = el("video");
+        liveVid.poster = posterPath(tadwinVid);
+        attachLazyVideo(liveVid, bunnyMp4(tadwinVid, "720p") || mediaSrc(tadwinVid), 2.8);
+        frame.appendChild(liveVid);
+      }
+      frame.appendChild(el("span", "cinema-stage__play", PLAY_SVG));
+
+      const open = () => openModal(tadwinVid, "h");
+      frame.addEventListener("click", open);
+      frame.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
       });
+      tadwinStage.appendChild(frame);
     }
 
     // Sticky Scroll-Spy + Continuous Scroll-Scrubbed Focus & Parallax (Desktop > 960px)
@@ -853,28 +853,15 @@
     ].filter((id, i, arr) => arr.indexOf(id) === i && byFile[id]);
     buildMobileReelSlider(document.getElementById("mstage-vrss"), vrssPool, "VRSS");
 
-    // 02: Tadwin 16:9 Cinema Frame
-    const mTadwin = document.getElementById("mstage-tadwin");
-    const tadwinVid = byFile["cor_4"];
-    if (mTadwin && tadwinVid) {
-      const frame = el("div", "cinema-stage");
-      frame.setAttribute("tabindex", "0");
-      frame.setAttribute("role", "button");
-      frame.setAttribute("aria-label", `Play ${tadwinVid.title}`);
-      frame.appendChild(makePosterImg(tadwinVid, ""));
-      if (READY) {
-        const liveVid = el("video");
-        liveVid.poster = posterPath(tadwinVid);
-        attachLazyVideo(liveVid, bunnyMp4(tadwinVid, "480p") || mediaSrc(tadwinVid), 2.6);
-        frame.appendChild(liveVid);
-      }
-      frame.appendChild(el("span", "cinema-stage__play", PLAY_SVG));
-      const open = () => openModal(tadwinVid, "h");
-      frame.addEventListener("click", open);
-      frame.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    // 02: Adrien Ninet 2-up vertical showcase
+    const mAdrien = document.getElementById("mstage-adrien");
+    if (mAdrien) {
+      const grid = el("div", "mproj__dual");
+      (CASES.adrien || ["adr_1", "adr_2"]).forEach((id) => {
+        const card = makeVideoCard(byFile[id], "v", "bare");
+        if (card) grid.appendChild(card);
       });
-      mTadwin.appendChild(frame);
+      mAdrien.appendChild(grid);
     }
 
     // 03: Humain Rapide swipeable reels + subtle slider bar
@@ -914,15 +901,28 @@
     // 06: Alex swipeable reels + subtle slider bar
     buildMobileReelSlider(document.getElementById("mstage-alex"), CASES.alex || [], "Alex");
 
-    // 07: Adrien Ninet 2-up vertical showcase
-    const mAdrien = document.getElementById("mstage-adrien");
-    if (mAdrien) {
-      const grid = el("div", "mproj__dual");
-      (CASES.adrien || ["adr_1", "adr_2"]).forEach((id) => {
-        const card = makeVideoCard(byFile[id], "v", "bare");
-        if (card) grid.appendChild(card);
+    // 07: Tadwin 16:9 Cinema Frame
+    const mTadwin = document.getElementById("mstage-tadwin");
+    const tadwinVid = byFile["cor_4"];
+    if (mTadwin && tadwinVid) {
+      const frame = el("div", "cinema-stage");
+      frame.setAttribute("tabindex", "0");
+      frame.setAttribute("role", "button");
+      frame.setAttribute("aria-label", `Play ${tadwinVid.title}`);
+      frame.appendChild(makePosterImg(tadwinVid, ""));
+      if (READY) {
+        const liveVid = el("video");
+        liveVid.poster = posterPath(tadwinVid);
+        attachLazyVideo(liveVid, bunnyMp4(tadwinVid, "480p") || mediaSrc(tadwinVid), 2.6);
+        frame.appendChild(liveVid);
+      }
+      frame.appendChild(el("span", "cinema-stage__play", PLAY_SVG));
+      const open = () => openModal(tadwinVid, "h");
+      frame.addEventListener("click", open);
+      frame.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
       });
-      mAdrien.appendChild(grid);
+      mTadwin.appendChild(frame);
     }
 
     // Wire Category-Style Tabs + Smooth Directional Slide Choreography
