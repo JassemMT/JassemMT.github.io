@@ -1,0 +1,10 @@
+/* Tailwind for the glass components only. No preflight and no cascade layer: the site's own
+   stylesheet is unlayered, so layered utilities would lose to its reset. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' source(none);
+@source './**/*.tsx';
+/* Class names the site already uses for its own components. */
+@source not inline('filter');
+@source not inline('container');
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));

@@ -152,11 +152,7 @@
         </div>
 
         <div class="hero__media reveal">
-          <div class="hero-carousel">
-            <div class="hero-carousel__track" id="hero-carousel-track">
-              <!-- Videos injected by app.js -->
-            </div>
-          </div>
+          <div id="hero-media"><!-- Built by hero.js --></div>
         </div>
       </div>
     </section>
@@ -761,14 +757,8 @@
                 <span class="halftone-banner__word halftone-banner__word--serif">× 2026 Cut</span>
               </div>
               <div class="halftone-banner__actions">
-                <button class="btn-dot btn-dot--white btn-dot--lg" id="banner-play-reel" type="button">
-                  <span class="btn-dot__label">Watch full showreel</span>
-                  <span class="btn-dot__square" aria-hidden="true"></span>
-                </button>
-                <a class="btn-dot btn-dot--white btn-dot--lg" href="#archive">
-                  <span class="btn-dot__label">Explore archive</span>
-                  <span class="btn-dot__square" aria-hidden="true"></span>
-                </a>
+                <div id="banner-play-reel"></div>
+                <div id="banner-archive"></div>
               </div>
             </div>
           </div>
@@ -837,12 +827,7 @@
           </div>
 
           <div class="archive__controls">
-            <div class="filters" id="filters" role="tablist" aria-label="Filter work by category">
-              <button class="filter is-active" data-cat="all" role="tab" aria-selected="true">All</button>
-              <button class="filter" data-cat="educational" role="tab" aria-selected="false">Educational</button>
-              <button class="filter" data-cat="corporate" role="tab" aria-selected="false">Corporate &amp; SaaS</button>
-              <button class="filter" data-cat="entertainment" role="tab" aria-selected="false">Lifestyle</button>
-            </div>
+            <div class="filters" id="filters"></div>
           </div>
         </div>
 
@@ -989,8 +974,10 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="assets/ui/motion.js"></script>
   <script src="videos.js"></script>
   <script src="reviews.js"></script>
+  <script src="hero.js"></script>
   <script src="app.js"></script>
 </body>
 

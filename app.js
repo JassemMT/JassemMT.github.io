@@ -1,6 +1,6 @@
 /* ============================================================================
    APP.JS — Portfolio v3 Render Engine, Text Animations & Guided Glide
-   Base: main (Hero Carousel, Bento, Mobile Case Studies, Theme Toggle)
+   Base: main (Hero, Bento, Mobile Case Studies, Theme Toggle)
    + v2 (Text Animations, Desktop Featured Projects + Lenis Guided Glide,
          Desktop-Only What I Do, Showreel Banner, Testimonials, Work by
          Category Slider, Editorial Footer & Clock)
@@ -61,6 +61,60 @@
     if (cls) node.className = cls;
     if (html != null) node.innerHTML = html;
     return node;
+  }
+
+  const motionReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const getMotion = () => (motionReduced.matches ? null : window.Motion);
+
+  /* ---- Liquid Glass controls (assets/ui/glass.js) ----
+     The slot gets a plain HTML control at once; its glass version takes over when the
+     bundle arrives, after the page has loaded. Without it, the plain control stays. */
+  window.__glassSlots = window.__glassSlots || [];
+
+  function plainControl(type, p) {
+    if (type === "button") {
+      const node = el(p.href ? "a" : "button", `glass-plain glass-plain--${p.size || "lg"}`, p.icon === "play" ? PLAY_SVG : "");
+      if (p.href) node.href = p.href; else node.type = "button";
+      if (p.ariaLabel) node.setAttribute("aria-label", p.ariaLabel);
+      node.appendChild(el("span", null, "")).textContent = p.label;
+      if (p.onClick) node.addEventListener("click", p.onClick);
+      return node;
+    }
+    const group = el("div", "glass-plain-tabs");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", p.label);
+    p.options.forEach((o) => {
+      const b = el("button", o.value === p.value ? "is-active" : "");
+      b.type = "button";
+      b.textContent = o.label;
+      b.setAttribute("aria-pressed", String(o.value === p.value));
+      b.addEventListener("click", () => p.onChange(o.value));
+      group.appendChild(b);
+    });
+    return group;
+  }
+
+  function glassSlot(slot, type, props) {
+    if (!slot) return;
+    const queue = window.__glassSlots;
+    if (Array.isArray(queue)) {
+      slot.replaceChildren(plainControl(type, props));
+      const waiting = queue.findIndex((s) => s.el === slot);
+      if (waiting >= 0) queue.splice(waiting, 1);
+    }
+    queue.push({ el: slot, type, props });
+  }
+
+  function loadGlass() {
+    const css = el("link");
+    css.rel = "stylesheet";
+    css.href = "assets/ui/glass.css";
+    css.onload = () => {
+      const script = el("script");
+      script.src = "assets/ui/glass.js";
+      document.body.appendChild(script);
+    };
+    document.head.appendChild(css);
   }
 
   /* ---- Drag-to-scroll helper for horizontal sliders ---- */
@@ -252,8 +306,121 @@
     return false;
   }
 
-  function openModal(v, forcedVariant) {
+  /* ---- Shared-element flight: the clicked thumbnail becomes the player, and goes back ---- */
+  let flight = null;
+
+  /* Where the clip itself sits in the stage (it is letterboxed when the stage is not its shape). */
+  function clipRect(horizontal) {
+    const r = modalStage.getBoundingClientRect();
+    const ratio = horizontal ? 16 / 9 : 9 / 16;
+    const w = Math.min(r.width, r.height * ratio);
+    const h = w / ratio;
+    return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
+  }
+
+  /* The thumbnail's box, if any of it is on screen. */
+  function originRect(node) {
+    if (!node || !node.isConnected) return null;
+    const r = node.getBoundingClientRect();
+    const onScreen = r.width > 8 && r.height > 8 && r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0;
+    return onScreen ? r : null;
+  }
+
+  /* The picture that flies: the frame on screen if the thumbnail was playing, else its poster. */
+  function flyerPicture(v, origin) {
+    const clips = origin ? Array.from(origin.querySelectorAll("video")) : [];
+    const clip = clips.find((c) => c.readyState >= 2 && c.videoWidth && c.classList.contains("is-playing") && c.offsetParent);
+    if (clip) {
+      const canvas = el("canvas");
+      canvas.width = clip.videoWidth;
+      canvas.height = clip.videoHeight;
+      canvas.getContext("2d").drawImage(clip, 0, 0);
+      return canvas;
+    }
+    const img = makePosterImg(v, "");
+    img.loading = "eager";
+    return img;
+  }
+
+  function flyer(v, box, origin) {
+    const node = el("div", "modal-flyer");
+    node.appendChild(flyerPicture(v, origin));
+    Object.assign(node.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
+    return node;
+  }
+
+  const toOrigin = (from, box) => {
+    // Cover the origin, then cut the overflow, so the picture is never stretched.
+    const scale = Math.max(from.width / box.width, from.height / box.height);
+    const cutX = Math.max(0, (box.width - from.width / scale) / 2);
+    const cutY = Math.max(0, (box.height - from.height / scale) / 2);
+    return {
+      x: from.left + from.width / 2 - (box.left + box.width / 2),
+      y: from.top + from.height / 2 - (box.top + box.height / 2),
+      scale,
+      clipPath: `inset(${cutY}px ${cutX}px ${cutY}px ${cutX}px round ${12 / scale}px)`
+    };
+  };
+  const AT_REST = { x: 0, y: 0, scale: 1, clipPath: "inset(0px 0px 0px 0px round 0px)" };
+
+  function endFlight() {
+    if (!flight) return;
+    if (flight.anim) flight.anim.stop();
+    flight.node.remove();
+    flight = null;
+    modal.classList.remove("is-flying");
+  }
+
+  function flyIn(v, origin, horizontal) {
+    const motion = getMotion();
+    const from = originRect(origin);
+    if (!motion || !from) return;
+    modal.classList.add("is-flying");
+    const box = clipRect(horizontal);
+    const node = flyer(v, box, origin);
+    document.body.appendChild(node);
+    const start = toOrigin(from, box);
+    const anim = motion.animate(node, {
+      x: [start.x, 0], y: [start.y, 0], scale: [start.scale, 1], clipPath: [start.clipPath, AT_REST.clipPath]
+    }, { type: "spring", stiffness: 210, damping: 28 });
+    const mine = (flight = { node, anim });
+    // It stays as the poster until the player underneath has something to show.
+    const frame = modalStage.querySelector("iframe, video, img");
+    const ready = new Promise((done) => {
+      if (!frame) return done();
+      frame.addEventListener(frame.tagName === "VIDEO" ? "playing" : "load", () => setTimeout(done, frame.tagName === "IFRAME" ? 350 : 0), { once: true });
+      setTimeout(done, 2600);
+    });
+    Promise.all([anim, ready]).then(() => {
+      if (flight !== mine) return;
+      mine.anim = motion.animate(node, { opacity: 0 }, { duration: 0.25 });
+      mine.anim.then(() => { if (flight === mine) endFlight(); });
+    });
+  }
+
+  function flyOut(v, origin, box) {
+    const motion = getMotion();
+    const to = originRect(origin);
+    if (!motion || !to || !v) return;
+    const node = flyer(v, box, origin);
+    document.body.appendChild(node);
+    const end = toOrigin(to, box);
+    const anim = motion.animate(node, {
+      x: [0, end.x], y: [0, end.y], scale: [1, end.scale], clipPath: [AT_REST.clipPath, end.clipPath]
+    }, { type: "spring", stiffness: 300, damping: 34 });
+    const mine = (flight = { node, anim });
+    anim.then(() => {
+      if (flight !== mine) return;
+      mine.anim = motion.animate(node, { opacity: 0 }, { duration: 0.15 });
+      mine.anim.then(() => { if (flight === mine) endFlight(); });
+    });
+  }
+
+  let opened = null;
+
+  function openModal(v, forcedVariant, origin) {
     if (!v || !modal || !modalStage) return;
+    endFlight();
     lastFocus = document.activeElement;
     const vertical = !isHorizontal(v, forcedVariant);
     modalDialog.classList.toggle("modal__dialog--vertical", vertical);
@@ -306,16 +473,24 @@
     if (lenis) lenis.stop();
     const closeBtn = modal.querySelector(".modal__close");
     if (closeBtn) closeBtn.focus();
+    opened = { v, origin, horizontal: !vertical };
+    flyIn(v, origin, !vertical);
+    document.dispatchEvent(new CustomEvent("player:toggle", { detail: true }));
   }
 
   function closeModal() {
     if (!modal || !modal.classList.contains("is-open")) return;
+    const box = opened && clipRect(opened.horizontal);
+    endFlight();
     modalStage.innerHTML = "";
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
     if (lenis) lenis.start();
-    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus({ preventScroll: true });
+    if (opened) flyOut(opened.v, opened.origin, box);
+    opened = null;
+    document.dispatchEvent(new CustomEvent("player:toggle", { detail: false }));
   }
 
   if (modal) {
@@ -402,7 +577,7 @@
     meta.appendChild(el("p", "mcard__client", v.client || fallbackSub));
     card.appendChild(meta);
 
-    const open = () => openModal(v, variant);
+    const open = () => openModal(v, variant, media);
     card.addEventListener("click", open);
     card.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -481,7 +656,7 @@
       card.appendChild(meta);
     }
 
-    const open = () => openModal(v, variant);
+    const open = () => openModal(v, variant, media);
     card.addEventListener("click", open);
     card.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -493,46 +668,21 @@
   }
 
   /* ==========================================================================
-     1. HERO CAROUSEL (from main)
+     1. HERO MEDIA (see hero.js)
      ========================================================================== */
-  function renderHeroCarousel() {
-    const track = document.getElementById("hero-carousel-track");
-    if (!track) return;
-
-    const carouselIds = ["ed_34", "ed_30", "ed_33", "adr_2"];
-    const videos = carouselIds.map(id => byFile[id]).filter(Boolean);
-    if (!videos.length) return;
-
-    const group1 = el("div", "hero-carousel__group");
-    const group2 = el("div", "hero-carousel__group");
-
-    videos.forEach((v) => {
-      const makeItem = () => {
-        const item = el("div", "hero-carousel__item");
-        const vsrc = bunnyMp4(v, "480p") || mediaSrc(v);
-        const vid = el("video");
-        vid.poster = posterPath(v);
-        vid.addEventListener("error", () => {
-          if (v.bunny && vid.src.includes("480p")) {
-            vid.src = bunnyMp4(v, "720p");
-          }
-        });
-        item.appendChild(vid);
-        attachLazyVideo(vid, vsrc, 0);
-        return item;
-      };
-      group1.appendChild(makeItem());
-      group2.appendChild(makeItem());
+  function renderHeroMedia() {
+    if (typeof window.renderHero !== "function") return;
+    window.renderHero({
+      el, byFile, openModal, supportsHover,
+      poster: makePosterImg,
+      clipSrc: (v) => bunnyMp4(v, "480p") || mediaSrc(v)
     });
-
-    track.appendChild(group1);
-    track.appendChild(group2);
   }
 
   /* ==========================================================================
      2. HIGHLIGHTED WORK — COMPACT 2-ROW BENTO
-        Row 1: 16:9 horizontal (left) + 4 verticals (right)
-        Row 2: 4 verticals (left) + 16:9 horizontal (right)
+        Row 1: 16:9 horizontal (left) + 3 verticals (right)
+        Row 2: 3 verticals (left) + 16:9 horizontal (right)
      ========================================================================== */
   function renderBento() {
     const root = document.getElementById("bento");
@@ -547,15 +697,15 @@
       variant
     );
 
-    // ROW 1: 16:9 + 4 verticals
+    // ROW 1: 16:9 + 3 verticals
     const row1 = el("div", "bento__row bento__row--top");
     if (big) row1.appendChild(bentoCard(big, "h"));
-    verticals.slice(0, 4).forEach(v => row1.appendChild(bentoCard(v, "v")));
+    verticals.slice(0, 3).forEach(v => row1.appendChild(bentoCard(v, "v")));
     root.appendChild(row1);
 
-    // ROW 2: 4 verticals + 16:9
+    // ROW 2: 3 verticals + 16:9
     const row2 = el("div", "bento__row bento__row--bottom");
-    verticals.slice(4, 8).forEach(v => row2.appendChild(bentoCard(v, "v")));
+    verticals.slice(3, 6).forEach(v => row2.appendChild(bentoCard(v, "v")));
     if (bottomBig) row2.appendChild(bentoCard(bottomBig, "h"));
     root.appendChild(row2);
   }
@@ -1100,13 +1250,23 @@
     const showreel = byFile["showreel_v1"] || VIDEOS.find(v => /showreel/i.test(v.title || "")) || byFile["ed_34"];
     const bannerVid = document.getElementById("banner-bg-video");
     if (bannerVid && showreel && READY) {
+      bannerVid.crossOrigin = "anonymous"; // lets the glass buttons above it read its pixels
       bannerVid.poster = posterPath(showreel);
       attachLazyVideo(bannerVid, bunnyMp4(showreel, "480p") || mediaSrc(showreel), 4.0);
     }
-    const bannerBtn = document.getElementById("banner-play-reel");
-    if (bannerBtn && showreel) {
-      bannerBtn.addEventListener("click", () => openModal(showreel, "h"));
+    const banner = document.querySelector(".halftone-banner");
+    const live = !motionReduced.matches;
+    if (showreel) {
+      glassSlot(document.getElementById("banner-play-reel"), "button", {
+        label: "Watch full showreel", icon: "play", live, onClick: () => openModal(showreel, "h", banner)
+      });
     }
+    glassSlot(document.getElementById("banner-archive"), "button", {
+      label: "Explore archive", live, onClick: () => {
+        const target = document.getElementById("archive");
+        if (target) scrollToY(target.getBoundingClientRect().top + window.scrollY - 68);
+      }
+    });
   }
 
   /* ==========================================================================
@@ -1321,7 +1481,14 @@
       }
     };
 
-    const applyFilter = (cat) => {
+    let shuffles = [];
+    const inView = (r) => r.width > 0 && r.right > 0 && r.left < window.innerWidth;
+
+    const applyFilter = (cat, animated) => {
+      const motion = animated ? getMotion() : null;
+      shuffles.forEach((s) => s.stop());
+      shuffles = [];
+      const before = motion ? cards.map((c) => c.getBoundingClientRect()) : [];
       let visibleCount = 0;
       cards.forEach((card) => {
         const show = cat === "all" || card.dataset.cat === cat;
@@ -1329,29 +1496,44 @@
         card.classList.toggle("is-hidden", !show);
       });
       if (showingEl) showingEl.textContent = `${visibleCount} edits`;
-      slider.scrollTo({ left: 0, behavior: "smooth" });
+      slider.scrollTo({ left: 0, behavior: "instant" });
       requestAnimationFrame(updateProgress);
+      if (!motion) return;
+      // Cards that stay slide from where they were; the ones that join open up in their place.
+      let joined = 0;
+      cards.forEach((card, i) => {
+        card.style.transform = card.style.clipPath = card.style.opacity = "";
+        const now = card.getBoundingClientRect();
+        if (!inView(now)) return;
+        const dx = before[i].left - now.left;
+        if (inView(before[i])) {
+          if (Math.abs(dx) > 1) shuffles.push(motion.animate(card, { x: [dx, 0] }, { type: "spring", stiffness: 220, damping: 30 }));
+        } else {
+          shuffles.push(motion.animate(card, {
+            opacity: [0, 1], clipPath: ["inset(0% 50% 0% 50% round 12px)", "inset(0% 0% 0% 0% round 12px)"]
+          }, { duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: Math.min(joined++, 6) * 0.04 }));
+        }
+      });
     };
 
-    const filterBtns = document.querySelectorAll("#filters .filter");
-    filterBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        filterBtns.forEach((b) => {
-          b.classList.remove("is-active");
-          b.setAttribute("aria-selected", "false");
-        });
-        btn.classList.add("is-active");
-        btn.setAttribute("aria-selected", "true");
-        applyFilter(btn.dataset.cat);
+    const filters = document.getElementById("filters");
+    const setFilter = (cat, animated) => {
+      glassSlot(filters, "tabs", {
+        label: "Filter work by category",
+        size: window.innerWidth <= 720 ? "sm" : "lg",
+        value: cat,
+        options: ["all", "educational", "corporate", "entertainment"].map((c) => ({ value: c, label: c === "all" ? "All" : CAT_LABEL[c] })),
+        onChange: (next) => setFilter(next, true)
       });
-    });
+      applyFilter(cat, animated);
+    };
 
     if (prevBtn) prevBtn.addEventListener("click", () => slider.scrollBy({ left: -540, behavior: "smooth" }));
     if (nextBtn) nextBtn.addEventListener("click", () => slider.scrollBy({ left: 540, behavior: "smooth" }));
     slider.addEventListener("scroll", updateProgress, { passive: true });
     window.addEventListener("resize", updateProgress);
 
-    applyFilter("all");
+    setFilter("all");
   }
 
   /* ==========================================================================
@@ -1645,7 +1827,7 @@
      ========================================================================== */
   wireThemeToggle();
   initTextAnimations();
-  renderHeroCarousel();
+  renderHeroMedia();
   renderBento();
   renderFeaturedProjects();
   renderMobileCaseStudies();
@@ -1656,4 +1838,6 @@
   wireClockAndFooter();
   wireChrome();
   initSmoothScroll();
+  if (document.readyState === "complete") loadGlass();
+  else window.addEventListener("load", loadGlass, { once: true });
 })();

@@ -9,6 +9,9 @@ Host it on Netlify, Cloudflare Pages, GitHub Pages, or any static host.
 ├── index.html      ← page structure + all section copy (edit text here)
 ├── styles.css      ← design tokens at the top (:root) + all styling
 ├── videos.js       ← SINGLE SOURCE OF TRUTH for every video card
+├── hero.js         ← landing hero videos (see section 4)
+├── assets/ui/      ← built bundles: Motion and the Liquid Glass controls
+├── ui/             ← their sources (only needed to rebuild)
 ├── app.js          ← renders cards, hover preview, modal, filtering
 ├── README.md
 └── videos/         ← your media (create these folders)
@@ -97,18 +100,32 @@ const VRSS_VIDEOS = ["edu_2", "ent_1", "cor_2"];
 
 ## 4. The showreel & hero
 
-**Hero area (top of the page)** — controlled by `HERO_MEDIA` in `videos.js`.
-Point it at a **video** or an **image**; the site detects which by extension:
+**Hero area (top of the page)** — everything is at the top of `hero.js`:
 
-```js
-const HERO_MEDIA = "showreel/reel_main.mp4";  // video → muted looping teaser, click to play w/ sound
-// const HERO_MEDIA = "showreel/hero.jpg";    // image → shown as a still (click to enlarge)
-```
-
-Drop the file at `videos/<that path>` and set `MEDIA_READY = true`.
+- `HERO_PROJECTS`: the videos (video id, client name, one-line fact). Each still is
+  `photos/hero/<file>.webp`, a 9:16 frame of the clip.
+- `HOLD`: time between two moves of the fan, in milliseconds.
 
 **Dedicated Showreel section** — the full cut, click to play **with sound**, from
 `videos/showreel/reel_main.(mp4|jpg)`. Change it via the `data-reel` attribute in `index.html`.
+
+---
+
+## Motion & Liquid Glass
+
+The site itself still needs no build step. Two libraries are bundled into `assets/ui/`, and that
+output is committed:
+
+- `motion.js` — the parts of [Motion](https://github.com/motiondivision/motion) the site uses, as `window.Motion`.
+- `glass.js` / `glass.css` — [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) (React), loaded after
+  the page. Until then, and without WebGL2, each control shows its plain HTML version.
+
+Rebuild only after changing something in `ui/src` (the files in `ui/src/components/liquid-glass` are
+upstream copies: do not edit them):
+
+```bash
+cd ui && npm install && npm run build
+```
 
 ---
 

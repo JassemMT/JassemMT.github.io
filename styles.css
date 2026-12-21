@@ -777,62 +777,157 @@ button {
   position: relative;
 }
 
-.hero-carousel {
-  --gap: 16px;
-  --c-height: clamp(350px, 47vh, 460px);
-  --item-width: calc(var(--c-height) * 9 / 16);
-
-  position: relative;
-  height: var(--c-height);
-  width: calc(2 * var(--item-width) + var(--gap));
-  max-width: 100%;
-  margin: 0 auto;
-  overflow: hidden;
-  border-radius: var(--r-lg);
-  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-}
-
-.hero-carousel__track {
-  display: flex;
-  flex-direction: row;
-  width: max-content;
-  height: 100%;
-  gap: var(--gap);
-  animation: heroScroll 25s linear infinite;
-}
-
-.hero-carousel__group {
-  display: flex;
-  flex-direction: row;
-  height: 100%;
-  gap: var(--gap);
-}
-
-.hero-carousel__item {
-  height: 100%;
-  width: var(--item-width);
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  background: var(--dark);
-  flex: none;
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.16);
-}
-
-.hero-carousel__item video {
+/* Poster under, clip over it once it plays (hero.js) */
+.hero-poster,
+.hero-clip {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  pointer-events: none;
 }
 
-@keyframes heroScroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(calc(-50% - calc(var(--gap) / 2)));
-  }
+.hero-clip {
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-fade);
+}
+
+.hero-clip.is-playing {
+  opacity: 1;
+}
+
+/* — Fan: a hand of clips that trade places (hero.js poses the cards) — */
+.hero__media {
+  container-type: inline-size;
+}
+
+.fan {
+  position: relative;
+  height: min(clamp(360px, 54vh, 500px), 66cqw);
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+}
+
+.fan__card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--dark);
+  transform-origin: 50% 100%;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.4);
+}
+
+.fan__card:focus-visible {
+  border-radius: 18px;
+}
+
+.fan__foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+/* The card that changes ends may reach past the screen for an instant */
+.hero {
+  overflow-x: clip;
+}
+
+.hero-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 10px;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}
+
+.hero-caption strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.hero-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--chip-bg);
+  transition: background 0.2s var(--ease);
+}
+
+.hero-toggle[hidden] {
+  display: none;
+}
+
+.hero-toggle:hover {
+  background: var(--chip-hover);
+}
+
+.hero-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Controls as they are before (or without) the glass bundle: same size, so nothing moves */
+.glass-plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: var(--pill);
+  background: rgba(11, 11, 11, 0.62);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.glass-plain--md {
+  height: 40px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+.glass-plain svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.glass-plain--md svg {
+  width: 16px;
+  height: 16px;
+}
+
+.glass-plain-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--pill);
+  background: var(--chip-bg);
+}
+
+.glass-plain-tabs button {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--pill);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.glass-plain-tabs button.is-active {
+  background: var(--surface);
+  color: var(--ink);
 }
 
 /* ============================================================================
@@ -913,7 +1008,7 @@ button {
 }
 
 /* Compact 2-row mirror bento: exact 16:9 to 9:16 width ratio (256/81 ≈ 3.1605)
-   so all 5 cards in each row share the exact same height! */
+   so all 4 cards in each row share the exact same height! */
 .bento__row {
   display: grid;
   gap: 12px;
@@ -921,11 +1016,11 @@ button {
 }
 
 .bento__row--top {
-  grid-template-columns: 3.1605fr repeat(4, minmax(0, 1fr));
+  grid-template-columns: 3.1605fr repeat(3, minmax(0, 1fr));
 }
 
 .bento__row--bottom {
-  grid-template-columns: repeat(4, minmax(0, 1fr)) 3.1605fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 3.1605fr;
 }
 
 .bento .mcard {
@@ -2475,10 +2570,6 @@ button {
   gap: 12px;
 }
 
-.halftone-banner__actions .btn-dot {
-  min-width: 220px;
-}
-
 /* ============================================================================
    8. HEAR WHAT CLIENTS ♥ SAY (from v2)
    ============================================================================ */
@@ -3241,6 +3332,28 @@ button {
   width: min(440px, 92vw);
 }
 
+/* While the thumbnail flies into place, the dialog waits where it will be */
+.modal.is-flying .modal__dialog {
+  transition: none;
+  transform: none;
+}
+
+.modal-flyer {
+  position: fixed;
+  z-index: 400;
+  overflow: hidden;
+  background: #000000;
+  pointer-events: none;
+  will-change: transform, clip-path;
+}
+
+.modal-flyer img,
+.modal-flyer canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .modal__bar {
   display: flex;
   align-items: center;
@@ -3329,7 +3442,7 @@ button {
 @media (max-width: 1120px) {
   .bento__row--top,
   .bento__row--bottom {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .bento__row .mcard--h {
     grid-column: 1 / -1;
@@ -3389,16 +3502,13 @@ button {
     order: -1;
   }
 
-  .hero-carousel {
-    --c-height: clamp(180px, 28vh, 270px);
-    width: calc(3 * var(--item-width) + 2 * var(--gap));
-    mask-image: linear-gradient(to right, black, black 92%, transparent);
-    -webkit-mask-image: linear-gradient(to right, black, black 92%, transparent);
+  .fan {
+    height: min(clamp(250px, 40svh, 420px), 68cqw);
   }
 
   .bento__row--top,
   .bento__row--bottom {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .bento__row .mcard--h {
@@ -3461,13 +3571,20 @@ button {
     margin-top: 1.4rem;
     gap: 10px;
   }
-  .hero-carousel {
-    --gap: 10px;
-    --c-height: clamp(190px, 30vh, 250px);
-    border-radius: var(--r-md);
+  .fan__card,
+  .fan__card:focus-visible {
+    border-radius: 14px;
   }
-  .hero-carousel__item {
-    border-radius: var(--r-md);
+  .fan__foot {
+    margin-top: 12px;
+  }
+  .hero-caption {
+    font-size: 0.88rem;
+  }
+  .glass-plain-tabs button {
+    height: 28px;
+    padding: 0 12px;
+    font-size: 12px;
   }
 
   /* Proof strip mobile polish */
@@ -3493,13 +3610,14 @@ button {
     margin-top: 0.45rem;
   }
 
+  /* One grid across both rows, so the six verticals pair up two by two */
   .bento {
-    gap: 10px;
-  }
-  .bento__row--top,
-  .bento__row--bottom {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+  .bento__row {
+    display: contents;
   }
 
   /* Contact band mobile polish */
@@ -3587,16 +3705,6 @@ button {
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-  }
-  .halftone-banner__actions .btn-dot {
-    min-width: 0;
-    padding: 9px 11px 9px 12px;
-    font-size: clamp(0.72rem, 3.1vw, 0.84rem);
-    gap: 8px;
-  }
-  .halftone-banner__actions .btn-dot__square {
-    width: 6px;
-    height: 6px;
   }
 
   /* Testimonials mobile */
@@ -3799,5 +3907,17 @@ button {
   .footer__email {
     font-size: 1rem;
     word-break: break-word;
+  }
+}
+
+/* The archive tabs are 350px wide: on narrower phones they scroll (padding leaves the lens room) */
+@media (max-width: 384px) {
+  #filters {
+    max-width: calc(100vw - 2 * var(--gut));
+    margin-block: -12px;
+    padding-block: 12px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 }

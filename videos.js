@@ -24,7 +24,7 @@ const VIDEOS = [
   { cat: "corporate", file: "cor_1", title: "SCM - Product Educational Presentation", client: "SCM", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/abd5fa04-ef8c-402c-bd05-cd378fb3869f" },
   { cat: "corporate", file: "cor_2", title: "SCM - Educational Videos", client: "SCM", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/678759d3-642a-4dee-b8b9-77b8e34f616e" },
   { cat: "corporate", file: "cor_3", title: "SCM - Educational Video 2", client: "SCM", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/8bc0a935-eecd-417f-ae6f-c6c8e3584de5" },
-  { cat: "corporate", file: "cor_4", title: "Tadwin - SaaS Explainer", client: "Tadwin", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/85adcd16-f36b-40d4-a335-534989f0ca9b", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/85adcd16-f36b-40d4-a335-534989f0ca9b/thumbnail_6450d69f.jpg", horizontal: true },
+  { cat: "corporate", file: "cor_4", title: "Tadwin - SaaS Explainer", client: "Tadwin", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/85adcd16-f36b-40d4-a335-534989f0ca9b", customThumb: "photos/thumbs/cor_4.webp", horizontal: true },
   { cat: "entertainment", file: "ent_1", title: "Alex - Air Max", client: "Alex", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/78512388-bcf6-48f5-9714-fde95dfeef97", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/78512388-bcf6-48f5-9714-fde95dfeef97/thumbnail_001e6958.jpg" },
   { cat: "entertainment", file: "ent_2", title: "Alex - Safari Jacket", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/9bd90e09-6682-4009-911c-0c1081d791a9", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/9bd90e09-6682-4009-911c-0c1081d791a9/thumbnail_83d55439.jpg" },
   { cat: "entertainment", file: "ent_3", title: "Alex - Sebago", client: "Alex", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/74476d13-2c6a-45fc-9f32-75f3c32187e6", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/74476d13-2c6a-45fc-9f32-75f3c32187e6/thumbnail_42105b81.jpg" },
@@ -47,19 +47,19 @@ const VIDEOS = [
   { cat: "educational", file: "ed_27", title: "VRSS - More Time", client: "VRSS", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/1c24e9cd-5a03-4bd6-8669-b414a0b2e3e3", autoplay: true },
   { cat: "educational", file: "ed_30", title: "Biais cognitif", client: "Humain Rapide", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/4a455d76-ff0b-478c-a949-11c9d29d0642", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/4a455d76-ff0b-478c-a949-11c9d29d0642/thumbnail.jpg", autoplay: true },
   { cat: "educational", file: "ed_31", title: "Future Design", client: "Humain Rapide", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/62541cb0-0d66-43ef-8c47-00515a768d7b", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/62541cb0-0d66-43ef-8c47-00515a768d7b/thumbnail.jpg", autoplay: true },
-  { cat: "corporate", file: "showreel_v1", title: "Showreel", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/7ac7cc0d-79f9-45d0-a8f0-7b34dd951106", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/af5f5dab-9fd8-4252-9f0b-ee669342edba/thumbnail.jpg" },
+  { cat: "corporate", file: "showreel_v1", title: "Showreel", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/7ac7cc0d-79f9-45d0-a8f0-7b34dd951106" },
   { cat: "educational", file: "ed_32", title: "First principles", client: "Humain Rapide", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/585fa581-5b88-4caf-b0c1-0ada155b3e00", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/585fa581-5b88-4caf-b0c1-0ada155b3e00/thumbnail.jpg", autoplay: true },
   { cat: "educational", file: "ed_33", title: "Bionic Rocket Woman - Calisthenics & Sports", client: "Bionic Rocket Woman", instagram: "https://www.instagram.com/bionic_rocket_woman/", bunny: "https://player.mediadelivery.net/play/680325/cf53d764-5d00-4292-a958-407b7ed1f853", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/cf53d764-5d00-4292-a958-407b7ed1f853/thumbnail_ee816b93.jpg" },
   { cat: "educational", file: "ed_35", title: "Bionic Rocket Woman - Educational Reel 2", client: "Bionic Rocket Woman", instagram: "https://www.instagram.com/bionic_rocket_woman/", bunny: "https://player.mediadelivery.net/play/680325/981d81e5-0bde-4864-b13f-960f9e58ba36" },
   { cat: "educational", file: "ed_34", title: "The Southpaw Problem", client: "VRSS", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/008d3ecc-c808-43a8-8830-ae171dee91cb" },
-  { cat: "educational", file: "adr_1", title: "Adrien Ninet - Gestalt A", client: "Adrien Ninet", instagram: "https://www.instagram.com/adrien.ninet/", bunny: "https://player.mediadelivery.net/play/680325/6ac689f2-7f93-4c35-94cf-88ecf9e399c6", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/6ac689f2-7f93-4c35-94cf-88ecf9e399c6/thumbnail.jpg" },
+  { cat: "educational", file: "adr_1", title: "Adrien Ninet - Gestalt A", client: "Adrien Ninet", instagram: "https://www.instagram.com/adrien.ninet/", bunny: "https://player.mediadelivery.net/play/680325/6ac689f2-7f93-4c35-94cf-88ecf9e399c6", customThumb: "photos/thumbs/adr_1.webp" },
   { cat: "educational", file: "adr_2", title: "Adrien Ninet - Gestalt B", client: "Adrien Ninet", instagram: "https://www.instagram.com/adrien.ninet/", bunny: "https://player.mediadelivery.net/play/680325/2e52711d-33b3-4c2b-89a6-3546b9acf8d7", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/2e52711d-33b3-4c2b-89a6-3546b9acf8d7/thumbnail_1.jpg" },
 ];
 
-/* HIGHLIGHTED WORK — compact 2-row bento: Row 1 (16:9 + 4 verticals), Row 2 (4 verticals + 16:9). */
+/* HIGHLIGHTED WORK — compact 2-row bento: Row 1 (16:9 + 3 verticals), Row 2 (3 verticals + 16:9). */
 const FEATURED_LAYOUT = {
   bigCard: "showreel_v1",
-  verticalCards: ["ed_34", "adr_1", "edu_1", "ent_9", "ed_30", "ed_33", "ed_32", "edu_6"],
+  verticalCards: ["adr_1", "edu_1", "ent_9", "ed_30", "ed_33", "edu_6"],
   bottomBigCard: "cor_4",
   /* Cards that loop muted right inside the Bento, without affecting their other sections. */
   autoplayCards: ["adr_1"],
