@@ -48,6 +48,7 @@ const VIDEOS = [
   { cat: "educational", file: "ed_30", title: "Biais cognitif", client: "Humain Rapide", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/4a455d76-ff0b-478c-a949-11c9d29d0642", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/4a455d76-ff0b-478c-a949-11c9d29d0642/thumbnail.jpg", autoplay: true },
   { cat: "educational", file: "ed_31", title: "Future Design", client: "Humain Rapide", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/62541cb0-0d66-43ef-8c47-00515a768d7b", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/62541cb0-0d66-43ef-8c47-00515a768d7b/thumbnail.jpg", autoplay: true },
   { cat: "corporate", file: "showreel_v1", title: "Showreel", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/7ac7cc0d-79f9-45d0-a8f0-7b34dd951106", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/7ac7cc0d-79f9-45d0-a8f0-7b34dd951106/thumbnail.jpg" },
+  { cat: "showreel", file: "showreel_v5", title: "Showreel", client: "", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/9bfd46e4-30e5-4de6-8b63-09176a71b317", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/9bfd46e4-30e5-4de6-8b63-09176a71b317/thumbnail.jpg", horizontal: true, autoplay: true },
   { cat: "educational", file: "ed_32", title: "First principles", client: "Humain Rapide", instagram: "", bunny: "https://player.mediadelivery.net/play/680325/585fa581-5b88-4caf-b0c1-0ada155b3e00", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/585fa581-5b88-4caf-b0c1-0ada155b3e00/thumbnail.jpg", autoplay: true },
   { cat: "educational", file: "ed_33", title: "Bionic Rocket Woman - Calisthenics & Sports", client: "Bionic Rocket Woman", instagram: "https://www.instagram.com/bionic_rocket_woman/", bunny: "https://player.mediadelivery.net/play/680325/cf53d764-5d00-4292-a958-407b7ed1f853", customThumb: "https://vz-0cb7ad4b-add.b-cdn.net/cf53d764-5d00-4292-a958-407b7ed1f853/thumbnail_ee816b93.jpg" },
   { cat: "educational", file: "ed_35", title: "Bionic Rocket Woman - Educational Reel 2", client: "Bionic Rocket Woman", instagram: "https://www.instagram.com/bionic_rocket_woman/", bunny: "https://player.mediadelivery.net/play/680325/981d81e5-0bde-4864-b13f-960f9e58ba36" },
@@ -58,9 +59,9 @@ const VIDEOS = [
 
 /* HIGHLIGHTED WORK — compact 2-row bento: Row 1 (16:9 + 3 verticals), Row 2 (3 verticals + 16:9). */
 const FEATURED_LAYOUT = {
-  bigCard: "showreel_v1",
+  bigCard: "showreel_v5",
   verticalCards: ["adr_1", "edu_1", "ent_9", "ed_30", "ed_33", "edu_6"],
-  bottomBigCard: "cor_4",
+  bottomBigCard: "showreel_v1",
   /* Cards that loop muted right inside the Bento, without affecting their other sections. */
   autoplayCards: ["adr_1"],
 };

@@ -1001,6 +1001,10 @@ button {
   background: var(--bg);
 }
 
+.reel-hero__stage {
+  position: relative;
+}
+
 .reel-hero__frame {
   position: relative;
   aspect-ratio: 20 / 9; /* the picture inside the letterboxed 16:9 file */
@@ -1028,9 +1032,9 @@ button {
   opacity: 1;
 }
 
-.reel-hero__play {
+.reel-hero__play,
+.reel-hero__sound {
   position: absolute;
-  left: clamp(10px, 2vw, 24px);
   bottom: clamp(10px, 2vw, 24px);
   display: inline-flex;
   align-items: center;
@@ -1043,7 +1047,22 @@ button {
   font-weight: 600;
 }
 
-.reel-hero__play svg {
+.reel-hero__play {
+  left: clamp(10px, 2vw, 24px);
+}
+
+.reel-hero__sound {
+  right: clamp(10px, 2vw, 24px);
+  border: 0;
+  cursor: pointer;
+}
+
+.reel-hero__sound:hover {
+  background: rgba(14, 15, 18, 0.9);
+}
+
+.reel-hero__play svg,
+.reel-hero__sound svg {
   width: 14px;
   height: 14px;
 }

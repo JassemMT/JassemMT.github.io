@@ -680,13 +680,30 @@
   }
 
   /* The current showreel, shown by the hero and by the showreel band. */
-  const REEL = {
-    cat: "corporate", file: "showreel_v5", title: "Showreel", client: "", horizontal: true,
-    bunny: "https://player.mediadelivery.net/play/680325/9bfd46e4-30e5-4de6-8b63-09176a71b317",
-    customThumb: `https://${BUNNY_CDN}/9bfd46e4-30e5-4de6-8b63-09176a71b317/thumbnail.jpg`
-  };
+  const REEL = byFile["showreel_v5"];
 
-  /* Showreel hero above Highlighted work: a silent loop, the sound lives in the player. */
+  /* Unmutes the showreel loop in place. A sibling of the frame, so a click on it
+     never opens the player. Any pause (scrolled away, player open) mutes again. */
+  function addReelSoundToggle(frame, vid) {
+    const off = '<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="m16 9 5 6m0-6-5 6"/>';
+    const on = '<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>';
+    const btn = el("button", "reel-hero__sound");
+    btn.type = "button";
+    const paint = () => {
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${vid.muted ? off : on}</svg>${vid.muted ? "Unmute" : "Mute"}`;
+    };
+    btn.addEventListener("click", () => {
+      vid.muted = !vid.muted;
+      if (!vid.muted && vid.paused) vid.play().catch(() => { vid.muted = true; });
+    });
+    vid.addEventListener("volumechange", paint);
+    vid.addEventListener("pause", () => { vid.muted = true; });
+    vid.addEventListener("error", () => btn.remove());
+    paint();
+    frame.after(btn);
+  }
+
+  /* Showreel hero above Highlighted work: a silent loop until unmuted. */
   function renderReelHero() {
     const frame = document.getElementById("reel-hero");
     if (!frame) return;
@@ -699,6 +716,7 @@
       vid.addEventListener("error", () => vid.remove());
       frame.querySelector("img").after(vid);
       attachLazyVideo(vid, bunnyMp4(reel, window.innerWidth > 960 ? "1080p" : "720p"));
+      addReelSoundToggle(frame, vid);
       document.addEventListener("player:toggle", (e) => {
         if (e.detail) vid.pause();
         else if (vid.src) vid.play().catch(() => {});
