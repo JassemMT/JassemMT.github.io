@@ -996,6 +996,58 @@ button {
   max-width: 46ch;
 }
 
+/* Showreel hero above Highlighted work */
+.reel-hero {
+  background: var(--bg);
+}
+
+.reel-hero__frame {
+  position: relative;
+  aspect-ratio: 20 / 9; /* the picture inside the letterboxed 16:9 file */
+  overflow: hidden;
+  border-radius: clamp(12px, 1.6vw, 22px);
+  background: #000;
+  cursor: pointer;
+}
+
+.reel-hero__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.01); /* hides the encoder's dark edge row */
+}
+
+.reel-hero__clip {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.reel-hero__clip.is-playing {
+  opacity: 1;
+}
+
+.reel-hero__play {
+  position: absolute;
+  left: clamp(10px, 2vw, 24px);
+  bottom: clamp(10px, 2vw, 24px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(14, 15, 18, 0.72);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.reel-hero__play svg {
+  width: 14px;
+  height: 14px;
+}
+
 .works {
   background: var(--bg);
   padding-block: clamp(36px, 5vw, 72px);
@@ -2515,6 +2567,7 @@ button {
   opacity: 0.16;
   filter: grayscale(1) contrast(1.2) blur(2px);
   mix-blend-mode: luminosity;
+  transform: scale(1.25); /* the reel's letterbox stays out of the frame */
   z-index: -2;
 }
 

@@ -679,6 +679,42 @@
     });
   }
 
+  /* The current showreel, shown by the hero and by the showreel band. */
+  const REEL = {
+    cat: "corporate", file: "showreel_v5", title: "Showreel", client: "", horizontal: true,
+    bunny: "https://player.mediadelivery.net/play/680325/9bfd46e4-30e5-4de6-8b63-09176a71b317",
+    customThumb: `https://${BUNNY_CDN}/9bfd46e4-30e5-4de6-8b63-09176a71b317/thumbnail.jpg`
+  };
+
+  /* Showreel hero above Highlighted work: a silent loop, the sound lives in the player. */
+  function renderReelHero() {
+    const frame = document.getElementById("reel-hero");
+    if (!frame) return;
+    const reel = REEL;
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const vid = el("video", "reel-hero__media reel-hero__clip");
+      vid.setAttribute("aria-hidden", "true");
+      vid.addEventListener("playing", () => vid.classList.add("is-playing"));
+      vid.addEventListener("error", () => vid.remove());
+      frame.querySelector("img").after(vid);
+      attachLazyVideo(vid, bunnyMp4(reel, window.innerWidth > 960 ? "1080p" : "720p"));
+      document.addEventListener("player:toggle", (e) => {
+        if (e.detail) vid.pause();
+        else if (vid.src) vid.play().catch(() => {});
+      });
+    }
+
+    const open = () => openModal(reel, "h", frame);
+    frame.addEventListener("click", open);
+    frame.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        open();
+      }
+    });
+  }
+
   /* ==========================================================================
      2. HIGHLIGHTED WORK — COMPACT 2-ROW BENTO
         Row 1: 16:9 horizontal (left) + 3 verticals (right)
@@ -1247,20 +1283,18 @@
      5. SHOWREEL BANNER (from v2)
      ========================================================================== */
   function renderShowreelBanner() {
-    const showreel = byFile["showreel_v1"] || VIDEOS.find(v => /showreel/i.test(v.title || "")) || byFile["ed_34"];
+    const showreel = REEL;
     const bannerVid = document.getElementById("banner-bg-video");
-    if (bannerVid && showreel && READY) {
+    if (bannerVid && READY) {
       bannerVid.crossOrigin = "anonymous"; // lets the glass buttons above it read its pixels
       bannerVid.poster = posterPath(showreel);
-      attachLazyVideo(bannerVid, bunnyMp4(showreel, "480p") || mediaSrc(showreel), 4.0);
+      attachLazyVideo(bannerVid, bunnyMp4(showreel, "480p"));
     }
     const banner = document.querySelector(".halftone-banner");
     const live = !motionReduced.matches;
-    if (showreel) {
-      glassSlot(document.getElementById("banner-play-reel"), "button", {
-        label: "Watch full showreel", icon: "play", live, onClick: () => openModal(showreel, "h", banner)
-      });
-    }
+    glassSlot(document.getElementById("banner-play-reel"), "button", {
+      label: "Watch full showreel", icon: "play", live, onClick: () => openModal(showreel, "h", banner)
+    });
     glassSlot(document.getElementById("banner-archive"), "button", {
       label: "Explore archive", live, onClick: () => {
         const target = document.getElementById("archive");
@@ -1828,6 +1862,7 @@
   wireThemeToggle();
   initTextAnimations();
   renderHeroMedia();
+  renderReelHero();
   renderBento();
   renderFeaturedProjects();
   renderMobileCaseStudies();
