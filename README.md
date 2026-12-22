@@ -64,21 +64,23 @@ for f in *.mp4; do ffmpeg -i "$f" -vframes 1 "${f%.mp4}.jpg"; done
 
 ---
 
-## 2. Change the Highlighted Work bento
+## 2. Change the Highlighted Work carousel
 
-Open `videos.js` and edit `FEATURED_LAYOUT`. It lists, by `file` id, exactly
-what fills each fixed slot of the bento (so a limited number of clips still fills it):
+Open `videos.js` and edit `FEATURED_LAYOUT`. It lists, by `file` id, what the
+one-line looping carousel shows, in this order:
 
 ```js
 const FEATURED_LAYOUT = {
-  bigCard: "vsl_1",                                   // 1 large HORIZONTAL 16:9 (showreel / VSL)
-  verticalCards: ["ent_1", "edu_1", "cor_1", "ent_2"],// up to 4 vertical 9:16 cards
+  bigCard: "showreel_v1",                              // first HORIZONTAL 16:9
+  verticalCards: ["adr_1", "edu_1", "ent_9", "ed_30"], // up to 6 vertical 9:16
+  bottomBigCard: "cor_4",                              // last HORIZONTAL 16:9
+  autoplayCards: ["adr_1"],                            // loop muted in the carousel
 };
 ```
 
 - Reference any clip by its `file` id (it must exist in `VIDEOS`).
-- The layout never breaks: extra `verticalCards` beyond the 4 slots are ignored
-  (you'll see a `console.warn`).
+- Extra `verticalCards` beyond 6 are ignored.
+- The drift speed is `SPEED` in `wireLoopCarousel` (`app.js`).
 
 The **VRSS case study** videos are set the same way, just below:
 

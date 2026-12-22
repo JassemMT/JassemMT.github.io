@@ -716,9 +716,8 @@
   }
 
   /* ==========================================================================
-     2. HIGHLIGHTED WORK — COMPACT 2-ROW BENTO
-        Row 1: 16:9 horizontal (left) + 3 verticals (right)
-        Row 2: 3 verticals (left) + 16:9 horizontal (right)
+     2. HIGHLIGHTED WORK — ONE-LINE LOOPING CAROUSEL
+        Order: 16:9, first 3 verticals, last 3 verticals, second 16:9.
      ========================================================================== */
   function renderBento() {
     const root = document.getElementById("bento");
@@ -726,24 +725,143 @@
     const L = DATA.FEATURED_LAYOUT || {};
     const big = byFile[L.bigCard];
     const bottomBig = byFile[L.bottomBigCard || L.bigCard2] || byFile["cor_4"];
-    const verticals = (L.verticalCards || []).map(f => byFile[f]).filter(Boolean);
+    const verticals = (L.verticalCards || []).map(f => byFile[f]).filter(Boolean).slice(0, 6);
     const bentoAutoplay = new Set(L.autoplayCards || []);
-    const bentoCard = (v, variant) => makeClassicCard(
-      bentoAutoplay.has(v.file) && !v.autoplay ? Object.assign({}, v, { autoplay: true }) : v,
-      variant
-    );
+    const items = [[big, "h"], ...verticals.map(v => [v, "v"]), [bottomBig, "h"]].filter(([v]) => v);
+    if (!items.length) return;
 
-    // ROW 1: 16:9 + 3 verticals
-    const row1 = el("div", "bento__row bento__row--top");
-    if (big) row1.appendChild(bentoCard(big, "h"));
-    verticals.slice(0, 3).forEach(v => row1.appendChild(bentoCard(v, "v")));
-    root.appendChild(row1);
+    const track = el("div", "bento__track");
+    root.appendChild(track);
 
-    // ROW 2: 3 verticals + 16:9
-    const row2 = el("div", "bento__row bento__row--bottom");
-    verticals.slice(3, 6).forEach(v => row2.appendChild(bentoCard(v, "v")));
-    if (bottomBig) row2.appendChild(bentoCard(bottomBig, "h"));
-    root.appendChild(row2);
+    // One full set of cards; the extra sets only fill the loop and stay out of the tab order.
+    const addSet = (clone) => items.forEach(([v, variant]) => {
+      const card = makeClassicCard(
+        bentoAutoplay.has(v.file) && !v.autoplay ? Object.assign({}, v, { autoplay: true }) : v,
+        variant
+      );
+      if (clone) {
+        card.setAttribute("aria-hidden", "true");
+        card.tabIndex = -1;
+        card.querySelectorAll("button").forEach(b => { b.tabIndex = -1; });
+      }
+      track.appendChild(card);
+    });
+    addSet(false);
+    wireLoopCarousel(root, track, items.length, () => addSet(true));
+  }
+
+  /* Drifts on its own, stops under the mouse, a focused card or the open player,
+     and can be thrown either way by drag, swipe or horizontal wheel. */
+  function wireLoopCarousel(root, track, count, addCopy) {
+    const SPEED = 40; // px per second
+    let offset = 0, velocity = SPEED, setWidth = 0;
+    let hovered = false, playerOpen = false, visible = true;
+    let press = null, dragged = false, frame = 0, last = 0;
+
+    const render = () => {
+      if (setWidth) offset = ((offset % setWidth) + setWidth) % setWidth;
+      track.style.transform = `translate3d(${-offset}px, 0, 0)`;
+    };
+
+    const measure = () => {
+      const cards = track.children;
+      if (cards.length === count) addCopy();
+      const width = cards[count].offsetLeft - cards[0].offsetLeft;
+      if (!width) return;
+      // Enough copies to cover the screen at any point of the loop.
+      while (cards.length / count < Math.ceil(root.clientWidth / width) + 1) addCopy();
+      if (setWidth) offset *= width / setWidth;
+      setWidth = width;
+      render();
+    };
+
+    const tick = (now) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      if (!press && !playerOpen) {
+        const held = hovered || motionReduced.matches || !!root.querySelector(":focus-visible");
+        const target = held ? 0 : SPEED;
+        // A throw eases back to the resting speed.
+        velocity += (target - velocity) * (1 - Math.exp(-dt * 4));
+        offset += velocity * dt;
+        render();
+      }
+      frame = visible ? requestAnimationFrame(tick) : 0;
+    };
+    const run = () => {
+      if (frame || !visible) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+
+    root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hovered = true; });
+    root.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hovered = false; });
+    document.addEventListener("player:toggle", (e) => { playerOpen = !!e.detail; });
+
+    root.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || press) return;
+      press = { id: e.pointerId, startX: e.clientX, x: e.clientX, time: e.timeStamp };
+      dragged = false;
+      velocity = 0;
+    });
+    root.addEventListener("pointermove", (e) => {
+      if (!press || e.pointerId !== press.id) return;
+      if (!dragged) {
+        if (Math.abs(e.clientX - press.startX) <= 6) return;
+        dragged = true;
+        root.setPointerCapture(e.pointerId);
+        root.classList.add("is-dragging");
+      }
+      const dx = e.clientX - press.x;
+      const dt = Math.max(e.timeStamp - press.time, 8) / 1000;
+      velocity = Math.max(-2500, Math.min(2500, -dx / dt));
+      press.x = e.clientX;
+      press.time = e.timeStamp;
+      offset -= dx;
+      render();
+    });
+    const release = (e) => {
+      if (!press || e.pointerId !== press.id) return;
+      if (e.timeStamp - press.time > 100) velocity = 0; // held still before letting go
+      press = null;
+      root.classList.remove("is-dragging");
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+
+    // A drag must not open the video it ends on.
+    root.addEventListener("click", (e) => {
+      if (!dragged || !e.detail) return;
+      e.preventDefault();
+      e.stopPropagation();
+      dragged = false;
+    }, true);
+    root.addEventListener("dragstart", (e) => e.preventDefault());
+
+    root.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical wheel scrolls the page
+      e.preventDefault();
+      velocity = 0;
+      offset += e.deltaX;
+      render();
+    }, { passive: false });
+
+    // Keyboard: bring the focused card into view.
+    root.addEventListener("focusin", (e) => {
+      const card = e.target.closest(".mcard");
+      if (!card || !card.matches(":focus-visible")) return;
+      velocity = 0;
+      offset = card.offsetLeft - Math.max(16, (root.clientWidth - card.offsetWidth) / 2);
+      render();
+    });
+
+    if ("ResizeObserver" in window) new ResizeObserver(measure).observe(root);
+    else window.addEventListener("resize", measure);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([en]) => { visible = en.isIntersecting; run(); }).observe(root);
+    }
+    measure();
+    run();
   }
 
   /* ==========================================================================

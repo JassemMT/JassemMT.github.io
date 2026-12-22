@@ -1053,26 +1053,43 @@ button {
   padding-block: clamp(36px, 5vw, 72px);
 }
 
+/* One line of equal-height cards, full width, moved by app.js */
 .bento {
+  --bento-h: clamp(240px, 30vw, 430px);
+  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.bento.is-dragging,
+.bento.is-dragging .mcard {
+  cursor: grabbing;
+}
+
+.bento__track {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  width: max-content;
+  padding-block: 6px; /* room for the card hover lift and focus ring */
+  will-change: transform;
 }
 
-/* Compact 2-row mirror bento: exact 16:9 to 9:16 width ratio (256/81 ≈ 3.1605)
-   so all 4 cards in each row share the exact same height! */
-.bento__row {
-  display: grid;
-  gap: 12px;
-  align-items: stretch;
+.bento .mcard {
+  flex: none;
+  width: calc(var(--bento-h) * 9 / 16);
+  margin-right: 12px; /* not gap: every set must have the same length */
 }
 
-.bento__row--top {
-  grid-template-columns: 3.1605fr repeat(3, minmax(0, 1fr));
+.bento .mcard--h {
+  width: min(calc(var(--bento-h) * 16 / 9), 88vw);
 }
 
-.bento__row--bottom {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) 3.1605fr;
+.bento .mcard__media {
+  height: var(--bento-h);
+  aspect-ratio: auto;
 }
 
 .bento .mcard {
@@ -3493,13 +3510,6 @@ button {
    RESPONSIVE BREAKPOINTS
    ============================================================================ */
 @media (max-width: 1120px) {
-  .bento__row--top,
-  .bento__row--bottom {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .bento__row .mcard--h {
-    grid-column: 1 / -1;
-  }
   .projects__split {
     grid-template-columns: minmax(270px, 0.42fr) minmax(0, 0.58fr);
     gap: 28px;
@@ -3557,15 +3567,6 @@ button {
 
   .fan {
     height: min(clamp(250px, 40svh, 420px), 68cqw);
-  }
-
-  .bento__row--top,
-  .bento__row--bottom {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .bento__row .mcard--h {
-    grid-column: 1 / -1;
   }
 
   /* Testimonials tablet stack */
@@ -3664,15 +3665,6 @@ button {
   }
 
   /* One grid across both rows, so the six verticals pair up two by two */
-  .bento {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .bento__row {
-    display: contents;
-  }
-
   /* Contact band mobile polish */
   .band {
     padding-block: 48px;
